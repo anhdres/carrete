@@ -16,7 +16,7 @@
 
 ### Windows
 
-1. Laden Sie `Carrete.zip` aus der [neuesten Version](../../releases/latest) herunter und entpacken Sie die Datei.
+1. Laden Sie `Carrete-win.zip` aus der [neuesten Version](../../releases/latest) herunter und entpacken Sie die Datei.
 2. Öffnen Sie `Carrete.exe`. Eine Installation ist nicht nötig.
 3. Erscheint der Hinweis „Der Computer wurde durch Windows geschützt“, wählen Sie **Weitere Informationen** und dann **Trotzdem ausführen**.
 

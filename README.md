@@ -16,7 +16,7 @@
 
 ### Windows
 
-1. Download `Carrete.zip` from the [latest release](../../releases/latest) and unzip it.
+1. Download `Carrete-win.zip` from the [latest release](../../releases/latest) and unzip it.
 2. Open `Carrete.exe`. There is nothing to install.
 3. If Windows shows the notice "Windows protected your PC", choose **More info** and then **Run anyway**.
 

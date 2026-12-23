@@ -16,7 +16,7 @@
 
 ### Windows
 
-1. [最新版](../../releases/latest)から `Carrete.zip` をダウンロードし、展開してください。
+1. [最新版](../../releases/latest)から `Carrete-win.zip` をダウンロードし、展開してください。
 2. `Carrete.exe` を開きます。インストールは不要です。
 3. 「Windows によって PC が保護されました」と表示された場合は、**詳細情報**、**実行** の順に選んでください。
 
