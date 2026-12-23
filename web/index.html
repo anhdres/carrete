@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Carrete</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<main id="menu">
+  <header>
+    <h1 aria-label="Carrete"></h1>
+    <div id="folder">
+      <button id="pick"></button>
+      <p id="home"></p>
+    </div>
+    <nav>
+      <button id="lang"></button>
+      <button id="monitor" hidden>Otra pantalla</button>
+      <button id="quit">Apagar</button>
+    </nav>
+  </header>
+  <section id="manual" aria-label="Ajustes">
+    <svg id="drawing" viewBox="0 0 160 46" aria-hidden="true"></svg>
+    <div id="settings"></div>
+    <div id="piece"></div>
+  </section>
+  <section id="shelf" aria-label="Cajas">
+    <div id="boxes" role="listbox" aria-label="Carretes"></div>
+    <div id="tray" role="listbox" aria-label="Diapositivas" hidden></div>
+  </section>
+  <footer id="keys"></footer>
+</main>
+<canvas id="screen"></canvas>
+<script src="i18n.js"></script>
+<script src="render.js"></script>
+<script src="drawing.js"></script>
+<script src="app.js"></script>
+<script src="changer.js"></script>
+<script src="menu.js"></script>
+<script src="gamepad.js"></script>
+</html>

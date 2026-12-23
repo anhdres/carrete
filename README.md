@@ -1,0 +1,133 @@
+<img src="docs/cover.png" width="100%" alt="Cover of the manual: the Carrete projector throwing the picture of a kingfisher, with the words Operating instructions in six languages">
+
+**English** · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [中文](README.zh.md) · [日本語](README.ja.md)
+
+# Carrete
+
+**Your photos as 35mm slides.** Carrete turns your computer into a slide projector from the 1970s: warm light, dust, scratches, the clunk of every change, and Super 8 for your videos. It is free, and it runs on Windows and Mac.
+
+*Carrete* is Spanish for a reel or spool. Here, it is the tray that holds the slides.
+
+**[Download Carrete](../../releases/latest)** · [Setting up](#1-setting-up) · [Starting the show](#3-starting-the-show) · [Controls](#4-during-the-show)
+
+<img src="docs/slide-change.gif" width="100%" alt="A white frame of light on the wall, then two slides changing one after the other">
+
+## 1. Setting up
+
+### Windows
+
+1. Download `Carrete.zip` from the [latest release](../../releases/latest) and unzip it.
+2. Open `Carrete.exe`. There is nothing to install.
+3. If Windows shows the notice "Windows protected your PC", choose **More info** and then **Run anyway**.
+
+For 64-bit Windows 10 and 11.
+
+### Mac
+
+1. Download `Carrete-mac.zip` from the [latest release](../../releases/latest), unzip it on the Mac and drag Carrete to Applications.
+2. Open it. If the Mac says that it could not verify it, close the notice. Do not move it to the Trash.
+3. Within the hour, go to **System Settings > Privacy & Security**, scroll down to Security and press **Open Anyway**. Confirm with your password.
+
+For macOS 13.3 or later, with Apple silicon or Intel.
+
+> These notices appear the first time because Carrete is not signed with a paid developer account. Its code is all here, and you can [build it yourself](CONTRIBUTING.md) if you prefer.
+
+The menu starts in Spanish. **Press the flag at the top to change the language**: Spanish, English, German, French, Chinese and Japanese.
+
+## 2. Parts of the projector
+
+<img src="docs/projector.png" width="100%" alt="Drawing of the projector with nine numbered parts, listed below">
+
+1. **Orange button.** Turns on the lamp.
+2. **Ivory button.** Brings the next slide. Hold it down to go back.
+3. **Tray.** Holds 50 slides, with their dust, lint and worn edges.
+4. **Slide changer.** Takes each slide out and pushes the next one in. It leaves fine scratches, and it can also change slides by itself.
+5. **Lamp.** Gives a warm, yellowish light.
+6. **Lens.** Focuses the picture. Now and then, the heat blurs it for a moment.
+7. **Mechanism.** Makes the noise of each change.
+8. **Fan and motor.** Hum in the background.
+9. **Loudspeaker.** Plays the sound of your videos.
+
+## 3. Starting the show
+
+<img src="docs/steps.png" width="100%" alt="Four steps: a folder becomes a box; a tray comes out of the box; a slide is lifted from the open tray; the space bar turns on the lamp">
+
+1. Press **Open folder** and choose the folder where you keep your photos. Each folder inside it becomes a box.
+2. Choose a tray with <kbd>←</kbd> <kbd>→</kbd>.
+3. If you wish to start at a certain slide, open the tray with <kbd>Enter</kbd> and choose it with <kbd>←</kbd> <kbd>→</kbd>.
+4. Press <kbd>Space</kbd>. The lamp turns on and the show begins.
+
+To change to another folder later, press the small folder icon beside its path. You can also drop a folder on the program's icon to start the show straight away.
+
+## 4. During the show
+
+<img src="docs/controls.png" width="100%" alt="Four controls: A, changing the slide; B, focusing; C, turning the slide; D, turning off the lamp">
+
+| | | Keyboard | Mouse |
+| --- | --- | --- | --- |
+| **A** | Next slide | <kbd>→</kbd> or <kbd>Enter</kbd> | Right button |
+| | Previous slide | <kbd>←</kbd> | Left button |
+| **B** | Focus | <kbd>↑</kbd> <kbd>↓</kbd> | Wheel |
+| **C** | Turn the slide | <kbd>L</kbd> <kbd>R</kbd> | |
+| **D** | Turn off the lamp | <kbd>Space</kbd> or <kbd>Esc</kbd> | |
+
+Three seconds after you stop focusing, the picture slowly comes back into focus by itself. When you turn off the lamp, you return to the tray, at the same slide.
+
+**With a gamepad:** the left stick or the d-pad moves, the right stick focuses, <kbd>A</kbd> is Enter, <kbd>B</kbd> is Esc, <kbd>Start</kbd> is Space, and the shoulder buttons turn the slide.
+
+## 5. Boxes and trays
+
+<img src="docs/boxes.png" width="100%" alt="A closed box labelled 1 to 100, the same box with its first tray out and with its second tray out, and an open tray of 50 slides">
+
+Each box holds two trays, and each tray holds 50 slides. The label on the lid says which slides are inside. A folder with more than 100 photos takes up several boxes, so even a trip of 900 photos is easy to get around.
+
+## 6. Slides and films
+
+<img src="docs/pieces.png" width="100%" alt="A slide in its white mount and a strip of Super 8 film, both with a name, marked 1, and a number, marked 2">
+
+Your photos are mounted as slides and your videos become Super 8 film. Each one carries **(1)** the name of its file and **(2)** its number in the folder.
+
+Films run with flicker, grain and the rattle of the motor. Two videos in a row run as one reel, with a flash of fogged film at the splice.
+
+<p><img src="docs/slide.jpg" width="49%" alt="A photo on the wall, with dust, hairs and scratches"> <img src="docs/film.jpg" width="49%" alt="A video on the wall, as Super 8 film"></p>
+
+## 7. Settings
+
+<img src="docs/menu-en.png" width="100%" alt="The menu, with the settings around the drawing of the projector, the slide on the light table and the boxes below">
+
+Each line of the drawing leads to a setting. Press <kbd>↑</kbd> to go up to them, <kbd>Enter</kbd> on the one you wish to change, <kbd>←</kbd> <kbd>→</kbd> for less or more, and <kbd>Enter</kbd> to finish. The switch at the lower left goes from your own settings to the default ones and back.
+
+To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
+
+## 8. Care of your photos
+
+- **Your photos stay on your computer.** Carrete has no account and uploads nothing.
+- The dust, scratches and tint exist only on the screen.
+- **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
+
+| | Formats |
+| --- | --- |
+| Photos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Videos | MP4, M4V, MOV, WebM, MKV, if the computer can play them. On a Mac, videos that QuickTime cannot open are skipped, such as those of some older cameras |
+| Not shown | HEIC, RAW, AVI and other older video formats. The menu says how many were left out |
+
+A video with the same name as a photo is taken for the moving half of a phone's live photo, and skipped. On a Mac, the library of the Photos app is skipped too: export the photos to a folder first.
+
+## 9. Using the sounds of a real projector
+
+If you have a real projector, you can record it. Make a folder called `sonidos` next to the program and put in any of these, as `.wav`, `.mp3`, `.m4a`, `.ogg` or `.flac`:
+
+| File name | Sound |
+| --- | --- |
+| `cambio` | A whole slide change. The next slide comes in 0.83 seconds after the start |
+| `ventilador` | The fan, as a loop |
+| `interruptor` | The lamp switch |
+| `cine` | The motor of the film projector, as a loop |
+
+## 10. About Carrete
+
+Carrete is by **anhdres**. It is free software under the [GNU General Public License, version 3](LICENSE): you may use it, change it and share it. If you distribute it, changed or not, you must do so under the same license, with the source code available, and keep the credit to anhdres, as [NOTICE.md](NOTICE.md) explains.
+
+It is modelled on the Rollei P35A, a compact slide projector from the 1970s. It is an independent project, with no connection to Rollei or to the owners of that brand.
+
+[How to build it and help](CONTRIBUTING.md) · [Licenses of the libraries and the typeface](THIRD-PARTY-LICENSES.txt) · [Credits for the photos](docs/CREDITS.md)

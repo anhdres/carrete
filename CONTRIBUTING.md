@@ -1,0 +1,42 @@
+# Building Carrete and helping
+
+## Help wanted
+
+- **Translations.** The manual and the program were translated without review by native speakers of German, French, Chinese or Japanese. The program's texts are in [`web/i18n.js`](web/i18n.js), and the manuals are the `README.*.md` files.
+- **Gamepads.** They have only been tested with a simulated one. Tell us which one you have and what works.
+
+## Build it yourself
+
+You need [Go](https://go.dev/dl/), at the version in `go.mod` or later. From Linux, macOS, or Git Bash on Windows:
+
+```sh
+sh build.sh       # Windows: dist/Carrete.exe
+sh build-mac.sh   # Mac: dist/Carrete.app and dist/Carrete-mac.zip
+```
+
+The Mac version also needs `codesign`, which comes with macOS, or [`rcodesign`](https://github.com/indygreg/apple-platform-rs) on other systems.
+
+To run the tests, use `go test ./...`. On Linux, `go run . /path/to/photos` prints an address to open in a browser, which is handy for working on the pages.
+
+## What is in each file
+
+| File | What it does |
+| --- | --- |
+| `main.go` | Finds the photos and serves them to the pages, from a small server that only your own computer can reach |
+| `turn.go` | Saves a turn in a photo or video |
+| `shell_windows.go`, `shell_darwin.go` | What each system needs of its own: the window, the monitors and the folder dialog |
+| `web/render.js` | Draws the slide and the film, in WebGL |
+| `web/app.js` | Runs the projector: times, sounds and controls |
+| `web/menu.js`, `web/drawing.js`, `web/changer.js` | The menu and its drawings |
+| `web/gamepad.js` | Gamepad controls |
+| `web/i18n.js` | The texts, in six languages |
+| `tools/make_sounds.py` | Makes the sounds (needs Python with numpy and scipy) |
+| `tools/macapp` | Puts the Mac app together |
+
+On Windows, the pages are shown with Microsoft Edge WebView2, which most computers already have. Without it, Carrete opens in Edge or in your default browser. On a Mac, they are shown with WebKit.
+
+Settings are kept in `%AppData%\Carrete` on Windows and in `~/Library/Application Support/Carrete` on a Mac. If something goes wrong on a Mac, the program writes it in `~/Library/Logs/Carrete.log`, which can include names of photos: look at it before you share it.
+
+## License of what you send
+
+Contributions are under the same license as the program, the [GNU GPL, version 3](LICENSE), with the terms in [NOTICE.md](NOTICE.md).
