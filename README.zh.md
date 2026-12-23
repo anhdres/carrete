@@ -16,7 +16,7 @@
 
 ### Windows
 
-1. 从[最新版本](../../releases/latest)下载 `Carrete.zip` 并解压。
+1. 从[最新版本](../../releases/latest)下载 `Carrete-win.zip` 并解压。
 2. 打开 `Carrete.exe`。无需安装。
 3. 如果出现“Windows 已保护你的电脑”的提示，请选择**更多信息**，再选择**仍要运行**。
 
