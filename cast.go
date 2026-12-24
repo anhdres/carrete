@@ -145,8 +145,7 @@ func connect(t tv, video string) (*castSession, error) {
 	s := &castSession{tv: t, messages: make(chan castMessage, 16), done: make(chan bool), heard: time.Now(), bitrate: startBitrate, most: maxBitrate}
 	s.openLog()
 	s.log.Printf("Carrete %s, %q (%s), video %s", version, t.Name, t.Model, video)
-	// A television's certificate is signed by Google for the device, not for an address, so it proves nothing here.
-	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 6 * time.Second}, "tcp", t.addr.String(), &tls.Config{InsecureSkipVerify: true})
+	conn, err := dialTV(t.addr.String(), s.log)
 	if err != nil {
 		s.end(err.Error())
 		return nil, err
@@ -161,11 +160,89 @@ func connect(t tv, video string) (*castSession, error) {
 	return s, nil
 }
 
+// dialTV opens the encrypted connection. Go's usual greeting carries a key for quantum computers and does not fit in
+// one packet, and there are televisions that hang up on it. So the first one is short, and then come other ways.
+func dialTV(addr string, l *log.Logger) (net.Conn, error) {
+	// A television's certificate is signed by Google for the device, not for an address, so it proves nothing here.
+	short := &tls.Config{InsecureSkipVerify: true, CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}}
+	old := short.Clone()
+	old.MinVersion, old.MaxVersion = tls.VersionTLS10, tls.VersionTLS12
+	for _, c := range append(tls.CipherSuites(), tls.InsecureCipherSuites()...) {
+		old.CipherSuites = append(old.CipherSuites, c.ID)
+	}
+	ways := []struct {
+		name string
+		conf *tls.Config
+	}{{"short greeting", short}, {"TLS 1.2", old}, {"usual greeting", &tls.Config{InsecureSkipVerify: true}}}
+	var first error
+	for round := range 2 {
+		if round > 0 {
+			time.Sleep(1500 * time.Millisecond) // its receiver may be waking up
+		}
+		for _, w := range ways {
+			began := time.Now()
+			c, err := tls.DialWithDialer(&net.Dialer{Timeout: 5 * time.Second}, "tcp", addr, w.conf)
+			took := time.Since(began).Round(time.Millisecond)
+			if err == nil {
+				l.Printf("connected, %s, %s, %v", w.name, tls.VersionName(c.ConnectionState().Version), took)
+				return c, nil
+			}
+			l.Printf("no connection, %s, %v: %v", w.name, took, err)
+			if first == nil {
+				first = err
+			}
+			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+				return nil, first // it is not there at all
+			}
+		}
+	}
+	examine(addr, l)
+	return nil, first
+}
+
+// examine writes down what may explain a television that refuses to talk: whether it hangs up on its own, and
+// what it tells about itself.
+func examine(addr string, l *log.Logger) {
+	c, err := net.DialTimeout("tcp", addr, 3*time.Second)
+	if err != nil {
+		l.Println("plain connection:", err)
+	} else {
+		_ = c.SetReadDeadline(time.Now().Add(1500 * time.Millisecond))
+		_, err = c.Read(make([]byte, 1))
+		l.Println("plain connection, saying nothing:", err)
+		c.Close()
+	}
+	host, _, _ := net.SplitHostPort(addr)
+	r, err := (&http.Client{Timeout: 2 * time.Second}).Get("http://" + net.JoinHostPort(host, "8008") + "/setup/eureka_info?params=version,name,device_info")
+	if err != nil {
+		l.Println("about itself:", err)
+		return
+	}
+	defer r.Body.Close()
+	var about struct {
+		Version struct {
+			Release string `json:"cast_build_revision"`
+		}
+		Device struct {
+			Maker string `json:"manufacturer"`
+			Model string `json:"model_name"`
+		} `json:"device_info"`
+	}
+	err = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&about)
+	l.Printf("about itself: %s, %+v, %v", r.Status, about, err)
+}
+
+const logSize = 200_000 // the connections before are kept up to here
+
 func (s *castSession) openLog() {
 	p := filepath.Join(filepath.Dir(configPath()), "cast.log")
 	_ = os.MkdirAll(filepath.Dir(p), 0o755)
-	s.log = log.New(io.Discard, "", log.Ltime|log.Lmicroseconds)
-	if f, err := os.Create(p); err == nil {
+	s.log = log.New(io.Discard, "", log.Ldate|log.Ltime|log.Lmicroseconds)
+	how := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if i, err := os.Stat(p); err == nil && i.Size() > logSize {
+		how |= os.O_TRUNC
+	}
+	if f, err := os.OpenFile(p, how, 0o644); err == nil {
 		s.file = f
 		s.log.SetOutput(f)
 	}

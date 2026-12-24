@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/binary"
+	"io"
+	"log"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -25,6 +30,54 @@ func TestCastMessage(t *testing.T) {
 		t.Error("a message cut short was taken")
 	}
 }
+
+// A television that hangs up on a greeting of more than one packet, and one that only knows the old ways.
+func TestDialTV(t *testing.T) {
+	web := httptest.NewTLSServer(nil)
+	defer web.Close()
+	cert := web.TLS.Certificates
+	for name, conf := range map[string]*tls.Config{"one packet": {Certificates: cert}, "old": {Certificates: cert, MaxVersion: tls.VersionTLS12, CipherSuites: []uint16{tls.TLS_RSA_WITH_AES_128_CBC_SHA}}} {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer l.Close()
+		go func() {
+			for {
+				c, err := l.Accept()
+				if err != nil {
+					return
+				}
+				go func() {
+					r := bufio.NewReaderSize(c, 4096)
+					head, _ := r.Peek(5)
+					if len(head) < 5 || binary.BigEndian.Uint16(head[3:]) > 1400 {
+						_ = c.(*net.TCPConn).SetLinger(0)
+						c.Close()
+						return
+					}
+					_ = tls.Server(greeted{c, r}, conf).Handshake()
+				}()
+			}
+		}()
+		var said bytes.Buffer
+		c, err := dialTV(l.Addr().String(), log.New(&said, "", 0))
+		if err != nil {
+			t.Fatalf("%s: %v\n%s", name, err, &said)
+		}
+		c.Close()
+		if _, err := tls.Dial("tcp", l.Addr().String(), &tls.Config{InsecureSkipVerify: true}); err == nil {
+			t.Errorf("%s: the usual greeting works too, so this proves nothing", name)
+		}
+	}
+}
+
+type greeted struct {
+	net.Conn
+	r io.Reader
+}
+
+func (g greeted) Read(b []byte) (int, error) { return g.r.Read(b) }
 
 // Packets that are lost go again, and those that arrived do not.
 func TestCastStream(t *testing.T) {
