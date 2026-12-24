@@ -132,7 +132,8 @@ function drawMotes() {
 
 /* ---------- picture and sound ---------- */
 const pictureCodec = { vp8: { codec: 'vp8' }, h264: { codec: 'avc1.640028', avc: { format: 'annexb' }, hardwareAcceleration: 'prefer-hardware' } };
-const encoding = (name, size, bitrate) => ({ ...pictureCodec[name], width: size.width, height: size.height, bitrate, framerate: TV.fps, latencyMode: 'realtime' });
+// The usual kind of bitrate saves up while a slide rests, and then floods the network with the next film.
+const encoding = (name, size, bitrate) => ({ ...pictureCodec[name], width: size.width, height: size.height, bitrate, framerate: TV.fps, latencyMode: 'realtime', bitrateMode: 'constant' });
 // Every television takes VP8, but the processor has to compress it. If this one is slow and the graphics card can do H.264, that goes first.
 let codecs = null;
 async function chooseCodecs() {
@@ -200,7 +201,7 @@ function sendPicture() {
   else if (!c.dark) { c.dark = true; c.wall.setSlide(null); c.wall.draw({ slideX: 0, joltX: 0, joltY: 0, lamp: 0, defocus: 0, ...look() }); }
   if (!c.live || t < c.nextAt || (!c.fresh && t - c.sentAt < 200)) return;
   c.nextAt = Math.max(c.nextAt + 1000 / TV.fps, t - 20);
-  c.seen++;
+  if (!c.hold) c.seen++;
   if (now() - c.since > 5) keepUp(c);
   if (c.hold || c.picture.encodeQueueSize > 1) return;
   const keyFrame = c.key && t - c.askedAt > 500;
@@ -209,17 +210,21 @@ function sendPicture() {
   c.picture.encode(f, { keyFrame }); f.close();
   c.fresh = false; c.sentAt = t; c.sent++;
 }
-// A computer that cannot compress so many pictures of this size makes them smaller.
+// A computer that cannot compress so many pictures of this size, or a network that is too slow for them, gets smaller
+// ones. They grow again when the network recovers.
 function keepUp(c) {
-  const rate = c.sent / (now() - c.since);
-  if (!c.hold && c.seen > 100 && c.sent < c.seen * .6 && c.size.width > 1280) {
-    note(`${rate.toFixed(1)} pictures a second are too few, on to 1280x720`);
-    c.size = { width: 1280, height: 720 };
-    Object.assign(c.wall.canvas, c.size);
-    c.picture.configure(encoding(c.name, c.size, c.bitrate));
-    c.key = true; c.askedAt = 0; c.dark = false;
-  }
+  const rate = c.sent / (now() - c.since), small = c.size.width < TV.width;
+  if (c.seen > 100 && c.sent < c.seen * .6 && !small) { c.slow = true; resizePicture(c, 2 / 3, `${rate.toFixed(1)} pictures a second are too few`); }
+  else if (c.bitrate < 2.5e6 && !small) resizePicture(c, 2 / 3, 'the network is slow');
+  else if (c.bitrate > 5e6 && small && !c.slow && now() - c.resized > 20) resizePicture(c, 1, 'the network is good again');
   c.seen = c.sent = 0; c.since = now();
+}
+function resizePicture(c, k, why) {
+  c.size = { width: Math.round(TV.width * k / 2) * 2, height: Math.round(TV.height * k / 2) * 2 };
+  note(`${why}, on to ${c.size.width}x${c.size.height}`);
+  Object.assign(c.wall.canvas, c.size);
+  c.picture.configure(encoding(c.name, c.size, c.bitrate));
+  c.key = true; c.askedAt = 0; c.dark = false; c.resized = now(); lastDraw = 0;
 }
 function takeSound(c, { sound, end }) {
   if (casting !== c || !c.live) return;

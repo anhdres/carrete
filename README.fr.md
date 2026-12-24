@@ -8,7 +8,7 @@
 
 *Carrete* signifie « bobine » en espagnol. Ici, c’est le panier qui contient les diapositives.
 
-**[Télécharger Carrete](../../releases/latest)** · [Mise en service](#1-mise-en-service) · [Commencer la projection](#3-commencer-la-projection) · [Commandes](#4-pendant-la-projection)
+**[Télécharger Carrete](../../releases/latest)** · [Mise en service](#1-mise-en-service) · [Commencer la projection](#3-commencer-la-projection) · [Commandes](#4-pendant-la-projection) · [Sur un autre écran](#5-sur-un-autre-écran)
 
 <img src="docs/slide-change.gif" width="100%" alt="Un cadre de lumière blanche sur le mur, puis deux diapositives qui se succèdent">
 
@@ -81,13 +81,35 @@ Trois secondes après votre dernier réglage, l’image redevient lentement nett
 
 **Avec une manette :** le stick gauche ou la croix directionnelle déplace, le stick droit met au point, <kbd>A</kbd> correspond à Entrée, <kbd>B</kbd> à Échap, <kbd>Start</kbd> à Espace, et les gâchettes hautes tournent la diapositive.
 
-## 5. Boîtes et paniers
+## 5. Sur un autre écran
+
+Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que le menu reste sur votre ordinateur. Le menu s’assombrit, pour ne pas éclairer la pièce, et son projecteur s’allume. De là, vous choisissez les paniers et les diapositives comme d’habitude.
+
+<img src="docs/dark-menu.jpg" width="100%" alt="Le menu en lignes blanches sur fond noir, avec le projecteur dessiné allumé et la diapositive projetée en couleur">
+
+**Ce que vous voyez dans l’aperçu est ce que voit la salle.** <kbd>Espace</kbd> ne fait qu’allumer ou éteindre la lampe : la connexion demeure. Vous pouvez donc éteindre, chercher un autre panier et rallumer.
+
+### Projecteur ou moniteur relié par un câble
+
+1. Branchez-le. Dans les réglages d’affichage de Windows ou du Mac, choisissez d’étendre le bureau, et non de le dupliquer.
+2. Cliquez sur **Autre écran**, qui apparaît en haut du menu.
+3. Pour permuter les écrans ou pour arrêter, cliquez de nouveau sur le même bouton.
+
+### Téléviseur avec Chromecast, depuis Windows
+
+1. Allumez le téléviseur, ou le projecteur doté de Google Cast. Il doit être sur le même réseau que l’ordinateur.
+2. Cliquez sur le bouton représentant un écran et des ondes, à côté du drapeau, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
+3. Pour arrêter, cliquez de nouveau sur le même bouton.
+
+L’image arrive un instant plus tard que sur l’ordinateur, et le son sort du téléviseur. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
+
+## 6. Boîtes et paniers
 
 <img src="docs/boxes.png" width="100%" alt="Une boîte fermée étiquetée 1 à 100, la même boîte avec son premier puis son second panier sorti, et un panier ouvert de 50 diapositives">
 
 Chaque boîte contient deux paniers, et chaque panier 50 diapositives. L’étiquette du couvercle indique lesquelles s’y trouvent. Un dossier de plus de 100 photos occupe plusieurs boîtes : même un voyage de 900 photos se parcourt facilement.
 
-## 6. Diapositives et films
+## 7. Diapositives et films
 
 <img src="docs/pieces.png" width="100%" alt="Une diapositive dans son cadre blanc et une bande de film Super 8, chacune avec un nom, repère 1, et un numéro, repère 2">
 
@@ -97,7 +119,7 @@ Les films défilent avec leur scintillement, leur grain et le cliquetis du moteu
 
 <p><img src="docs/slide.jpg" width="49%" alt="Une photo sur le mur, avec poussière, poils et rayures"> <img src="docs/film.jpg" width="49%" alt="Une vidéo sur le mur, en film Super 8"></p>
 
-## 7. Réglages
+## 8. Réglages
 
 <img src="docs/menu-fr.png" width="100%" alt="Le menu, avec les réglages autour du dessin du projecteur, la diapositive sur la table lumineuse et les boîtes en dessous">
 
@@ -105,9 +127,9 @@ Chaque ligne du dessin mène à un réglage. Appuyez sur <kbd>↑</kbd> pour y m
 
 Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur **Éteindre**.
 
-## 8. Soin de vos photos
+## 9. Soin de vos photos
 
-- **Vos photos restent sur votre ordinateur.** Carrete ne demande aucun compte et n’envoie rien sur Internet.
+- **Vos photos restent chez vous.** Carrete ne demande aucun compte et n’envoie rien sur Internet. Si vous diffusez sur un téléviseur, l’image y va directement par votre propre réseau.
 - La poussière, les rayures et la teinte n’existent qu’à l’écran.
 - **Tourner une photo ou une vidéo est la seule modification apportée à vos fichiers.** <kbd>L</kbd> et <kbd>R</kbd> enregistrent la rotation dans les données d’orientation du fichier (JPEG, TIFF, MP4 et MOV), si bien que les autres programmes la voient aussi. L’image ne perd aucune qualité. Dans les autres formats, la rotation est oubliée à la fermeture du programme.
 
@@ -119,7 +141,7 @@ Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur
 
 Une vidéo portant le même nom qu’une photo est considérée comme la partie animée d’une photo de téléphone, et ignorée. Sur Mac, la photothèque de l’application Photos est ignorée elle aussi : exportez d’abord les photos dans un dossier.
 
-## 9. Utiliser les sons d’un vrai projecteur
+## 10. Utiliser les sons d’un vrai projecteur
 
 Si vous possédez un vrai projecteur, vous pouvez l’enregistrer. Créez un dossier nommé `sonidos` à côté du programme et placez-y l’un ou l’autre de ces fichiers, en `.wav`, `.mp3`, `.m4a`, `.ogg` ou `.flac` :
 
@@ -130,7 +152,7 @@ Si vous possédez un vrai projecteur, vous pouvez l’enregistrer. Créez un dos
 | `interruptor` | L’interrupteur de la lampe |
 | `cine` | Le moteur du projecteur de cinéma, en boucle |
 
-## 10. À propos de Carrete
+## 11. À propos de Carrete
 
 Carrete est l’œuvre d’**anhdres**. C’est un logiciel libre sous [licence publique générale GNU, version 3](LICENSE) : vous pouvez l’utiliser, le modifier et le partager. Si vous le distribuez, modifié ou non, vous devez le faire sous la même licence, avec le code source disponible, et conserver la mention d’anhdres, comme l’explique [NOTICE.md](NOTICE.md).
 

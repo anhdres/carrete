@@ -6,7 +6,7 @@
 
 **Sus fotos como diapositivas de 35 mm.** Carrete convierte su computadora en un proyector de diapositivas de los años 70: luz cálida, polvo, rayas, el ruido de cada cambio, y Super 8 para sus videos. Es gratis y funciona en Windows y en Mac.
 
-**[Descargar Carrete](../../releases/latest)** · [Preparación](#1-preparación) · [Cómo empezar la función](#3-cómo-empezar-la-función) · [Controles](#4-durante-la-función)
+**[Descargar Carrete](../../releases/latest)** · [Preparación](#1-preparación) · [Cómo empezar la función](#3-cómo-empezar-la-función) · [Controles](#4-durante-la-función) · [En otra pantalla](#5-en-otra-pantalla)
 
 <img src="docs/slide-change.gif" width="100%" alt="Un cuadro de luz blanca en la pared y después dos diapositivas que pasan una tras otra">
 
@@ -79,13 +79,35 @@ Tres segundos después de que usted deja de enfocar, la imagen vuelve lentamente
 
 **Con un joystick:** la palanca izquierda o la cruceta mueven, la palanca derecha enfoca, <kbd>A</kbd> es Enter, <kbd>B</kbd> es Esc, <kbd>Start</kbd> es Espacio y los botones superiores giran la diapositiva.
 
-## 5. Cajas y carretes
+## 5. En otra pantalla
+
+Las diapositivas pueden ir a un televisor o a un proyector mientras el menú queda en su computadora. El menú se oscurece, para no iluminar la sala, y su proyector se enciende. Desde ahí usted elige los carretes y las diapositivas como siempre.
+
+<img src="docs/dark-menu.jpg" width="100%" alt="El menú en líneas blancas sobre negro, con el proyector dibujado encendido y la diapositiva proyectada en color">
+
+**Lo que usted ve en la vista previa es lo que ve la sala.** <kbd>Espacio</kbd> solo prende o apaga la lámpara: la conexión sigue, de modo que puede apagar la luz, buscar otro carrete y volver a prenderla.
+
+### Proyector o monitor conectado con un cable
+
+1. Conéctelo. En los ajustes de pantalla de Windows o de la Mac, elija extender el escritorio, no duplicarlo.
+2. Presione **Otra pantalla**, que aparece arriba en el menú.
+3. Para intercambiar las pantallas o para terminar, vuelva a presionar el mismo botón.
+
+### Televisor con Chromecast, desde Windows
+
+1. Encienda el televisor, o el proyector que tenga Google Cast. Debe estar en la misma red que la computadora.
+2. Presione el botón con una pantalla y ondas, junto a la bandera, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
+3. Para terminar, vuelva a presionar el mismo botón.
+
+La imagen llega un instante después que en la computadora, y el sonido sale por el televisor. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
+
+## 6. Cajas y carretes
 
 <img src="docs/boxes.png" width="100%" alt="Una caja cerrada con la etiqueta 1 a 100, la misma caja con el primer carrete afuera y con el segundo, y un carrete abierto de 50 diapositivas">
 
 Cada caja guarda dos carretes y cada carrete lleva 50 diapositivas. La etiqueta de la tapa indica cuáles hay adentro. Una carpeta con más de 100 fotos ocupa varias cajas, así que hasta un viaje de 900 fotos se recorre con facilidad.
 
-## 6. Diapositivas y películas
+## 7. Diapositivas y películas
 
 <img src="docs/pieces.png" width="100%" alt="Una diapositiva en su marco blanco y una tira de película Super 8, las dos con un nombre, marcado 1, y un número, marcado 2">
 
@@ -95,7 +117,7 @@ Las películas corren con parpadeo, grano y el traqueteo del motor. Dos videos s
 
 <p><img src="docs/slide.jpg" width="49%" alt="Una foto en la pared, con polvo, pelos y rayas"> <img src="docs/film.jpg" width="49%" alt="Un video en la pared, como película Super 8"></p>
 
-## 7. Ajustes
+## 8. Ajustes
 
 <img src="docs/menu-es.png" width="100%" alt="El menú, con los ajustes alrededor del dibujo del proyector, la diapositiva sobre la mesa de luz y las cajas abajo">
 
@@ -103,9 +125,9 @@ Cada línea del dibujo lleva a un ajuste. Presione <kbd>↑</kbd> para subir has
 
 Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione **Apagar**.
 
-## 8. Cuidado de sus fotos
+## 9. Cuidado de sus fotos
 
-- **Sus fotos no salen de su computadora.** Carrete no pide ninguna cuenta y no sube nada a internet.
+- **Sus fotos no salen de su casa.** Carrete no pide ninguna cuenta y no sube nada a internet. Si usted transmite a un televisor, la imagen va directo a él por su propia red.
 - El polvo, las rayas y el tono existen solo en la pantalla.
 - **Girar una foto o un video es el único cambio que se hace en sus archivos.** <kbd>L</kbd> y <kbd>R</kbd> guardan el giro en los datos de orientación del propio archivo (JPEG, TIFF, MP4 y MOV), de modo que otros programas también lo ven. La imagen no pierde calidad. En otros formatos, el giro se olvida al cerrar el programa.
 
@@ -117,7 +139,7 @@ Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione **Apagar*
 
 Un video con el mismo nombre que una foto se toma como la parte en movimiento de una foto de celular, y se saltea. En una Mac también se saltea la fototeca de la aplicación Fotos: exporte antes las fotos a una carpeta.
 
-## 9. Cómo usar los sonidos de un proyector real
+## 10. Cómo usar los sonidos de un proyector real
 
 Si tiene un proyector de verdad, puede grabarlo. Cree una carpeta llamada `sonidos` junto al programa y ponga allí cualquiera de estos archivos, en `.wav`, `.mp3`, `.m4a`, `.ogg` o `.flac`:
 
@@ -128,7 +150,7 @@ Si tiene un proyector de verdad, puede grabarlo. Cree una carpeta llamada `sonid
 | `interruptor` | El interruptor de la lámpara |
 | `cine` | El motor del proyector de cine, en ciclo continuo |
 
-## 10. Acerca de Carrete
+## 11. Acerca de Carrete
 
 Carrete es obra de **anhdres**. Es software libre bajo la [Licencia Pública General de GNU, versión 3](LICENSE): usted puede usarlo, modificarlo y compartirlo. Si lo distribuye, con cambios o sin ellos, debe hacerlo bajo la misma licencia, con el código fuente disponible, y mantener el crédito a anhdres, como explica [NOTICE.md](NOTICE.md).
 
