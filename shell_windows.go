@@ -99,6 +99,10 @@ func (s *winShell) fullscreen(step int) {
 	setForeground.Call(s.hwnd)
 }
 
+func (s *winShell) OpenPage(url string) error {
+	return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+}
+
 func (s *winShell) Quit() {
 	s.once.Do(func() {
 		if s.w != nil {
@@ -207,7 +211,7 @@ func main() {
 			return
 		}
 	}
-	if err := exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start(); err != nil {
+	if err := s.OpenPage(url); err != nil {
 		alert("No se pudo abrir la ventana: " + err.Error())
 		return
 	}

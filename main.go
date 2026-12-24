@@ -27,6 +27,9 @@ import (
 	"golang.org/x/image/tiff"
 )
 
+// version is also in winres/winres.json and tools/macapp/main.go. A release is tagged with it: v1.1.0.
+var version = "1.1.0"
+
 //go:embed web
 var webFS embed.FS
 
@@ -43,6 +46,7 @@ type shell interface {
 	PickFolder(start, title string) (string, error)
 	Monitors() int
 	NextMonitor()
+	OpenPage(url string) error // in the default browser
 	Quit()
 }
 
@@ -381,6 +385,14 @@ func (a *app) handler() http.Handler {
 		reply(w, true)
 	})
 	m.HandleFunc("POST /api/monitor", func(w http.ResponseWriter, r *http.Request) { a.shell.NextMonitor(); reply(w, true) })
+	m.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) { reply(w, newVersion(latestRelease)) })
+	m.HandleFunc("POST /api/update", func(w http.ResponseWriter, r *http.Request) {
+		if err := a.shell.OpenPage(downloadPage); err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		reply(w, true)
+	})
 	m.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) { reply(w, true); a.shell.Quit() })
 	return m
 }
