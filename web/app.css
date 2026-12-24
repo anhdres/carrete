@@ -12,6 +12,10 @@ body { --cjk: "Yu Gothic UI", "Yu Gothic", Meiryo, "Microsoft YaHei", "Hiragino 
 body.showing { cursor: none; }
 body.showing #menu { visibility: hidden; }
 
+/* The black that the program comes out of when it opens, and goes back to when it closes. */
+#fade { position: fixed; inset: 0; z-index: 3; background: #000; transition: opacity .5s; }
+.open #fade { opacity: 0; pointer-events: none; }
+
 #menu { position: fixed; inset: 0; background: var(--paper); font-size: 1.62rem; line-height: 1.28; }
 #menu > * { position: absolute; left: calc(50vw - 80rem); width: 160rem; }
 /* A white line around the settings, open towards the edge of the sheet: the preview belongs to the carretes below. */
@@ -36,6 +40,15 @@ nav button { white-space: nowrap; min-width: 8.6rem; }
 #update::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .8rem; border-radius: 50%; background: var(--orange); }
 .update #folder { right: 68rem; }
 #monitor { min-width: 15.8rem; }
+#cast { display: flex; align-items: center; min-width: 0; border-color: transparent; padding: 0 .7rem; }
+#cast svg { width: 3.2rem; height: 2.6rem; }
+:is(#cast, #monitor).live { color: var(--orange); } #monitor.live { border-color: var(--orange); }
+:is(#cast, #monitor).live:focus { background: var(--orange); color: #15191b; }
+/* The list of televisions hangs from its button, over everything else. */
+#tvs { position: fixed; z-index: 2; right: calc(50vw - 75rem); top: calc(50vh - 37.6rem); width: 44rem; padding: 1.4rem 1.6rem 1.6rem; background: #fbfdfc; color: #15191b; border: .16rem solid #15191b; border-radius: .9rem; font-size: 1.62rem; line-height: 1.28; box-shadow: 0 .6rem 2.4rem #0005; }
+#tvs p { margin: 0; }
+#tvs button { display: block; width: 100%; margin-top: 1rem; text-align: left; color: #15191b; border-color: #15191b; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#tvs button:hover { background: #dcebf0; } #tvs button:focus { background: #15191b; color: #fbfdfc; }
 #lang { display: flex; align-items: center; min-width: 0; border-color: transparent; padding: 0 .7rem; }
 #lang svg { width: 3.3rem; height: 2.2rem; border-radius: .2rem; box-shadow: 0 0 0 .1rem var(--ink); }
 button { font: inherit; font-weight: 700; color: var(--ink); background: none; border: .16rem solid var(--ink); border-radius: .5rem; padding: .7rem 1.6rem; cursor: pointer; }
@@ -150,3 +163,36 @@ footer kbd { height: 2.8rem; min-width: 2.8rem; padding: 0 .8rem; border: .16rem
 footer .go > kbd:first-child { background: var(--orange); }
 footer kbd.pill { height: 2.2rem; border-radius: 1.1rem; line-height: 1.9rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* While it projects on a television or on another screen the room is dark: white lines on black, and only the piece on the light table keeps
+   its colors. When the lamp is lit, the light comes out of the lens. The drawings carry their colors as attributes. */
+.hull { display: var(--hull, none); }
+#light, #motes { opacity: 0; transition: opacity .35s; } #beam { transition: opacity .1s; }
+.lit :is(#light, #motes) { opacity: 1; } .lit.shut #beam { opacity: .1; transition-duration: .16s; }
+#motes { position: absolute; pointer-events: none; }
+#menu { transition: background-color .5s, color .5s; }
+.dark #menu { --paper: #000; --ink: #f4f3ef; --white: #f4f3ef; --soft: #a3a29e; color: var(--ink); }
+/* Inherited, because the cases and the carretes are copies, which rules about the page around them do not reach. */
+.dark :is(#drawing, #boxes, #front) { --fill: #000; --line: #f4f3ef; --hull: inline; }
+[fill="#15191b"] { fill: var(--fill, #15191b); } [fill="#fbfdfc"] { fill: var(--fill, #fbfdfc); } [fill="#9fd4e3"] { fill: var(--fill, #9fd4e3); } [fill="#ece6cf"] { fill: var(--fill, #ece6cf); } [fill="#8a5a3c"] { fill: var(--fill, #8a5a3c); } [fill="#d5dcde"] { fill: var(--fill, #d5dcde); } [fill="#4f717c"] { fill: var(--fill, #4f717c); } [fill="#ead29f"] { fill: var(--fill, #ead29f); }
+[stroke="#15191b"] { stroke: var(--line, #15191b); } [stroke="#fbfdfc"] { stroke: var(--line, #fbfdfc); } [stroke="#157347"] { stroke: var(--line, #157347); }
+.dark #front [stroke="#4f717c"], .dark .wear { display: none; }
+.hull :is(polygon, circle) { fill: var(--line); stroke: var(--line); stroke-width: .42; }
+.solid :is(polygon, circle) { stroke: var(--fill, #15191b); } .edge-of circle { fill: var(--line, #15191b); }
+.dark #menu .tip { fill: #f4f3ef; }
+.dark .car .face { fill: #000; } .dark .car.sel .face { fill: var(--orange); }
+.dark #drawing { overflow: visible; }
+.dark #menu::before { border-width: .1rem; border-color: #6d6c69; }
+.dark .slide { background: #000; border-color: #f4f3ef; } .dark .slide.sel { background: var(--orange); } .dark .slide.clip { border-color: transparent; }
+.dark .slide:not(.sel) canvas { opacity: .6; } .dark .slide i { background: #2a2a29; }
+.dark .slide.clip::before { box-shadow: inset 0 0 0 .13rem #f4f3ef;
+  background: linear-gradient(#f4f3ef 0 0) .38rem 1.28rem / 1.59rem 1.84rem no-repeat, linear-gradient(#f4f3ef 0 0) .38rem 5.68rem / 1.59rem 1.84rem no-repeat, linear-gradient(#f4f3ef 0 0) .38rem 10.08rem / 1.59rem 1.84rem no-repeat, #000; }
+.dark .rib { background: #000; border-color: #8b8a86; } .dark #rail { background: #000; border: .13rem solid #f4f3ef; border-right: 0; }
+.dark .mount { background: #fbfdfc; border-color: #fbfdfc; }
+.dark button:hover { background: #2a2a29; }
+.dark :is(header, #settings) button:focus { background: #f4f3ef; color: #000; } .dark #settings button:focus span { color: #3d3c3a; }
+.dark #settings button.editing, .dark #settings button.editing span { color: #000; } .dark #settings button.editing { background: var(--orange); }
+.dark .sets .on { color: #000; } .dark #reset:focus .on { background: #000; color: #f4f3ef; border-color: #000; }
+.dark :is(#cast, #monitor):focus { background: var(--orange); } .dark footer .go > kbd:first-child { color: #000; border-color: var(--orange); }
+.dark #tvs { background: #000; color: #f4f3ef; border-color: #f4f3ef; box-shadow: none; } .dark #tvs button { color: #f4f3ef; border-color: #f4f3ef; }
+.dark #tvs button:focus { background: #f4f3ef; color: #000; }

@@ -14,13 +14,15 @@
     </div>
     <nav>
       <button id="update" hidden></button>
-      <button id="lang"></button>
+      <button id="cast" hidden></button>
       <button id="monitor" hidden>Otra pantalla</button>
+      <button id="lang"></button>
       <button id="quit">Apagar</button>
     </nav>
   </header>
   <section id="manual" aria-label="Ajustes">
     <svg id="drawing" viewBox="0 0 160 46" aria-hidden="true"></svg>
+    <canvas id="motes" aria-hidden="true"></canvas>
     <div id="settings"></div>
     <div id="piece"></div>
   </section>
@@ -31,11 +33,15 @@
   <footer id="keys"></footer>
 </main>
 <canvas id="screen"></canvas>
+<div id="tvs" role="dialog" hidden></div>
+<div id="fade"></div>
 <script src="i18n.js"></script>
 <script src="render.js"></script>
 <script src="drawing.js"></script>
 <script src="app.js"></script>
 <script src="changer.js"></script>
+<script src="cast.js"></script>
+<script src="wall.js"></script>
 <script src="menu.js"></script>
 <script src="gamepad.js"></script>
 </html>

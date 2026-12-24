@@ -6,9 +6,11 @@ const mech = { slot: 0, push: 1, pulled: false, drawn: '', count: 0 };   // slot
 let mechRun = 0;
 
 // Called when the menu shows another slide or carrete.
-function syncProjector() {
-  const c = cars[car], kinds = c ? c.photos.map(p => isVideo(p) ? 'f' : 's').join('') : 's'.repeat(TRAY);
-  const at = c ? (opened ? slide : 0) : 15, other = kinds !== mech.drawn;
+// While it projects on a television it does not follow the menu but the slides themselves.
+function syncProjector(arrived = false) {
+  if (projecting() && !arrived) return;
+  const c = cars[arrived ? live.car : car], kinds = c ? c.photos.map(p => isVideo(p) ? 'f' : 's').join('') : 's'.repeat(TRAY);
+  const at = arrived ? live.slide : c ? (opened || casting ? slide : 0) : 15, other = kinds !== mech.drawn;
   if (other) { mech.drawn = kinds; mech.count = kinds.length; $('magazine').innerHTML = drawMagazine(kinds); }
   const back = document.querySelector('#magazine .gone');
   if (back) { back.classList.remove('gone'); back.firstChild.removeAttribute('transform'); }

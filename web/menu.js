@@ -77,6 +77,7 @@ function showShelf() {
     if ($('row')) $('row').style.transform = `translateX(${-shift}rem)`;
   }
   legend(); preview(); syncProjector();
+  if (projecting()) follow();
 }
 
 /* ---------- open carrete ---------- */
@@ -105,7 +106,7 @@ async function loadThumbs(c) {
     while (order.length) {
       const i = order.shift(), p = c.photos[i];
       if (!thumbs.has(p.index)) {
-        while (state !== 'off' || previewing) { await sleep(state !== 'off' ? .5 : .02); if (run !== thumbRun) return; }     // never while projecting
+        while (away() || previewing || (on && busy)) { await sleep(away() ? .5 : .02); if (run !== thumbRun) return; }     // never while projecting
         try {
           const cv = await drawThumb(p);
           if (run !== thumbRun) return;
@@ -167,7 +168,7 @@ async function prepareNear(p, key) {
   const near = all.filter(Boolean), keep = new Set([p, ...near].map(readyKey));
   for (const [k, r] of pieces) if (!keep.has(k) && (!r.slide || r.slide !== previewSlide)) { pieces.delete(k); r.slide?.bitmap.close?.(); }
   for (const q of near) {
-    if (key !== previewKey || state !== 'off') return;
+    if (key !== previewKey || away()) return;
     const next = q === near[0];                  // it goes before the thumbnails too
     if (next) previewing++;
     await prepare(q).done;
@@ -183,15 +184,17 @@ function standIn(p) {
   g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, bitmap.width, bitmap.height);
   return { film, name: p.name, bitmap, dirt: film ? null : makeSlideDirt(p.name, bitmap.width, bitmap.height), standIn: true };
 }
+// The slide on the light table. While it is projected, the one on the wall; a closed carrete shows its first one.
+const shown = () => projecting() ? { car: live.car, slide: live.slide } : { car, slide: opened || casting ? slide : 0 };
 function preview() {
-  if (state !== 'off') return;
-  const c = cars[car], p = c && c.photos[opened ? slide : 0];
+  if (away()) return;
+  const at = shown(), c = cars[at.car], p = c && c.photos[at.slide];
   const key = p ? readyKey(p) : '';
   if (key === previewKey) { drawPreview(); if (p && previewSlide && !previewSlide.standIn) prepareNear(p, key); return; }
   previewKey = key;
   clearTimeout(previewTimer);
   const show = s => {
-    if (key !== previewKey || state !== 'off') return false;
+    if (key !== previewKey || away()) return false;
     const same = previewSlide?.standIn && laid === p && s && !spin;      // the mount is there already
     previewSlide = s;
     if (!same) { stopSpin(); laid = s && p; layPiece(p, c, s); }
@@ -213,7 +216,7 @@ function preview() {
 }
 // R and L turn the piece on the light table; then it is laid again, with its writing the right way up.
 function turnLaid(quarters) {
-  const c = cars[car], p = c && c.photos[opened ? slide : 0];
+  const at = shown(), c = cars[at.car], p = c && c.photos[at.slide];
   if (!p || p !== laid) return;
   const mine = spin ||= { angle: 0 }, a = previewSlide.bitmap.width / previewSlide.bitmap.height;
   mine.angle += quarters * 90;
@@ -258,12 +261,12 @@ function layPiece(p, c, s) {
   }
 }
 function drawPreview() {
-  renderer.resize();
-  if (renderer.slide !== previewSlide || !previewSlide) renderer.setSlide(previewSlide);
-  renderer.draw({ slideX: 0, joltX: 0, joltY: 0, lamp: 1, defocus: 0, film: STILL_FILM, ...look() });
+  desk.resize();
+  if (desk.slide !== previewSlide || !previewSlide) desk.setSlide(previewSlide);
+  desk.draw({ slideX: 0, joltX: 0, joltY: 0, lamp: 1, defocus: 0, film: STILL_FILM, ...look() });
   for (const cv of document.querySelectorAll('.film canvas')) {      // the frames before and after
-    cv.width = renderer.canvas.width; cv.height = renderer.canvas.height;
-    cv.getContext('2d').drawImage(renderer.canvas, 0, 0);
+    cv.width = desk.canvas.width; cv.height = desk.canvas.height;
+    cv.getContext('2d').drawImage(desk.canvas, 0, 0);
   }
 }
 
@@ -279,8 +282,8 @@ function drawSheet() {
   const leaders = SETTINGS.map((s, i) => {
     const [tx, ty] = at[s.to] || [0, 0], ly = place(i).y + 1.05;
     // The changer's button stands behind the black wall: the line goes up over it, in white.
-    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="${INK}" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
-    return `<g data-leader="${s.id}"><polyline points="${leaderPath(i, tx, ty)}" fill="none" stroke="${INK}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/></g>`;
+    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="currentColor" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle class="tip" cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
+    return `<g data-leader="${s.id}"><polyline points="${leaderPath(i, tx, ty)}" fill="none" stroke="currentColor" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="currentColor"/></g>`;
   }).join('');
   document.querySelector('h1').innerHTML = drawTitle();
   $('drawing').innerHTML = svg + `<g pointer-events="none">${leaders}</g>`;
@@ -327,7 +330,7 @@ function speak() {
   $('lang').innerHTML = drawFlag(T.code);
   $('lang').title = `${T.language}: ${T.name}`; $('lang').setAttribute('aria-label', $('lang').title);
   for (const [id, text] of [['monitor', T.screen], ['quit', T.quit]]) $(id).textContent = text;
-  drawPick(); drawUpdate();
+  drawPick(); drawUpdate(); drawCast();
   for (const [id, text] of [['manual', T.settings], ['shelf', T.boxes], ['boxes', T.trays], ['tray', T.slides]]) $(id).setAttribute('aria-label', text);
   for (const [name, text] of [['lamp', T.light], ['change', T.changer]]) {
     const b = $('drawing').querySelector(`[data-button="${name}"]`);
@@ -379,7 +382,7 @@ function moveStop(dx, dy) {
     return;
   }
   const id = stopId(el), col = LEFT.includes(id) ? LEFT : RIGHT, n = col.indexOf(id);
-  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('lang')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
+  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('cast').hidden ? $('lang') : $('cast')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
   else stop((dx > 0 ? RIGHT : LEFT)[n]).focus();
 }
 function legend() {
@@ -391,7 +394,7 @@ function legend() {
   const turns = turn.split(' ').map((name, i) => padNames ? `shoulder-${'LR'[i]}-${name}` : name);
   const on = document.activeElement, go = cars.length ? T.lightUp : home ? T.change : T.choose, back = opened ? k([esc], T.pickSlide) : k([esc, esc], T.leave);
   const lamp = (what, ...also) => k([lampKey, ...also], what, 'go');      // always the first, and its key orange
-  const [title, next, previous, focus] = T.lit, also = mouse => padNames ? [] : [mouse];
+  const [title, next, previous, focus] = T.lit, also = mouse => padNames || casting ? [] : [mouse];      // casting, a click is for the menu
   $('keys').innerHTML = (editing ? [k(sides, T.level), k([act, esc], T.done)]
     : on === $('quit') ? [lamp(go), k([act, esc], T.leave), k(arrows, T.move)]
     : onStop() ? [lamp(go), k(arrows, T.move), k([act], on.dataset.set ? T.edit : T.press), back]
@@ -402,14 +405,18 @@ function legend() {
 }
 function light() {
   if (!cars.length) return pick();
+  if (projecting()) return powerOff();
+  if (casting) { if (state === 'off' || state === 'cooling') { toShelf(); stopSpin(); lampLit(); } return; }
+  if (state !== 'off') return;
   photos = cars[car].photos;
-  toShelf(); stopSpin(); laid = null;
+  toShelf();
+  stopSpin(); laid = null;
   renderer.setSlide(null);
   powerOn(opened ? slide + 1 : 1);
 }
 // Called when the lamp has gone out: the carrete is open at the slide that was on the wall.
 function backToMenu(at) {
-  opened = true; slide = at - 1; previewKey = '?';
+  if (!casting) { previewKey = '?'; opened = true; slide = at - 1; }
   showShelf();
   loadThumbs(cars[car]);
 }
@@ -425,6 +432,7 @@ function moveSlide(d) {
 const HOLD = .45;
 let changing = false;
 async function pressChange(d) {
+  if (projecting()) return passSlide(d);
   if (changing || !cars.length || state !== 'off') return;
   const c = cars[car], n = slide + d, to = c.photos[n] || (d > 0 ? cars[car + 1]?.photos[0] : cars[car - 1]?.photos.at(-1));
   if (!to) return;
@@ -442,7 +450,7 @@ async function pressChange(d) {
   if (state === 'off') { opened = true; moveSlide(d); }
 }
 function pressed(e) {
-  const b = e.button === 0 && e.target.closest('[data-button]'); if (!b || state !== 'off') return;
+  const b = e.button === 0 && e.target.closest('[data-button]'); if (!b || away()) return;
   b.classList.add('down');
   let held = false;
   const timer = b.dataset.button === 'change' && setTimeout(() => { held = true; pressChange(-1); }, HOLD * 1000);
@@ -458,7 +466,9 @@ function pressed(e) {
 function menuKey(e) {
   const k = e.key, el = document.activeElement, act = k === 'Enter' && !e.repeat;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (turnKey(e)) { turnLaid(turnKey(e)); return e.preventDefault(); }
+  if (quitting) return e.preventDefault();
+  if (tvList.open) return tvKey(e);
+  if (turnKey(e)) { if (!turnCast(turnKey(e))) turnLaid(turnKey(e)); return e.preventDefault(); }
   const dx = (k === 'ArrowRight') - (k === 'ArrowLeft'), dy = (k === 'ArrowDown') - (k === 'ArrowUp');
   if (k === ' ') { if (!e.repeat) light(); }
   else if (k === 'Escape') {
@@ -503,15 +513,14 @@ addEventListener('focusout', () => { if (editing) edit(null); });
 async function pick() {
   if ($('pick').disabled) return;
   $('pick').disabled = true;
-  try { const lib = await api('pick', { title: T.dialog }); if (lib.home) { trayDrawn = -1; thumbs.clear(); setLibrary(lib); toShelf(); } }
+  try { const lib = await api('pick', { title: T.dialog }); if (lib.home) { await lampOut(); trayDrawn = -1; thumbs.clear(); setLibrary(lib); toShelf(); } }
   catch (e) { $('home').textContent = T.noFolder + e.message; }
   $('pick').disabled = false;
 }
 $('lang').onclick = e => { nextLanguage(); if (e.detail) toShelf(); };      // the keyboard stays on it
 $('pick').onclick = pick;
-$('monitor').onclick = () => api('monitor', {});
 $('update').onclick = () => api('update', {}).catch(e => { console.warn(e); $('update').textContent = 'github.com/anhdres/carrete'; });
-$('quit').onclick = () => api('quit', {});
+$('quit').onclick = quit;
 $('drawing').onpointerdown = pressed;
 $('settings').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -530,26 +539,41 @@ $('boxes').onclick = e => {
 $('tray').onclick = e => {
   const d = e.target.closest('.slide'); if (!d) return;
   toShelf();
-  if (+d.dataset.slide === slide && e.detail > 1) return light();
+  if (+d.dataset.slide === slide && e.detail > 1 && !projecting()) return light();
   slide = +d.dataset.slide; showShelf();
 };
 $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.sign(e.deltaY || e.deltaX); if (!d) return; if (opened) moveSlide(d); else if (cars.length) moveCar(d); }, { passive: true });
 
 (async () => {
   drawSheet();
-  try { renderer = new Renderer($('screen')); }
+  try { renderer = desk = new Renderer($('screen')); }
   catch (e) { $('home').textContent = T.noDrawing + e.message; $('pick').disabled = true; return; }
   const init = await api('init');
+  screens = init.monitors;
   if (init.settings?.v === 2) settings = { ...settings, ...init.settings };
   if (Object.keys(FACTORY).every(k => settings[k] === FACTORY[k])) settings.factory = 1;   // nothing of their own yet
   inUse = settings.factory ? FACTORY : settings;
-  $('monitor').hidden = init.monitors < 2;
   speak();
   await document.fonts.ready;
   setLibrary(init.library);
   requestAnimationFrame(frame);
   initSound().then(fanOn).catch(e => console.warn(e));      // it is heard from the start, also in the menu
   setInterval(() => api('init').catch(() => {}), 60000);
+  setInterval(countScreens, 3000);
   api('update').then(v => { newVersion = v; drawUpdate(); }).catch(e => console.warn(e));
   if (init.autostart && cars.length) light();
-})();
+  for (const begin = now(); cars.length && !previewSlide && now() - begin < .5;) await sleep(.03);      // with the first slide on the light table
+})().finally(() => document.body.classList.add('open'));
+
+// Everything goes to black, and then the program closes. The Mac's Command and Q and Windows' Alt and F4 come here too.
+let quitting = false;
+async function quit() {
+  if (quitting) return;
+  quitting = true;
+  if (on) powerOff();
+  document.body.classList.remove('open');
+  out?.gain.setTargetAtTime(0, ac.currentTime, .13);
+  await sleep(.55);
+  casting?.screen?.close();
+  api('quit', {});
+}

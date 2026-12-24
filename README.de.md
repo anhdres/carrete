@@ -4,11 +4,11 @@
 
 # Carrete
 
-**Ihre Fotos als Kleinbilddias.** Carrete macht aus Ihrem Computer einen Diaprojektor der 70er-Jahre: warmes Licht, Staub, Kratzer, das Klacken bei jedem Wechsel und Super 8 für Ihre Videos. Es ist kostenlos und läuft unter Windows und auf dem Mac.
+**Ihre Fotos als Kleinbilddias.** Carrete macht aus Ihrem Computer einen Diaprojektor der 70er-Jahre: warmes Licht, Staub, Kratzer, das Klacken bei jedem Wechsel und Super 8 für Ihre Videos. Zeigen Sie sie auf dem Computer, mit einem Projektor oder auf einem Fernseher mit Chromecast. Carrete ist kostenlos und läuft unter Windows und auf dem Mac.
 
 *Carrete* ist das spanische Wort für eine Spule. Hier ist damit das Magazin gemeint, das die Dias aufnimmt.
 
-**[Carrete herunterladen](../../releases/latest)** · [Vorbereitung](#1-vorbereitung) · [Vorführung starten](#3-vorführung-starten) · [Bedienung](#4-während-der-vorführung)
+**[Carrete herunterladen](../../releases/latest)** · [Vorbereitung](#1-vorbereitung) · [Vorführung starten](#3-vorführung-starten) · [Bedienung](#4-während-der-vorführung) · [Auf einem anderen Bildschirm](#5-auf-einem-anderen-bildschirm)
 
 <img src="docs/slide-change.gif" width="100%" alt="Ein weißes Lichtfeld an der Wand, danach wechseln zwei Dias nacheinander">
 
@@ -81,13 +81,35 @@ Drei Sekunden nach der letzten Einstellung wird das Bild langsam von selbst wied
 
 **Mit einem Gamepad:** Der linke Stick oder das Steuerkreuz bewegt, der rechte Stick stellt scharf, <kbd>A</kbd> ist Enter, <kbd>B</kbd> ist Esc, <kbd>Start</kbd> ist die Leertaste, und die Schultertasten drehen das Dia.
 
-## 5. Kästen und Magazine
+## 5. Auf einem anderen Bildschirm
+
+Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Menü auf Ihrem Computer bleibt. Das Menü wird dunkel, damit es den Raum nicht erhellt, und sein Projektor leuchtet auf. Von dort wählen Sie Magazine und Dias wie gewohnt.
+
+<img src="docs/dark-de.png" width="100%" alt="Das Menü in weißen Linien auf Schwarz, mit dem gezeichneten Projektor in Betrieb und dem gezeigten Dia in Farbe">
+
+**Was Sie in der Vorschau sehen, sieht auch der Raum.** Die <kbd>Leertaste</kbd> schaltet nur die Lampe ein oder aus: Die Verbindung bleibt bestehen. So können Sie das Licht löschen, ein anderes Magazin suchen und es wieder einschalten.
+
+### Projektor oder Monitor mit Kabel
+
+1. Schließen Sie das Gerät an. Wählen Sie in den Anzeigeeinstellungen von Windows oder des Mac, dass der Schreibtisch erweitert und nicht dupliziert wird.
+2. Klicken Sie auf **Anderer Monitor**. Die Taste erscheint oben im Menü.
+3. Um die Bildschirme zu tauschen oder die Projektion zu beenden, klicken Sie erneut auf dieselbe Taste.
+
+### Fernseher mit Chromecast, unter Windows
+
+1. Schalten Sie den Fernseher oder den Projektor mit Google Cast ein. Er muss im selben Netzwerk wie der Computer sein.
+2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
+3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
+
+Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
+
+## 6. Kästen und Magazine
 
 <img src="docs/boxes.png" width="100%" alt="Ein geschlossener Kasten mit dem Etikett 1 bis 100, derselbe Kasten mit dem ersten und mit dem zweiten Magazin ausgefahren, und ein offenes Magazin mit 50 Dias">
 
 Jeder Kasten enthält zwei Magazine, und jedes Magazin fasst 50 Dias. Das Etikett auf dem Deckel gibt an, welche Dias darin sind. Ein Ordner mit mehr als 100 Fotos belegt mehrere Kästen. So bleibt auch eine Reise mit 900 Fotos übersichtlich.
 
-## 6. Dias und Filme
+## 7. Dias und Filme
 
 <img src="docs/pieces.png" width="100%" alt="Ein Dia im weißen Rahmen und ein Streifen Super-8-Film, beide mit einem Namen, markiert mit 1, und einer Nummer, markiert mit 2">
 
@@ -97,7 +119,7 @@ Filme laufen mit Flackern, Korn und dem Rattern des Motors. Zwei Videos hinterei
 
 <p><img src="docs/slide.jpg" width="49%" alt="Ein Foto an der Wand, mit Staub, Haaren und Kratzern"> <img src="docs/film.jpg" width="49%" alt="Ein Video an der Wand, als Super-8-Film"></p>
 
-## 7. Einstellungen
+## 8. Einstellungen
 
 <img src="docs/menu-de.png" width="100%" alt="Das Menü mit den Einstellungen um die Zeichnung des Projektors, dem Dia auf dem Leuchttisch und den Kästen darunter">
 
@@ -105,9 +127,9 @@ Jede Linie der Zeichnung führt zu einer Einstellung. Drücken Sie <kbd>↑</kbd
 
 Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie auf **Ausschalten**.
 
-## 8. Umgang mit Ihren Fotos
+## 9. Umgang mit Ihren Fotos
 
-- **Ihre Fotos bleiben auf Ihrem Computer.** Carrete braucht kein Konto und lädt nichts hoch.
+- **Ihre Fotos bleiben bei Ihnen zu Hause.** Carrete braucht kein Konto und lädt nichts hoch. Wenn Sie auf einen Fernseher übertragen, geht das Bild über Ihr eigenes Netzwerk direkt dorthin.
 - Staub, Kratzer und Farbton gibt es nur auf dem Bildschirm.
 - **Nur das Drehen eines Fotos oder Videos ändert Ihre Dateien.** <kbd>L</kbd> und <kbd>R</kbd> speichern die Drehung in den Ausrichtungsdaten der Datei (JPEG, TIFF, MP4 und MOV), sodass auch andere Programme sie sehen. Das Bild verliert keine Qualität. Bei anderen Formaten geht die Drehung beim Beenden des Programms verloren.
 
@@ -119,7 +141,7 @@ Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie
 
 Ein Video mit demselben Namen wie ein Foto gilt als bewegter Teil eines Handyfotos und wird übersprungen. Auf dem Mac wird auch die Mediathek der App „Fotos“ übersprungen: Exportieren Sie die Fotos vorher in einen Ordner.
 
-## 9. Geräusche eines echten Projektors verwenden
+## 10. Geräusche eines echten Projektors verwenden
 
 Wenn Sie einen echten Projektor besitzen, können Sie ihn aufnehmen. Legen Sie neben dem Programm einen Ordner namens `sonidos` an und speichern Sie darin beliebige dieser Dateien, als `.wav`, `.mp3`, `.m4a`, `.ogg` oder `.flac`:
 
@@ -130,7 +152,7 @@ Wenn Sie einen echten Projektor besitzen, können Sie ihn aufnehmen. Legen Sie n
 | `interruptor` | Der Schalter der Lampe |
 | `cine` | Der Motor des Filmprojektors, als Schleife |
 
-## 10. Über Carrete
+## 11. Über Carrete
 
 Carrete ist von **anhdres**. Es ist freie Software unter der [GNU General Public License, Version 3](LICENSE): Sie dürfen es verwenden, verändern und weitergeben. Wenn Sie es weitergeben, verändert oder nicht, muss dies unter derselben Lizenz und mit verfügbarem Quellcode geschehen, und die Nennung von anhdres muss erhalten bleiben, wie [NOTICE.md](NOTICE.md) erklärt.
 
@@ -139,3 +161,5 @@ Vorbild ist der Rollei P35A, ein kompakter Diaprojektor der 70er-Jahre. Carrete 
 Diese Übersetzung wurde noch von keinem Muttersprachler geprüft. [Korrekturen sind willkommen](CONTRIBUTING.md).
 
 [Selbst bauen und mithelfen](CONTRIBUTING.md) · [Lizenzen der Bibliotheken und der Schrift](THIRD-PARTY-LICENSES.txt) · [Bildnachweise](docs/CREDITS.md) (auf Englisch)
+
+Danke an Mama und Papa, die mir beigebracht haben, Fotos zu lieben.

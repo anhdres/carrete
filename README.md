@@ -4,11 +4,11 @@
 
 # Carrete
 
-**Your photos as 35mm slides.** Carrete turns your computer into a slide projector from the 1970s: warm light, dust, scratches, the clunk of every change, and Super 8 for your videos. It is free, and it runs on Windows and Mac.
+**Your photos as 35mm slides.** Carrete turns your computer into a slide projector from the 1970s: warm light, dust, scratches, the clunk of every change, and Super 8 for your videos. Show them on the computer, on a projector or on a television with Chromecast. It is free, and it runs on Windows and Mac.
 
 *Carrete* is Spanish for a reel or spool. Here, it is the tray that holds the slides.
 
-**[Download Carrete](../../releases/latest)** · [Setting up](#1-setting-up) · [Starting the show](#3-starting-the-show) · [Controls](#4-during-the-show)
+**[Download Carrete](../../releases/latest)** · [Setting up](#1-setting-up) · [Starting the show](#3-starting-the-show) · [Controls](#4-during-the-show) · [On another screen](#5-on-another-screen)
 
 <img src="docs/slide-change.gif" width="100%" alt="A white frame of light on the wall, then two slides changing one after the other">
 
@@ -81,13 +81,35 @@ Three seconds after you stop focusing, the picture slowly comes back into focus 
 
 **With a gamepad:** the left stick or the d-pad moves, the right stick focuses, <kbd>A</kbd> is Enter, <kbd>B</kbd> is Esc, <kbd>Start</kbd> is Space, and the shoulder buttons turn the slide.
 
-## 5. Boxes and trays
+## 5. On another screen
+
+The slides can go to a television or to a projector while the menu stays on your computer. The menu goes dark, so that it does not light up the room, and its projector comes on. From there you choose the trays and slides as always.
+
+<img src="docs/dark-en.png" width="100%" alt="The menu in white lines on black, with the drawn projector lit and the slide on show in color">
+
+**What you see in the preview is what the room sees.** <kbd>Space</kbd> only turns the lamp on or off: the connection stays, so you can put out the light, look for another tray and turn it on again.
+
+### Projector or monitor connected with a cable
+
+1. Connect it. In the display settings of Windows or the Mac, choose to extend the desktop, not to duplicate it.
+2. Press **Other screen**, which appears at the top of the menu.
+3. To swap the screens or to stop, press the same button again.
+
+### Television with Chromecast, from Windows
+
+1. Turn on the television, or the projector that has Google Cast. It must be in the same network as the computer.
+2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
+3. To stop, press the same button again.
+
+The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
+
+## 6. Boxes and trays
 
 <img src="docs/boxes.png" width="100%" alt="A closed box labelled 1 to 100, the same box with its first tray out and with its second tray out, and an open tray of 50 slides">
 
 Each box holds two trays, and each tray holds 50 slides. The label on the lid says which slides are inside. A folder with more than 100 photos takes up several boxes, so even a trip of 900 photos is easy to get around.
 
-## 6. Slides and films
+## 7. Slides and films
 
 <img src="docs/pieces.png" width="100%" alt="A slide in its white mount and a strip of Super 8 film, both with a name, marked 1, and a number, marked 2">
 
@@ -97,7 +119,7 @@ Films run with flicker, grain and the rattle of the motor. Two videos in a row r
 
 <p><img src="docs/slide.jpg" width="49%" alt="A photo on the wall, with dust, hairs and scratches"> <img src="docs/film.jpg" width="49%" alt="A video on the wall, as Super 8 film"></p>
 
-## 7. Settings
+## 8. Settings
 
 <img src="docs/menu-en.png" width="100%" alt="The menu, with the settings around the drawing of the projector, the slide on the light table and the boxes below">
 
@@ -105,9 +127,9 @@ Each line of the drawing leads to a setting. Press <kbd>↑</kbd> to go up to th
 
 To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
 
-## 8. Care of your photos
+## 9. Care of your photos
 
-- **Your photos stay on your computer.** Carrete has no account and uploads nothing.
+- **Your photos stay in your home.** Carrete has no account and uploads nothing. If you cast to a television, the picture goes straight to it over your own network.
 - The dust, scratches and tint exist only on the screen.
 - **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
 
@@ -119,7 +141,7 @@ To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
 
 A video with the same name as a photo is taken for the moving half of a phone's live photo, and skipped. On a Mac, the library of the Photos app is skipped too: export the photos to a folder first.
 
-## 9. Using the sounds of a real projector
+## 10. Using the sounds of a real projector
 
 If you have a real projector, you can record it. Make a folder called `sonidos` next to the program and put in any of these, as `.wav`, `.mp3`, `.m4a`, `.ogg` or `.flac`:
 
@@ -130,10 +152,12 @@ If you have a real projector, you can record it. Make a folder called `sonidos` 
 | `interruptor` | The lamp switch |
 | `cine` | The motor of the film projector, as a loop |
 
-## 10. About Carrete
+## 11. About Carrete
 
 Carrete is by **anhdres**. It is free software under the [GNU General Public License, version 3](LICENSE): you may use it, change it and share it. If you distribute it, changed or not, you must do so under the same license, with the source code available, and keep the credit to anhdres, as [NOTICE.md](NOTICE.md) explains.
 
 It is modelled on the Rollei P35A, a compact slide projector from the 1970s. It is an independent project, with no connection to Rollei or to the owners of that brand.
 
 [How to build it and help](CONTRIBUTING.md) · [Licenses of the libraries and the typeface](THIRD-PARTY-LICENSES.txt) · [Credits for the photos](docs/CREDITS.md)
+
+Thank you to Mom and Dad for teaching me to love photos.

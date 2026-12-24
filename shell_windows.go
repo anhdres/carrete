@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -62,6 +63,8 @@ func monitors() []monitor {
 type winShell struct {
 	w    webview2.WebView // nil when running in the browser
 	hwnd uintptr
+	env  *comObject // what makes pages for windows
+	wall *wall      // the projection on another screen, if there is one (wall_windows.go)
 	quit chan struct{}
 	once sync.Once
 }
@@ -73,30 +76,75 @@ func (s *winShell) Monitors() int {
 	return len(monitors())
 }
 
-func (s *winShell) NextMonitor() {
-	if s.w != nil {
-		s.w.Dispatch(func() { s.fullscreen(1) })
+// logTo sends what goes wrong to a file: %AppData%\Carrete\carrete.log.
+func logTo() {
+	p := filepath.Join(filepath.Dir(configPath()), "carrete.log")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	how := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if i, err := os.Stat(p); err == nil && i.Size() > logSize {
+		how |= os.O_TRUNC
+	}
+	if f, err := os.OpenFile(p, how, 0o644); err == nil {
+		log.SetOutput(f)
+		log.Println("Carrete", version)
 	}
 }
 
-// fullscreen covers the monitor the window is on, or the one `step` places after it.
-func (s *winShell) fullscreen(step int) {
+func (s *winShell) Arrange(how string) {
+	if s.w != nil {
+		s.w.Dispatch(func() { s.arrange(how) })
+	}
+}
+
+func (s *winShell) arrange(how string) {
 	ms := monitors()
-	if len(ms) == 0 {
+	if len(ms) < 2 {
 		return
 	}
-	cur, _, _ := monitorFromWindow.Call(s.hwnd, 2)
-	at := 0
+	at := monitorOf(s.hwnd, ms)
+	if s.wall == nil {
+		if how == "whole" {
+			cover(s.hwnd, ms[(at+1)%len(ms)].r)
+		}
+		return
+	}
+	wall := monitorOf(s.wall.hwnd, ms)
+	switch how {
+	case "swap":
+		cover(s.wall.hwnd, ms[at].r)
+		cover(s.hwnd, ms[wall].r)
+	case "next":
+		for wall = (wall + 1) % len(ms); wall == at; {
+			wall = (wall + 1) % len(ms)
+		}
+		cover(s.wall.hwnd, ms[wall].r)
+	}
+	setForeground.Call(s.hwnd)
+}
+
+// monitorOf returns the place in the list of the monitor a window is on.
+func monitorOf(hwnd uintptr, ms []monitor) int {
+	cur, _, _ := monitorFromWindow.Call(hwnd, 2)
 	for i, m := range ms {
 		if m.h == cur {
-			at = i
+			return i
 		}
 	}
-	r := ms[(at+step)%len(ms)].r
+	return 0
+}
+
+// cover makes a window fill a monitor, without a border and without taking the keyboard.
+func cover(hwnd uintptr, r rect) {
 	style := int32(-16)
-	setWindowLong.Call(s.hwnd, uintptr(style), 0x92000000) // WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN
-	setWindowPos.Call(s.hwnd, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0x0020)
-	setForeground.Call(s.hwnd)
+	setWindowLong.Call(hwnd, uintptr(style), 0x92000000) // WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN
+	setWindowPos.Call(hwnd, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0x0020|0x0010|0x0004)
+}
+
+// fullscreen covers the monitor the window is on.
+func (s *winShell) fullscreen() {
+	if ms := monitors(); len(ms) > 0 {
+		cover(s.hwnd, ms[monitorOf(s.hwnd, ms)].r)
+	}
 }
 
 func (s *winShell) OpenPage(url string) error {
@@ -176,6 +224,7 @@ func alert(text string) {
 
 func main() {
 	runtime.LockOSThread()
+	logTo()
 	a := newApp(os.Args[1:])
 	s := &winShell{quit: make(chan struct{})}
 	a.shell = s
@@ -187,8 +236,9 @@ func main() {
 	setExecutionState.Call(0x80000003) // keep the screen awake while open
 
 	if v, err := webviewloader.GetInstalledVersion(); err == nil && v != "" {
+		log.Println("WebView2", v, "screens", monitors())
 		os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "0xFF000000")
-		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
+		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-renderer-backgrounding")
 		s.w = webview2.NewWithOptions(webview2.WebViewOptions{
 			AutoFocus:     true,
 			DataPath:      filepath.Join(filepath.Dir(configPath()), "webview"),
@@ -197,9 +247,12 @@ func main() {
 	}
 	if s.w != nil {
 		s.hwnd = uintptr(s.w.Window())
-		s.fullscreen(0)
+		s.fullscreen()
+		setForeground.Call(s.hwnd)
+		s.listen()
 		s.w.Navigate(url)
 		s.w.Run()
+		a.cast.stop()
 		return
 	}
 

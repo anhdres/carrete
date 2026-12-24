@@ -5,6 +5,9 @@ const INK = '#15191b', WHITE = '#fbfdfc', PAPER = '#9fd4e3', ORANGE = '#ee6a1f',
 
 function view(ox, oy, k) {
   const p = (x, y, z) => [ox + k * (.88 * x - .80 * y), oy + k * (-.25 * x - .335 * y - z)];
+  // Shapes drawn many times side by side to give them body are black all over. In the dark they are drawn first a little
+  // larger, in white, which leaves only their outline.
+  const solid = s => `<g class="hull">${s}</g><g class="solid">${s}</g>`;
   const pts = a => a.map(q => p(...q).map(n => n.toFixed(2)).join(',')).join(' ');
   const poly = (a, fill = WHITE, w = .28) => `<polygon points="${pts(a)}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const line = (a, w = .2, c = INK) => `<polyline points="${pts(a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -22,17 +25,17 @@ function view(ox, oy, k) {
   const level = (x, y, z, r, more) => { const [cx, cy] = p(x, y, z); return `<circle r="${r.toFixed(3)}" transform="matrix(${.88 * k},${-.25 * k},${-.8 * k},${-.335 * k},${cx.toFixed(2)},${cy.toFixed(2)})" ${more}/>`; };
   const post = (x, y, z0, z1, r0, r1, fill, w = .2) => {
     const steps = [...Array(61).keys()].map(i => [z0 + (z1 - z0) * i / 60, r0 + (r1 - r0) * i / 60]);
-    return steps.map(([z, r]) => level(x, y, z, r, `fill="${INK}" stroke="${INK}" stroke-width="${2 * w / k}"`)).join('') + steps.map(([z, r]) => level(x, y, z, r, `fill="${fill}"`)).join('') +
+    return '<g class="edge-of">' + steps.map(([z, r]) => level(x, y, z, r, `fill="${INK}" stroke="${INK}" stroke-width="${2 * w / k}"`)).join('') + '</g>' + steps.map(([z, r]) => level(x, y, z, r, `fill="${fill}"`)).join('') +
       level(x, y, z1, r1, `fill="${fill}" stroke="${INK}" stroke-width="${w / k}"`);
   };
   // A push button standing on a level face: a short smooth cylinder. The class lets the page press it.
   const button = (x, y, z, r, h, fill, w = .2, name = '') => {
     const ring = (zz, more) => { const [cx, cy] = p(x, y, zz); return `<circle r="${r}" transform="matrix(${.88 * k},${-.25 * k},${-.8 * k},${-.335 * k},${cx.toFixed(2)},${cy.toFixed(2)})" ${more}/>`; };
     const steps = [...Array(13).keys()].map(i => z + h * i / 12);
-    const s = steps.map(zz => ring(zz, `fill="${INK}" stroke="${INK}" stroke-width="${2 * w / k}"`)).join('') + steps.map(zz => ring(zz, `fill="${fill}"`)).join('');
+    const s = '<g class="edge-of">' + steps.map(zz => ring(zz, `fill="${INK}" stroke="${INK}" stroke-width="${2 * w / k}"`)).join('') + '</g>' + steps.map(zz => ring(zz, `fill="${fill}"`)).join('');
     return `<g class="button" data-button="${name}">${s}${ring(z + h, `fill="${fill}" stroke="${INK}" stroke-width="${w / k}"`)}</g>`;
   };
-  return { p, poly, line, block, disc, button, post };
+  return { p, poly, line, block, disc, button, post, solid };
 }
 
 // The front end of a carrete, taken from a photo of a real one: the right side slopes out to a small foot, and
@@ -41,10 +44,11 @@ const CARRETE = {
   front: [[0, 0], [0, .95], [.03, 1], [.76, 1], [.81, .94], [.93, .33], [1, .33], [1, 0], [.84, 0], [.77, .4], [.72, .5], [.5, .5], [.4, .39], [.4, 0], [.27, 0], [.27, .5], [.19, .5], [.09, .38], [.09, 0]],
   holes: [[[.09, 0], [.09, .38], [.19, .5], [.27, .5], [.27, 0]], [[.4, 0], [.4, .39], [.5, .5], [.72, .5], [.77, .4], [.84, 0]]],
 };
-function drawCarreteFront({ poly, line }, x, y, z, w, h, thick, inside) {
+function drawCarreteFront({ poly, line, solid }, x, y, z, w, h, thick, inside) {
   const at = (shape, yy) => shape.map(([a, b]) => [x + a * w, yy, z + b * h]);
   let s = '';
   for (let yy = y + thick; yy > y; yy -= .1) s += poly(at(CARRETE.front, yy), INK, .1);
+  s = solid(s);
   s += CARRETE.holes.map(o => poly(at(o, y), inside, .1)).join('');
   // The ribs that hold the slides, seen through the wide opening.
   for (const a of [.69, .74]) s += line(at([[a, .5 - (a - .69)], [a + .05, .06]], y), .1);
@@ -78,6 +82,7 @@ function drawTrayFront() {
   const poly = (shape, fill, back, more = '') => `<polygon points="${at(shape, back)}" fill="${fill}" stroke="${INK}" stroke-width=".14" stroke-linejoin="round"${more}/>`;
   let s = '';
   for (let back = .9; back > 0; back -= .1) s += poly(CARRETE.front, INK, back);
+  s = `<g class="hull">${s}</g><g class="solid">${s}</g>`;
   s += CARRETE.holes.map(o => poly(o, DARK, 0)).join('');
   for (const a of [.61, .66, .71]) s += `<polyline points="${at([[a, .5 - Math.max(0, a - .72)], [a + .06, .03]])}" fill="none" stroke="${INK}" stroke-width=".16"/>`;
   return `<svg id="front" viewBox="0 0 10 15.4" style="left:${front - 1}rem" aria-hidden="true">${s}${poly(CARRETE.front, INK, 0)}<polyline points="${at([[.004, .02], [.004, .94], [.034, .985], [.76, .985]])}" fill="none" stroke="${DARK}" stroke-width=".14"/></svg>`;
@@ -85,7 +90,7 @@ function drawTrayFront() {
 
 // The projector. Returns the drawing and the points its leader lines go to.
 function drawProjector() {
-  const v = MAGAZINE.v, { p, line, block, disc, poly, button, post } = v;
+  const v = MAGAZINE.v, { p, line, block, disc, poly, button, post, solid } = v;
   let s = '';
   // Leg: a metal rod under the body, set back from its front, with a rubber foot
   s += post(12.6, 2.6, -4.9, -3.2, .72, .9, INK, .12) + post(12.6, 2.6, -3.2, .4, .36, .36, WHITE, .2);
@@ -98,7 +103,7 @@ function drawProjector() {
   s += `<ellipse cx="${hx}" cy="${hy}" rx=".95" ry=".42" fill="${WHITE}" stroke="${INK}" stroke-width=".2"/><path d="M${hx - .6},${hy + .12} L${hx + .6},${hy - .12}" stroke="${INK}" stroke-width=".18"/>`;
   // Lens
   s += disc(6.2, 0, 7.4, 3.75, WHITE, .28);
-  for (let y = 0; y >= -3.6; y -= .12) s += disc(6.2, y, 7.4, 3.2, INK, .1);
+  s += solid([...Array(31).keys()].map(i => disc(6.2, -.12 * i, 7.4, 3.2, INK, .1)).join(''));
   for (let a = 1.9; a < 4.9; a += .17) s += line([[6.2 + 3.2 * Math.cos(a), -.5, 7.4 + 3.2 * Math.sin(a)], [6.2 + 3.2 * Math.cos(a), -2.9, 7.4 + 3.2 * Math.sin(a)]], .1, WHITE);
   s += disc(6.2, -3.6, 7.4, 3.2, INK, .22, WHITE) + disc(6.2, -3.6, 7.4, 2.5, PAPER, .2, WHITE) + disc(6.2, -3.6, 7.4, 1.7, WHITE, .16);
   const [gx, gy] = p(6.2, -3.6, 7.4);
@@ -117,9 +122,28 @@ function drawProjector() {
   s += `<clipPath id="beside"><polygon points="${seen.map(q => p(...q).map(n => n.toFixed(2)).join(',')).join(' ')}"/></clipPath><g id="arm" pointer-events="none" clip-path="url(#beside)"><g class="slip">` +
     block(-9.6, 7.5, arm - .3, arm + .5, 9.4, 10.1, INK, INK, INK, .1) + block(-10.6, -9.4, arm - .6, arm + .8, 8.6, 10.8, WHITE, WHITE, WHITE, .2) + '</g></g>';
   return {
-    svg: s,
+    svg: s + drawBeam(v),
     at: { changer: p(-8.5, 21.2, 6), top: p(12, 19, 11.6), lens: p(6.9, -3.6, 10.2), body: p(15, 0, 10.6), base: p(15, 0, 5), arm: p(15, 0, 1.2) },
   };
+}
+
+// The light that comes out of the lens: the glass, the ends of its axis, and the four corners of the cone.
+function beamShape({ p }) {
+  const ring = (y, r) => { const [cx, cy] = p(6.2, y, 7.4), k = .98; return [...Array(48).keys()].map(i => { const a = i / 48 * 2 * Math.PI; return [cx + .88 * k * r * Math.cos(a), cy - .25 * k * r * Math.cos(a) - k * r * Math.sin(a)]; }); };
+  const near = ring(-3.6, 2.5), far = ring(-62, 15), [ax, ay] = p(6.2, -3.6, 7.4), [bx, by] = p(6.2, -62, 7.4), long = Math.hypot(bx - ax, by - ay);
+  // The outline runs along the outermost points of both circles on each side of the axis.
+  const side = ([x, y]) => ((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / long, most = (list, way) => list.reduce((a, b) => side(b) * way > side(a) * way ? b : a);
+  return { near, axis: [[ax, ay], [bx, by]], cone: [most(near, 1), most(far, 1), most(far, -1), most(near, -1)] };
+}
+// The page shows and hides it with the lamp, when it projects on a television.
+function drawBeam(v) {
+  const { p } = v, { near, axis: [[ax, ay], [bx, by]], cone: corners } = beamShape(v);
+  const cone = corners.map(q => q.map(n => n.toFixed(2)).join(',')).join(' ');
+  const glass = near.map(q => q.map(n => n.toFixed(2)).join(',')).join(' ');
+  const [lx, ly] = p(-8.5, 23.4, 6.3);
+  return `<defs><linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".8"/><stop offset=".25" stop-color="#ffe2a6" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></linearGradient>` +
+    `<radialGradient id="glow"><stop offset="0" stop-color="#ffe6ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><radialGradient id="ember"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/></radialGradient></defs>` +
+    `<g id="light" pointer-events="none"><circle cx="${lx}" cy="${ly}" r="3" fill="url(#ember)"/><g id="beam"><polygon points="${cone}" fill="url(#ray)"/><circle cx="${ax}" cy="${ay}" r="9" fill="url(#glow)"/><polygon points="${glass}" fill="#fff6dd"/></g></g>`;
 }
 
 // A length of Super 8 sound film, 7.975 mm wide with a frame every 4.234 mm. Each hole is level with
@@ -150,14 +174,14 @@ function drawEdgePrint(name, x, y, width) {
 
 // A key, a mouse or a gamepad's button for the line of help, only in outline: the page paints the one for the lamp. Whatever has no drawing is a key with its name.
 function drawKey(name) {
-  const svg = (w, h, inside) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 10}rem;height:${h / 10}rem" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${inside}</g></svg>`;
+  const svg = (w, h, inside) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 10}rem;height:${h / 10}rem" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${inside}</g></svg>`;
   const turn = { right: 0, down: 90, left: 180, up: 270 }[name];
   if (turn !== undefined) return svg(28, 28, `<rect x=".8" y=".8" width="26.4" height="26.4" rx="4"/><path transform="rotate(${turn} 14 14)" d="M7.5 14H20.5M15.8 9.3L20.5 14L15.8 18.7"/>`);
   if (name === 'enter') return svg(28, 28, `<path d="M4 .8H24Q27.2 .8 27.2 4V24Q27.2 27.2 24 27.2H10.5Q7.3 27.2 7.3 24V14.4H4Q.8 14.4 .8 11.2V4Q.8 .8 4 .8Z"/><path d="M21.6 7.5V17.5H13M16.4 14.1L13 17.5L16.4 20.9"/>`);
   if (name.startsWith('mouse')) {
     const pressed = { 'mouse-left': 'M10 .8V11.5H.8V10A9.2 9.2 0 0 1 10 .8Z', 'mouse-right': 'M10 .8V11.5H19.2V10A9.2 9.2 0 0 0 10 .8Z' }[name];
-    return svg(20, 28, `<rect x=".8" y=".8" width="18.4" height="26.4" rx="9.2"/>` + (pressed ? `<path d="M.8 11.5H19.2M10 .8V11.5"/><path fill="${INK}" d="${pressed}"/>`
-      : `<rect fill="${INK}" x="8.4" y="9.5" width="3.2" height="9" rx="1.6"/><path d="M7.4 6.6L10 4.2L12.6 6.6M7.4 21.4L10 23.8L12.6 21.4"/>`));
+    return svg(20, 28, `<rect x=".8" y=".8" width="18.4" height="26.4" rx="9.2"/>` + (pressed ? `<path d="M.8 11.5H19.2M10 .8V11.5"/><path fill="currentColor" d="${pressed}"/>`
+      : `<rect fill="currentColor" x="8.4" y="9.5" width="3.2" height="9" rx="1.6"/><path d="M7.4 6.6L10 4.2L12.6 6.6M7.4 21.4L10 23.8L12.6 21.4"/>`));
   }
   if (padNames) return drawPadButton(name, svg);
   return `<kbd>${name}</kbd>`;
@@ -165,8 +189,8 @@ function drawKey(name) {
 // The same for a gamepad: `stick-L-left-right`, `cross-up`, `shoulder-L-LB`, or the name of a button. Black shows where to push.
 function drawPadButton(name, svg) {
   const [kind, side, ...rest] = name.split('-'), turns = { right: 0, down: 90, left: 180, up: 270 };
-  const letters = (text, x, y, size) => `<text x="${x}" y="${y}" fill="${INK}" stroke="none" font-weight="700" font-size="${size}" text-anchor="middle">${text}</text>`;
-  const each = (ways, d) => ways.map(way => `<path fill="${INK}" transform="rotate(${turns[way]} 16 16)" d="${d}"/>`).join('');
+  const letters = (text, x, y, size) => `<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-weight="700" font-size="${size}" text-anchor="middle">${text}</text>`;
+  const each = (ways, d) => ways.map(way => `<path fill="currentColor" transform="rotate(${turns[way]} 16 16)" d="${d}"/>`).join('');
   if (kind === 'stick') return svg(32, 32, `<circle cx="16" cy="16" r="9.2"/>${letters(side, 16, 20.2, 12)}${each(rest, 'M28 13.4L30.8 16L28 18.6Z')}`);
   if (kind === 'cross') return svg(32, 32, `<path d="M13 3H19Q20.5 3 20.5 4.5V11.5H27.5Q29 11.5 29 13V19Q29 20.5 27.5 20.5H20.5V27.5Q20.5 29 19 29H13Q11.5 29 11.5 27.5V20.5H4.5Q3 20.5 3 19V13Q3 11.5 4.5 11.5H11.5V4.5Q11.5 3 13 3Z"/>` +
     each([side, ...rest], 'M20.5 11.5H27.5Q29 11.5 29 13V19Q29 20.5 27.5 20.5H20.5Z'));
@@ -177,6 +201,10 @@ function drawPadButton(name, svg) {
   return `<kbd class="pill">${name}</kbd>`;
 }
 
+// A television, with the waves that reach it.
+function drawTV() {
+  return `<svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8V5.5Q2.5 2.5 5.5 2.5H26.5Q29.5 2.5 29.5 5.5V20.5Q29.5 23.5 26.5 23.5H18.5"/><path d="M2.5 13.2A10.3 10.3 0 0 1 12.8 23.5M2.5 18.2A5.3 5.3 0 0 1 7.8 23.5"/><circle cx="3.1" cy="22.9" r=".9" fill="currentColor"/></svg>`;
+}
 // The folder beside its name.
 function drawFolder() {
   return `<svg viewBox="0 0 30 25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5Q1.5 2.5 3.5 2.5H10L12.8 5.8H26.5Q28.5 5.8 28.5 7.8V20.5Q28.5 22.5 26.5 22.5H3.5Q1.5 22.5 1.5 20.5ZM1.5 9.7H28.5"/></svg>`;
@@ -184,7 +212,7 @@ function drawFolder() {
 // The triangle that goes with a notice.
 function drawNotice() {
   return `<svg viewBox="0 0 7 6.3" aria-hidden="true"><path d="M3.5 .5L6.6 5.8H.4Z" fill="${WHITE}" stroke="${INK}" stroke-width=".36" stroke-linejoin="round"/>` +
-    `<path d="M3.5 2.3V3.9" stroke="${INK}" stroke-width=".56" stroke-linecap="round"/><circle cx="3.5" cy="4.9" r=".34" fill="${INK}"/></svg>`;
+    `<path d="M3.5 2.3V3.9" stroke="${INK}" stroke-width=".56" stroke-linecap="round"/><circle class="tip" cx="3.5" cy="4.9" r=".34" fill="${INK}"/></svg>`;
 }
 
 // The name of the program, in heavy round letters that nearly close, as on the projectors of the time.
@@ -209,7 +237,7 @@ function drawTitle() {
   };
   let x = 0, d = '';
   [...'Carrete'].forEach((l, i) => { const [wide, path] = letters[l](x); d += path; x += wide + [8, 14, 10, 4, 6, 6, 0][i]; });
-  return `<svg viewBox="0 36 ${x} 215" aria-hidden="true"><path fill="${INK}" d="${d}"/></svg>`;
+  return `<svg viewBox="0 36 ${x} 215" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 }
 
 // The case for two carretes, after a photo of a real one: a deep gray box with a wider frame around its front, a notch
@@ -252,9 +280,9 @@ function drawBox(cars, first, last, seed) {
   let wear = '';
   for (const side of [-1, 1]) {
     const x = side * (2 + r() * 2.4), y = -1.2 + r() * 2, edge = [...Array(9).keys()].map(i => { const a = i / 9 * 6.283, d = .55 + r() * .75; return `${(x + 1.3 * d * Math.cos(a)).toFixed(2)},${(y + d * Math.sin(a)).toFixed(2)}`; });
-    wear += `<polygon points="${edge.join(' ')}" fill="#f4e6c4"/>`;
+    wear += `<polygon class="wear" points="${edge.join(' ')}" fill="#f4e6c4"/>`;
   }
-  for (let i = 0; i < 7; i++) wear += `<circle cx="${((r() - .5) * 11.6).toFixed(2)}" cy="${((r() - .5) * 4.6).toFixed(2)}" r="${(.05 + r() * .07).toFixed(2)}" fill="#c08a3e"/>`;
+  for (let i = 0; i < 7; i++) wear += `<circle class="wear" cx="${((r() - .5) * 11.6).toFixed(2)}" cy="${((r() - .5) * 4.6).toFixed(2)}" r="${(.05 + r() * .07).toFixed(2)}" fill="#c08a3e"/>`;
   // The numbers in ballpoint, one on each side of the printed line, the dash next to the first: across the line it would read as a plus.
   const single = first === last, digits = String(last).length, tall = Math.min(2.8, 4.4 / (.63 * digits));
   const number = (n, x) => {

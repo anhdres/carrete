@@ -242,9 +242,9 @@ function makeGateDirt(w, h) {
 }
 
 class Renderer {
-  constructor(canvas) {
+  constructor(canvas, keep = false) {              // keep: the drawing can be read later, not only at once
     this.canvas = canvas;
-    const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
     if (!gl) throw new Error('WebGL2 no disponible');
     const prog = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'], [gl.FRAGMENT_SHADER, FRAG]]) {
@@ -282,7 +282,8 @@ class Renderer {
     gl.generateMipmap(gl.TEXTURE_2D);
   }
   resize() {
-    const d = devicePixelRatio || 1;
+    if (!this.canvas.isConnected) return;           // the one for a television has its size already
+    const d = this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1;      // each screen has its own
     const w = Math.max(1, Math.round(this.canvas.clientWidth * d)), h = Math.max(1, Math.round(this.canvas.clientHeight * d));
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }

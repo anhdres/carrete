@@ -13,6 +13,7 @@ import (
 	"structs"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
@@ -61,6 +62,8 @@ type macShell struct {
 	window   objc.ID
 	web      objc.ID
 	delegate objc.ID
+	wall     objc.ID // the window with the projection on another screen, if there is one, and its page
+	wallWeb  objc.ID
 	url      string
 
 	mu   sync.Mutex
@@ -105,28 +108,97 @@ func (s *macShell) Monitors() (n int) {
 	return n
 }
 
-func (s *macShell) NextMonitor() { s.onMain(func() { s.cover(1) }) }
+func (s *macShell) Wall(bool) int { return -1 }
 
-// cover fills the screen the window is on, or the one `step` places after it.
-func (s *macShell) cover(step int) {
+func (s *macShell) Arrange(how string) { s.onMain(func() { s.arrange(how) }) }
+
+func (s *macShell) arrange(how string) {
 	all := screens()
-	if len(all) == 0 {
+	if len(all) < 2 {
 		return
 	}
-	at := 0
-	if cur := s.window.Send(sel("screen")); cur != 0 {
+	at := screenOf(s.window, all)
+	if s.wall == 0 {
+		if how == "whole" {
+			cover(s.window, s.web, all[(at+1)%len(all)])
+		}
+		return
+	}
+	wall := screenOf(s.wall, all)
+	switch how {
+	case "swap":
+		cover(s.wall, s.wallWeb, all[at])
+		cover(s.window, s.web, all[wall])
+	case "next":
+		for wall = (wall + 1) % len(all); wall == at; {
+			wall = (wall + 1) % len(all)
+		}
+		cover(s.wall, s.wallWeb, all[wall])
+	}
+	s.focus()
+}
+
+// screenOf returns the place in the list of the screen a window is on.
+func screenOf(window objc.ID, all []objc.ID) int {
+	if cur := window.Send(sel("screen")); cur != 0 {
 		for i, sc := range all {
 			if objc.Send[bool](sc, sel("isEqual:"), cur) {
-				at = i
+				return i
 			}
 		}
 	}
-	sc := all[(at+step)%len(all)]
-	r := objc.Send[rect](sc, sel("frame"))
-	s.window.Send(sel("setFrame:display:"), r, true)
+	return 0
+}
+
+// cover makes a window and its page fill a screen.
+func cover(window, web, screen objc.ID) {
+	r := objc.Send[rect](screen, sel("frame"))
+	window.Send(sel("setFrame:display:"), r, true)
 	// On a laptop with a notch the page starts below it.
-	top := objc.Send[insets](sc, sel("safeAreaInsets")).Top
-	s.web.Send(sel("setFrame:"), rect{Size: size{W: r.Size.W, H: r.Size.H - top}})
+	top := objc.Send[insets](screen, sel("safeAreaInsets")).Top
+	web.Send(sel("setFrame:"), rect{Size: size{W: r.Size.W, H: r.Size.H - top}})
+}
+
+// stay makes the windows fill the screens they are on, when these change.
+func (s *macShell) stay() {
+	all := screens()
+	if len(all) == 0 || s.window == 0 {
+		return
+	}
+	cover(s.window, s.web, all[screenOf(s.window, all)])
+	if s.wall != 0 && len(all) > 1 {
+		cover(s.wall, s.wallWeb, all[screenOf(s.wall, all)])
+	}
+}
+
+// openWall answers the page that opens a window (web/wall.js): it gets one that covers another screen.
+func (s *macShell) openWall(conf objc.ID) objc.ID {
+	all := screens()
+	if len(all) < 2 || s.wall != 0 {
+		return 0
+	}
+	sc := all[(screenOf(s.window, all)+1)%len(all)]
+	r := objc.Send[rect](sc, sel("frame"))
+	s.wall = s.newWindow(r)
+	s.wallWeb = s.newPage(rect{Size: r.Size}, conf)
+	s.wall.Send(sel("contentView")).Send(sel("addSubview:"), s.wallWeb)
+	cover(s.wall, s.wallWeb, sc)
+	s.wall.Send(sel("orderFront:"), objc.ID(0))
+	s.focus()
+	return s.wallWeb
+}
+
+func (s *macShell) closeWall() {
+	if s.wall == 0 {
+		return
+	}
+	window, web := s.wall, s.wallWeb
+	s.wall, s.wallWeb = 0, 0
+	web.Send(sel("removeFromSuperview"))
+	web.Send(sel("release"))
+	window.Send(sel("close"))
+	window.Send(sel("release"))
+	s.focus()
 }
 
 func (s *macShell) OpenPage(url string) (err error) {
@@ -137,6 +209,16 @@ func (s *macShell) OpenPage(url string) (err error) {
 		}
 	})
 	return err
+}
+
+// fadeOut asks the page to go to black and then quit. If it is stuck, the program closes anyway.
+func (s *macShell) fadeOut() {
+	if s.web == 0 {
+		s.nsApp.Send(sel("terminate:"), objc.ID(0))
+		return
+	}
+	s.web.Send(sel("evaluateJavaScript:completionHandler:"), str("quit(); 0"), objc.ID(0))
+	time.AfterFunc(2*time.Second, s.Quit)
 }
 
 func (s *macShell) Quit() { s.onMain(func() { s.nsApp.Send(sel("terminate:"), objc.ID(0)) }) }
@@ -168,13 +250,35 @@ func (s *macShell) focus() {
 }
 
 func (s *macShell) load() {
+	s.closeWall()
 	u := class("NSURL").Send(sel("URLWithString:"), str(s.url))
 	s.web.Send(sel("loadRequest:"), class("NSURLRequest").Send(sel("requestWithURL:"), u))
 }
 
+var windowClass objc.Class
+
+func (s *macShell) newWindow(r rect) objc.ID {
+	w := objc.ID(windowClass).Send(sel("alloc")).Send(sel("initWithContentRect:styleMask:backing:defer:"), r, uint(0), uint(2), false) // borderless, buffered
+	w.Send(sel("setReleasedWhenClosed:"), false)
+	w.Send(sel("setTitle:"), str("Carrete"))
+	w.Send(sel("setBackgroundColor:"), class("NSColor").Send(sel("blackColor")))
+	return w
+}
+
+func (s *macShell) newPage(r rect, conf objc.ID) objc.ID {
+	web := class("WKWebView").Send(sel("alloc")).Send(sel("initWithFrame:configuration:"), r, conf)
+	if objc.Send[bool](web, sel("respondsToSelector:"), sel("_setDrawsBackground:")) { // black, not white, until the page is there
+		web.Send(sel("setValue:forKey:"), class("NSNumber").Send(sel("numberWithBool:"), false), str("drawsBackground"))
+	}
+	web.Send(sel("setNavigationDelegate:"), s.delegate)
+	web.Send(sel("setUIDelegate:"), s.delegate)
+	return web
+}
+
 // launched is called once, when the program has finished opening.
 func (s *macShell) launched() {
-	windowClass, err := objc.RegisterClass("CarreteWindow", objc.GetClass("NSWindow"), nil, nil, []objc.MethodDef{
+	var err error
+	windowClass, err = objc.RegisterClass("CarreteWindow", objc.GetClass("NSWindow"), nil, nil, []objc.MethodDef{
 		// A window without a border has to ask for the keyboard.
 		{Cmd: sel("canBecomeKeyWindow"), Fn: func(objc.ID, objc.SEL) bool { return true }},
 		{Cmd: sel("canBecomeMainWindow"), Fn: func(objc.ID, objc.SEL) bool { return true }},
@@ -188,9 +292,7 @@ func (s *macShell) launched() {
 	if m := class("NSScreen").Send(sel("mainScreen")); m != 0 {
 		r = objc.Send[rect](m, sel("frame"))
 	}
-	s.window = objc.ID(windowClass).Send(sel("alloc")).Send(sel("initWithContentRect:styleMask:backing:defer:"), r, uint(0), uint(2), false) // borderless, buffered
-	s.window.Send(sel("setTitle:"), str("Carrete"))
-	s.window.Send(sel("setBackgroundColor:"), class("NSColor").Send(sel("blackColor")))
+	s.window = s.newWindow(r)
 
 	conf := class("WKWebViewConfiguration").Send(sel("new"))
 	conf.Send(sel("setMediaTypesRequiringUserActionForPlayback:"), uint(0)) // sound starts by itself
@@ -198,18 +300,16 @@ func (s *macShell) launched() {
 		p.Send(sel("_setAutoplayPolicy:"), 1) // _WKWebsiteAutoplayPolicyAllow
 	}
 	conf.Send(sel("setWebsiteDataStore:"), class("WKWebsiteDataStore").Send(sel("nonPersistentDataStore")))
-	s.web = class("WKWebView").Send(sel("alloc")).Send(sel("initWithFrame:configuration:"), rect{Size: r.Size}, conf)
-	if objc.Send[bool](s.web, sel("respondsToSelector:"), sel("_setDrawsBackground:")) { // black, not white, until the page is there
-		s.web.Send(sel("setValue:forKey:"), class("NSNumber").Send(sel("numberWithBool:"), false), str("drawsBackground"))
-	}
-	s.web.Send(sel("setNavigationDelegate:"), s.delegate)
+	// The second window opens a moment after the click, once the page has got ready.
+	conf.Send(sel("preferences")).Send(sel("setJavaScriptCanOpenWindowsAutomatically:"), true)
+	s.web = s.newPage(rect{Size: r.Size}, conf)
 	s.window.Send(sel("contentView")).Send(sel("addSubview:"), s.web)
 	s.load()
 
 	s.nsApp.Send(sel("activateIgnoringOtherApps:"), true)
 	s.nsApp.Send(sel("setPresentationOptions:"), uint(1<<1|1<<3)) // no Dock, no menu bar
 	s.focus()
-	s.cover(0)
+	s.stay()
 }
 
 // opened takes the folders or photos that were dropped on the program's icon.
@@ -227,11 +327,14 @@ func (s *macShell) newDelegate() objc.ID {
 		{Cmd: sel("carreteRun:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.runTodo() }},
 		{Cmd: sel("applicationDidFinishLaunching:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.launched() }},
 		{Cmd: sel("application:openURLs:"), Fn: func(_ objc.ID, _ objc.SEL, _, urls objc.ID) { s.opened(urls) }},
-		{Cmd: sel("applicationDidChangeScreenParameters:"), Fn: func(objc.ID, objc.SEL, objc.ID) {
-			if s.window != 0 {
-				s.cover(0)
+		{Cmd: sel("applicationDidChangeScreenParameters:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.stay() }},
+		{Cmd: sel("webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:"), Fn: func(_ objc.ID, _ objc.SEL, _, conf, _, _ objc.ID) objc.ID { return s.openWall(conf) }},
+		{Cmd: sel("webViewDidClose:"), Fn: func(_ objc.ID, _ objc.SEL, web objc.ID) {
+			if web == s.wallWeb {
+				s.closeWall()
 			}
 		}},
+		{Cmd: sel("carreteQuit:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.fadeOut() }},
 		{Cmd: sel("applicationShouldTerminate:"), Fn: func(objc.ID, objc.SEL, objc.ID) uint {
 			s.app.files.Lock() // never in the middle of turning a photo
 			return 1
@@ -260,8 +363,10 @@ func (s *macShell) menu() {
 		return class("NSMenuItem").Send(sel("alloc")).Send(sel("initWithTitle:action:keyEquivalent:"), str(title), a, str(key))
 	}
 	bar, own := class("NSMenu").Send(sel("new")), class("NSMenu").Send(sel("new"))
+	quit := item("Quit Carrete", "carreteQuit:", "q")
+	quit.Send(sel("setTarget:"), s.delegate)
 	own.Send(sel("addItem:"), item("Hide Carrete", "hide:", "h"))
-	own.Send(sel("addItem:"), item("Quit Carrete", "terminate:", "q"))
+	own.Send(sel("addItem:"), quit)
 	first := item("Carrete", "", "")
 	first.Send(sel("setSubmenu:"), own)
 	bar.Send(sel("addItem:"), first)

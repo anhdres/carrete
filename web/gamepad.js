@@ -24,7 +24,7 @@ function padDirection(pad, before) {
 }
 function readPads(t) {
   requestAnimationFrame(readPads);
-  const here = document.hasFocus();              // with another window in front, only take note
+  const here = document.hasFocus() || !!casting?.screen?.document?.hasFocus();              // with another window in front, only take note
   for (const pad of navigator.getGamepads()) {
     if (!pad?.connected) continue;
     const was = pads.get(pad.index) || { buttons: [], direction: '', at: 0, next: 0 };
@@ -41,10 +41,10 @@ function readPads(t) {
     }
     const direction = padDirection(pad, was.direction), key = PAD_ARROWS[direction];
     // While projecting, up and down are left to the right stick: a crooked push must not spoil the focus.
-    const useful = direction && (state === 'off' || direction === 'left' || direction === 'right' || pad.buttons[12]?.pressed || pad.buttons[13]?.pressed);
+    const useful = direction && (!away() || direction === 'left' || direction === 'right' || pad.buttons[12]?.pressed || pad.buttons[13]?.pressed);
     if (direction !== was.direction) { was.next = t + 450; if (useful) press(key, key); }
-    else if (useful && state === 'off' && t > was.next) { was.next = t + 110; press(key, key, true); }      // held: only the menu runs on
-    if (state !== 'off') was.next = Infinity;
+    else if (useful && !away() && t > was.next) { was.next = t + 110; press(key, key, true); }      // held: only the menu runs on
+    if (away()) was.next = Infinity;
     was.direction = direction;
 
     const y = pad.mapping === 'standard' ? pad.axes[3] || 0 : 0, push = Math.max(0, Math.abs(y) - .2) / .8;
