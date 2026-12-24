@@ -99,7 +99,7 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 2. Presione el botón con una pantalla y ondas, junto a la bandera, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
 3. Para terminar, vuelva a presionar el mismo botón.
 
-La imagen llega un instante después que en la computadora, y el sonido sale por el televisor. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
+La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
 
 ## 6. Cajas y carretes
 

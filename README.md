@@ -101,7 +101,7 @@ The slides can go to a television or to a projector while the menu stays on your
 2. Press the button with a screen and waves, beside the flag, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
 3. To stop, press the same button again.
 
-The picture arrives a moment later than on the computer, and the sound comes out of the television. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
+The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
 
 ## 6. Boxes and trays
 

@@ -504,6 +504,7 @@ type castState struct {
 	Key     bool   `json:"key"`     // the next picture has to be a whole one
 	Hold    bool   `json:"hold"`    // the television is behind: draw nothing for now
 	Bitrate int    `json:"bitrate"` // for the picture
+	Delay   int64  `json:"delay"`   // from drawing a picture to seeing it, in milliseconds
 }
 
 const (
@@ -634,7 +635,7 @@ func (c *caster) handle(m *http.ServeMux) {
 			c.stop()
 			return
 		}
-		reply(w, castState{Live: true, Bitrate: s.bitrate})
+		reply(w, castState{Live: true, Bitrate: s.bitrate, Delay: castDelay.Milliseconds()})
 	})
 	m.HandleFunc("POST /api/cast/media", func(w http.ResponseWriter, r *http.Request) {
 		c.mu.Lock()

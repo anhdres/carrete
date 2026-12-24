@@ -159,18 +159,31 @@ function keepNear(i) {
 }
 
 /* ---------- sound ---------- */
-let ac, out, fan, buf = {}, soundReady;            // `out`: where every sound goes, to the speakers or to a television
+let ac, out, fan, buf = {}, soundReady;            // `out`: where every sound goes, on its way to the speakers
 // The program lets sound start by itself; a plain browser waits for a key or a click.
 function initSound() {
   ac?.resume();
   return soundReady ||= (async () => {
     ac = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
-    out = ac.createGain(); out.connect(ac.destination);
+    out = ac.createGain(); holdSound(0);
     const names = await api('sounds');
     await Promise.all(names.map(async n => {
       try { buf[n] = await ac.decodeAudioData(await (await fetch('api/sound?n=' + n)).arrayBuffer()); } catch (e) { console.warn('sonido', n, e); }
     }));
   })();
+}
+// Lets everything be heard `late` seconds after its moment, for a television that shows the picture later. The old way
+// to the speakers fades out as the new one starts to sound, so that the fan has no gap.
+let heard = null;
+function holdSound(late) {
+  const delay = ac.createDelay(1), gain = ac.createGain(), at = ac.currentTime + late, old = heard;
+  delay.delayTime.value = late;
+  gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(1, at + .05);
+  out.connect(delay).connect(gain).connect(ac.destination);
+  heard = { delay, gain };
+  if (!old) return;
+  old.gain.gain.setValueAtTime(1, at); old.gain.gain.linearRampToValueAtTime(0, at + .05);
+  setTimeout(() => { out.disconnect(old.delay); old.gain.disconnect(); }, late * 1000 + 300);
 }
 for (const kind of ['keydown', 'pointerdown']) addEventListener(kind, () => { if (ac?.state === 'suspended' || ac?.state === 'interrupted') ac.resume(); }, true);
 const fanLevel = () => level('fan') ** 1.7 * .43;  // faint by default, a little under the noise of the film

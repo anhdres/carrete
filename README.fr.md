@@ -101,7 +101,7 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 2. Cliquez sur le bouton représentant un écran et des ondes, à côté du drapeau, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
 3. Pour arrêter, cliquez de nouveau sur le même bouton.
 
-L’image arrive un instant plus tard que sur l’ordinateur, et le son sort du téléviseur. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
+L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
 
 ## 6. Boîtes et paniers
 

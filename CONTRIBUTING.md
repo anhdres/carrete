@@ -32,7 +32,7 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 | `main.go` | Finds the photos and serves them to the pages, from a small server that only your own computer can reach |
 | `turn.go` | Saves a turn in a photo or video |
 | `update.go` | Asks GitHub whether there is a newer release |
-| `cast.go`, `cast_stream.go`, `cast_find.go` | Cast: finds the televisions, talks to the chosen one and sends it picture and sound |
+| `cast.go`, `cast_stream.go`, `cast_find.go` | Cast: finds the televisions, talks to the chosen one and sends it the picture, with a silent sound track |
 | `shell_windows.go`, `shell_darwin.go` | What each system needs of its own: the window, the monitors and the folder dialog |
 | `wall_windows.go` | The window for another screen, on Windows (the Mac's is in `shell_darwin.go`) |
 | `web/render.js` | Draws the slide and the film, in WebGL |

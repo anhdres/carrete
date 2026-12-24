@@ -101,7 +101,7 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 2. Klicken Sie auf die Taste mit Bildschirm und Wellen neben der Flagge und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
 3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
 
-Das Bild kommt einen Augenblick später an als auf dem Computer, und der Ton kommt aus dem Fernseher. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
+Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
 
 ## 6. Kästen und Magazine
 

@@ -186,7 +186,10 @@ async function startCast(tv) {
     const draw = c.wall.draw;
     c.wall.draw = function (s) { draw.call(this, s); c.fresh = true; };
     if (ac.state !== 'running') await ac.resume();
-    out.disconnect(); out.connect(c.tap).connect(ac.destination);      // the tap is silent
+    c.tap.connect(ac.destination);
+    // The projector is this computer, so it makes all the noise. The television only gets silence, to keep it company.
+    // It shows each picture after the delay agreed with it and what its panel takes; the speakers are late by themselves.
+    holdSound(Math.max(0, first.delay / 1000 + .06 - (ac.outputLatency || ac.baseLatency || 0)));
     renderer = c.wall; casting = c;
     document.body.classList.add('dark');
     note(`${c.name}, ${each.toFixed(1)} ms a picture, sound at ${ac.sampleRate}, ${navigator.hardwareConcurrency} threads`);
@@ -278,7 +281,7 @@ async function endCast(why = '') {
   if (!why) await sleep(.6);                     // the lamp goes out on the television too
   c.live = false;
   api('cast/stop', {}).catch(() => {});
-  out.disconnect(); out.connect(ac.destination);
+  holdSound(0);
   c.tap.port.onmessage = null; c.tap.disconnect();
   for (const e of [c.picture, c.sound]) if (e.state !== 'closed') e.close();
   while (state !== 'off') await sleep(.05);

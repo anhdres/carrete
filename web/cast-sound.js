@@ -1,5 +1,6 @@
 'use strict';
-// Hands over everything that sounds, in pieces of a hundredth of a second, to be sent to a television. It sounds nowhere else.
+// Hands over what it hears, in pieces of a hundredth of a second, to be sent to a television. Nothing is connected to it: the
+// sound stays in the computer, and the television gets silence.
 const PIECE = 480;
 registerProcessor('tap', class extends AudioWorkletProcessor {
   constructor() { super(); this.start(); }
