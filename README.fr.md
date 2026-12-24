@@ -4,7 +4,7 @@
 
 # Carrete
 
-**Vos photos en diapositives 35 mm.** Carrete transforme votre ordinateur en projecteur de diapositives des années 70 : lumière chaude, poussière, rayures, claquement à chaque changement, et Super 8 pour vos vidéos. Il est gratuit et fonctionne sous Windows et sur Mac.
+**Vos photos en diapositives 35 mm.** Carrete transforme votre ordinateur en projecteur de diapositives des années 70 : lumière chaude, poussière, rayures, claquement à chaque changement, et Super 8 pour vos vidéos. Regardez-les sur l’ordinateur, avec un projecteur ou sur un téléviseur doté de Chromecast. Carrete est gratuit et fonctionne sous Windows et sur Mac.
 
 *Carrete* signifie « bobine » en espagnol. Ici, c’est le panier qui contient les diapositives.
 
@@ -98,7 +98,7 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 ### Téléviseur avec Chromecast, depuis Windows
 
 1. Allumez le téléviseur, ou le projecteur doté de Google Cast. Il doit être sur le même réseau que l’ordinateur.
-2. Cliquez sur le bouton représentant un écran et des ondes, à côté du drapeau, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
+2. Cliquez sur le bouton représentant un écran et des ondes, en haut du menu, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
 3. Pour arrêter, cliquez de nouveau sur le même bouton.
 
 L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
@@ -161,3 +161,5 @@ Il s’inspire du Rollei P35A, un projecteur de diapositives compact des années
 Cette traduction n’a pas encore été relue par une personne de langue maternelle française. [Les corrections sont bienvenues](CONTRIBUTING.md).
 
 [Compiler Carrete et participer](CONTRIBUTING.md) · [Licences des bibliothèques et de la police](THIRD-PARTY-LICENSES.txt) · [Crédits des photos](docs/CREDITS.md) (en anglais)
+
+Merci à maman et papa de m’avoir appris à aimer les photos.

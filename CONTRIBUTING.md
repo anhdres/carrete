@@ -47,7 +47,7 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 
 On Windows, the pages are shown with Microsoft Edge WebView2, which most computers already have. Without it, Carrete opens in Edge or in your default browser. On a Mac, they are shown with WebKit.
 
-Settings are kept in `%AppData%\Carrete` on Windows and in `~/Library/Application Support/Carrete` on a Mac. If something goes wrong on a Mac, the program writes it in `~/Library/Logs/Carrete.log`, which can include names of photos: look at it before you share it.
+Settings are kept in `%AppData%\Carrete` on Windows and in `~/Library/Application Support/Carrete` on a Mac. If something goes wrong, the program writes it in `carrete.log` in that same folder on Windows, and in `~/Library/Logs/Carrete.log` on a Mac. What happens while casting is in `cast.log`, beside the settings. They can include names of photos: look at them before you share them.
 
 ## License of what you send
 

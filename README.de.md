@@ -4,7 +4,7 @@
 
 # Carrete
 
-**Ihre Fotos als Kleinbilddias.** Carrete macht aus Ihrem Computer einen Diaprojektor der 70er-Jahre: warmes Licht, Staub, Kratzer, das Klacken bei jedem Wechsel und Super 8 für Ihre Videos. Es ist kostenlos und läuft unter Windows und auf dem Mac.
+**Ihre Fotos als Kleinbilddias.** Carrete macht aus Ihrem Computer einen Diaprojektor der 70er-Jahre: warmes Licht, Staub, Kratzer, das Klacken bei jedem Wechsel und Super 8 für Ihre Videos. Zeigen Sie sie auf dem Computer, mit einem Projektor oder auf einem Fernseher mit Chromecast. Carrete ist kostenlos und läuft unter Windows und auf dem Mac.
 
 *Carrete* ist das spanische Wort für eine Spule. Hier ist damit das Magazin gemeint, das die Dias aufnimmt.
 
@@ -98,7 +98,7 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 ### Fernseher mit Chromecast, unter Windows
 
 1. Schalten Sie den Fernseher oder den Projektor mit Google Cast ein. Er muss im selben Netzwerk wie der Computer sein.
-2. Klicken Sie auf die Taste mit Bildschirm und Wellen neben der Flagge und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
+2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
 3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
 
 Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
@@ -161,3 +161,5 @@ Vorbild ist der Rollei P35A, ein kompakter Diaprojektor der 70er-Jahre. Carrete 
 Diese Übersetzung wurde noch von keinem Muttersprachler geprüft. [Korrekturen sind willkommen](CONTRIBUTING.md).
 
 [Selbst bauen und mithelfen](CONTRIBUTING.md) · [Lizenzen der Bibliotheken und der Schrift](THIRD-PARTY-LICENSES.txt) · [Bildnachweise](docs/CREDITS.md) (auf Englisch)
+
+Danke an Mama und Papa, die mir beigebracht haben, Fotos zu lieben.

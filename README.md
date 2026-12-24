@@ -4,7 +4,7 @@
 
 # Carrete
 
-**Your photos as 35mm slides.** Carrete turns your computer into a slide projector from the 1970s: warm light, dust, scratches, the clunk of every change, and Super 8 for your videos. It is free, and it runs on Windows and Mac.
+**Your photos as 35mm slides.** Carrete turns your computer into a slide projector from the 1970s: warm light, dust, scratches, the clunk of every change, and Super 8 for your videos. Show them on the computer, on a projector or on a television with Chromecast. It is free, and it runs on Windows and Mac.
 
 *Carrete* is Spanish for a reel or spool. Here, it is the tray that holds the slides.
 
@@ -98,7 +98,7 @@ The slides can go to a television or to a projector while the menu stays on your
 ### Television with Chromecast, from Windows
 
 1. Turn on the television, or the projector that has Google Cast. It must be in the same network as the computer.
-2. Press the button with a screen and waves, beside the flag, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
+2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
 3. To stop, press the same button again.
 
 The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
@@ -159,3 +159,5 @@ Carrete is by **anhdres**. It is free software under the [GNU General Public Lic
 It is modelled on the Rollei P35A, a compact slide projector from the 1970s. It is an independent project, with no connection to Rollei or to the owners of that brand.
 
 [How to build it and help](CONTRIBUTING.md) · [Licenses of the libraries and the typeface](THIRD-PARTY-LICENSES.txt) · [Credits for the photos](docs/CREDITS.md)
+
+Thank you to Mom and Dad for teaching me to love photos.

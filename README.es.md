@@ -4,7 +4,7 @@
 
 # Carrete
 
-**Sus fotos como diapositivas de 35 mm.** Carrete convierte su computadora en un proyector de diapositivas de los años 70: luz cálida, polvo, rayas, el ruido de cada cambio, y Super 8 para sus videos. Es gratis y funciona en Windows y en Mac.
+**Sus fotos como diapositivas de 35 mm.** Carrete convierte su computadora en un proyector de diapositivas de los años 70: luz cálida, polvo, rayas, el ruido de cada cambio, y Super 8 para sus videos. Puede verlas en la computadora, en un proyector o en un televisor con Chromecast. Es gratis y funciona en Windows y en Mac.
 
 **[Descargar Carrete](../../releases/latest)** · [Preparación](#1-preparación) · [Cómo empezar la función](#3-cómo-empezar-la-función) · [Controles](#4-durante-la-función) · [En otra pantalla](#5-en-otra-pantalla)
 
@@ -96,7 +96,7 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 ### Televisor con Chromecast, desde Windows
 
 1. Encienda el televisor, o el proyector que tenga Google Cast. Debe estar en la misma red que la computadora.
-2. Presione el botón con una pantalla y ondas, junto a la bandera, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
+2. Presione el botón con una pantalla y ondas, arriba en el menú, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
 3. Para terminar, vuelva a presionar el mismo botón.
 
 La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
@@ -157,3 +157,5 @@ Carrete es obra de **anhdres**. Es software libre bajo la [Licencia Pública Gen
 Está inspirado en el Rollei P35A, un proyector de diapositivas compacto de los años 70. Es un proyecto independiente, sin relación con Rollei ni con los dueños de esa marca.
 
 [Cómo compilarlo y colaborar](CONTRIBUTING.md) · [Licencias de las bibliotecas y la tipografía](THIRD-PARTY-LICENSES.txt) · [Créditos de las fotos](docs/CREDITS.md) (en inglés)
+
+Gracias a mamá y papá por enseñarme a amar las fotos.
