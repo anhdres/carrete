@@ -143,7 +143,7 @@ function drawBeam(v) {
   const [lx, ly] = p(-8.5, 23.4, 6.3);
   return `<defs><linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".8"/><stop offset=".25" stop-color="#ffe2a6" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></linearGradient>` +
     `<radialGradient id="glow"><stop offset="0" stop-color="#ffe6ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><radialGradient id="ember"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/></radialGradient></defs>` +
-    `<g id="light" pointer-events="none"><circle cx="${lx}" cy="${ly}" r="3" fill="url(#ember)"/><g id="beam"><polygon points="${cone}" fill="url(#ray)"/><circle cx="${ax}" cy="${ay}" r="9" fill="url(#glow)"/><polygon points="${glass}" fill="#fff6dd"/></g></g>`;
+    `<g id="light" pointer-events="none"><circle cx="${lx}" cy="${ly}" r="3" fill="url(#ember)"/><g id="beam"><polygon id="cone" points="${cone}" fill="url(#ray)"/><g id="gleam"><circle cx="${ax}" cy="${ay}" r="9" fill="url(#glow)"/><polygon points="${glass}" fill="#fff6dd"/></g></g></g>`;
 }
 
 // A length of Super 8 sound film, 7.975 mm wide with a frame every 4.234 mm. Each hole is level with

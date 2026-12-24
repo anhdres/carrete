@@ -302,7 +302,7 @@ async function powerOn(first = 1) {
 function powerOff() {
   if (!on) return;
   on = false; ++sessionId; autoAt = Infinity; wanted = 0;
-  document.body.classList.remove('lit', 'shut');
+  document.body.classList.remove('lit');
   stopFilm();
   if (ac) play('switch');
   enter('cooling');
@@ -492,6 +492,8 @@ function project() {
   }
   if (state !== 'dark') s.lamp *= 1 + .004 * Math.sin(t * 7.1) * Math.sin(t * 2.3);
   renderer.draw(s);
+  // A clip has no slide to pass: its light goes out and comes back.
+  if (casting && state !== 'cooling') shadeBeam(1 - Math.abs(s.slideX), state === 'filmout' ? 1 - smooth(dt / .12) : state === 'film' && film && !film.spliced ? smooth(dt / .12) : 1);
   if (t > autoAt) step(1);
 }
 

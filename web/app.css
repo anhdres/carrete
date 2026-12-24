@@ -162,8 +162,8 @@ footer kbd.pill { height: 2.2rem; border-radius: 1.1rem; line-height: 1.9rem; }
 /* While it projects on a television the room is dark: white lines on black, and only the piece on the light table keeps
    its colors. When the lamp is lit, the light comes out of the lens. The drawings carry their colors as attributes. */
 .hull { display: var(--hull, none); }
-#light, #motes { opacity: 0; transition: opacity .35s; } #beam { transition: opacity .1s; }
-.lit :is(#light, #motes) { opacity: 1; } .lit.shut #beam { opacity: .1; transition-duration: .16s; }
+#light, #motes { opacity: 0; transition: opacity .35s; }
+.lit :is(#light, #motes) { opacity: 1; }
 #motes { position: absolute; pointer-events: none; }
 #menu { transition: background-color .5s, color .5s; }
 .dark #menu { --paper: #000; --ink: #f4f3ef; --white: #f4f3ef; --soft: #a3a29e; color: var(--ink); }
