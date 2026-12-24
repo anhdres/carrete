@@ -117,9 +117,23 @@ function drawProjector() {
   s += `<clipPath id="beside"><polygon points="${seen.map(q => p(...q).map(n => n.toFixed(2)).join(',')).join(' ')}"/></clipPath><g id="arm" pointer-events="none" clip-path="url(#beside)"><g class="slip">` +
     block(-9.6, 7.5, arm - .3, arm + .5, 9.4, 10.1, INK, INK, INK, .1) + block(-10.6, -9.4, arm - .6, arm + .8, 8.6, 10.8, WHITE, WHITE, WHITE, .2) + '</g></g>';
   return {
-    svg: s,
+    svg: s + drawBeam(v),
     at: { changer: p(-8.5, 21.2, 6), top: p(12, 19, 11.6), lens: p(6.9, -3.6, 10.2), body: p(15, 0, 10.6), base: p(15, 0, 5), arm: p(15, 0, 1.2) },
   };
+}
+
+// The light that comes out of the lens, when the lamp is lit for a television. The page shows and hides it.
+function drawBeam({ p }) {
+  const ring = (y, r) => { const [cx, cy] = p(6.2, y, 7.4), k = .98; return [...Array(48).keys()].map(i => { const a = i / 48 * 2 * Math.PI; return [cx + .88 * k * r * Math.cos(a), cy - .25 * k * r * Math.cos(a) - k * r * Math.sin(a)]; }); };
+  const near = ring(-3.6, 2.5), far = ring(-62, 15), [ax, ay] = p(6.2, -3.6, 7.4), [bx, by] = p(6.2, -62, 7.4), long = Math.hypot(bx - ax, by - ay);
+  // The outline runs along the outermost points of both circles on each side of the axis.
+  const side = ([x, y]) => ((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / long, most = (list, way) => list.reduce((a, b) => side(b) * way > side(a) * way ? b : a);
+  const cone = [most(near, 1), most(far, 1), most(far, -1), most(near, -1)].map(q => q.map(n => n.toFixed(2)).join(',')).join(' ');
+  const glass = near.map(q => q.map(n => n.toFixed(2)).join(',')).join(' ');
+  const [lx, ly] = p(-8.5, 23.4, 6.3);
+  return `<defs><linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".8"/><stop offset=".25" stop-color="#ffe2a6" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></linearGradient>` +
+    `<radialGradient id="glow"><stop offset="0" stop-color="#ffe6ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><radialGradient id="ember"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/></radialGradient></defs>` +
+    `<g id="light" pointer-events="none"><circle cx="${lx}" cy="${ly}" r="3" fill="url(#ember)"/><g id="beam"><polygon points="${cone}" fill="url(#ray)"/><circle cx="${ax}" cy="${ay}" r="9" fill="url(#glow)"/><polygon points="${glass}" fill="#fff6dd"/></g></g>`;
 }
 
 // A length of Super 8 sound film, 7.975 mm wide with a frame every 4.234 mm. Each hole is level with
@@ -150,14 +164,14 @@ function drawEdgePrint(name, x, y, width) {
 
 // A key, a mouse or a gamepad's button for the line of help, only in outline: the page paints the one for the lamp. Whatever has no drawing is a key with its name.
 function drawKey(name) {
-  const svg = (w, h, inside) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 10}rem;height:${h / 10}rem" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${inside}</g></svg>`;
+  const svg = (w, h, inside) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 10}rem;height:${h / 10}rem" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${inside}</g></svg>`;
   const turn = { right: 0, down: 90, left: 180, up: 270 }[name];
   if (turn !== undefined) return svg(28, 28, `<rect x=".8" y=".8" width="26.4" height="26.4" rx="4"/><path transform="rotate(${turn} 14 14)" d="M7.5 14H20.5M15.8 9.3L20.5 14L15.8 18.7"/>`);
   if (name === 'enter') return svg(28, 28, `<path d="M4 .8H24Q27.2 .8 27.2 4V24Q27.2 27.2 24 27.2H10.5Q7.3 27.2 7.3 24V14.4H4Q.8 14.4 .8 11.2V4Q.8 .8 4 .8Z"/><path d="M21.6 7.5V17.5H13M16.4 14.1L13 17.5L16.4 20.9"/>`);
   if (name.startsWith('mouse')) {
     const pressed = { 'mouse-left': 'M10 .8V11.5H.8V10A9.2 9.2 0 0 1 10 .8Z', 'mouse-right': 'M10 .8V11.5H19.2V10A9.2 9.2 0 0 0 10 .8Z' }[name];
-    return svg(20, 28, `<rect x=".8" y=".8" width="18.4" height="26.4" rx="9.2"/>` + (pressed ? `<path d="M.8 11.5H19.2M10 .8V11.5"/><path fill="${INK}" d="${pressed}"/>`
-      : `<rect fill="${INK}" x="8.4" y="9.5" width="3.2" height="9" rx="1.6"/><path d="M7.4 6.6L10 4.2L12.6 6.6M7.4 21.4L10 23.8L12.6 21.4"/>`));
+    return svg(20, 28, `<rect x=".8" y=".8" width="18.4" height="26.4" rx="9.2"/>` + (pressed ? `<path d="M.8 11.5H19.2M10 .8V11.5"/><path fill="currentColor" d="${pressed}"/>`
+      : `<rect fill="currentColor" x="8.4" y="9.5" width="3.2" height="9" rx="1.6"/><path d="M7.4 6.6L10 4.2L12.6 6.6M7.4 21.4L10 23.8L12.6 21.4"/>`));
   }
   if (padNames) return drawPadButton(name, svg);
   return `<kbd>${name}</kbd>`;
@@ -165,8 +179,8 @@ function drawKey(name) {
 // The same for a gamepad: `stick-L-left-right`, `cross-up`, `shoulder-L-LB`, or the name of a button. Black shows where to push.
 function drawPadButton(name, svg) {
   const [kind, side, ...rest] = name.split('-'), turns = { right: 0, down: 90, left: 180, up: 270 };
-  const letters = (text, x, y, size) => `<text x="${x}" y="${y}" fill="${INK}" stroke="none" font-weight="700" font-size="${size}" text-anchor="middle">${text}</text>`;
-  const each = (ways, d) => ways.map(way => `<path fill="${INK}" transform="rotate(${turns[way]} 16 16)" d="${d}"/>`).join('');
+  const letters = (text, x, y, size) => `<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-weight="700" font-size="${size}" text-anchor="middle">${text}</text>`;
+  const each = (ways, d) => ways.map(way => `<path fill="currentColor" transform="rotate(${turns[way]} 16 16)" d="${d}"/>`).join('');
   if (kind === 'stick') return svg(32, 32, `<circle cx="16" cy="16" r="9.2"/>${letters(side, 16, 20.2, 12)}${each(rest, 'M28 13.4L30.8 16L28 18.6Z')}`);
   if (kind === 'cross') return svg(32, 32, `<path d="M13 3H19Q20.5 3 20.5 4.5V11.5H27.5Q29 11.5 29 13V19Q29 20.5 27.5 20.5H20.5V27.5Q20.5 29 19 29H13Q11.5 29 11.5 27.5V20.5H4.5Q3 20.5 3 19V13Q3 11.5 4.5 11.5H11.5V4.5Q11.5 3 13 3Z"/>` +
     each([side, ...rest], 'M20.5 11.5H27.5Q29 11.5 29 13V19Q29 20.5 27.5 20.5H20.5Z'));
@@ -177,6 +191,10 @@ function drawPadButton(name, svg) {
   return `<kbd class="pill">${name}</kbd>`;
 }
 
+// A television, with the waves that reach it.
+function drawTV() {
+  return `<svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8V5.5Q2.5 2.5 5.5 2.5H26.5Q29.5 2.5 29.5 5.5V20.5Q29.5 23.5 26.5 23.5H18.5"/><path d="M2.5 13.2A10.3 10.3 0 0 1 12.8 23.5M2.5 18.2A5.3 5.3 0 0 1 7.8 23.5"/><circle cx="3.1" cy="22.9" r=".9" fill="currentColor"/></svg>`;
+}
 // The folder beside its name.
 function drawFolder() {
   return `<svg viewBox="0 0 30 25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5Q1.5 2.5 3.5 2.5H10L12.8 5.8H26.5Q28.5 5.8 28.5 7.8V20.5Q28.5 22.5 26.5 22.5H3.5Q1.5 22.5 1.5 20.5ZM1.5 9.7H28.5"/></svg>`;
@@ -209,7 +227,7 @@ function drawTitle() {
   };
   let x = 0, d = '';
   [...'Carrete'].forEach((l, i) => { const [wide, path] = letters[l](x); d += path; x += wide + [8, 14, 10, 4, 6, 6, 0][i]; });
-  return `<svg viewBox="0 36 ${x} 215" aria-hidden="true"><path fill="${INK}" d="${d}"/></svg>`;
+  return `<svg viewBox="0 36 ${x} 215" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 }
 
 // The case for two carretes, after a photo of a real one: a deep gray box with a wider frame around its front, a notch

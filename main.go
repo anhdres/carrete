@@ -1,3 +1,5 @@
+//go:debug x509negativeserial=1
+
 // Carrete: a Rollei P35A slide projector simulator.
 package main
 
@@ -58,6 +60,7 @@ type app struct {
 	folders   []folder
 	autostart bool
 	shell     shell
+	cast      caster
 	lastSeen  time.Time
 }
 
@@ -393,7 +396,8 @@ func (a *app) handler() http.Handler {
 		}
 		reply(w, true)
 	})
-	m.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) { reply(w, true); a.shell.Quit() })
+	m.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) { reply(w, true); a.cast.stop(); a.shell.Quit() })
+	a.cast.handle(m)
 	return m
 }
 

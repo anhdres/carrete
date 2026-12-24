@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"net/netip"
 	"os"
 )
 
@@ -25,6 +26,9 @@ func (devShell) OpenPage(url string) error {
 func (s devShell) Quit() { close(s.quit) }
 
 func main() {
+	if os.Getenv("CARRETE_ANY_NETWORK") != "" { // looks for televisions also where addresses are public, as in a container
+		atHome = func(netip.Addr) bool { return true }
+	}
 	a := newApp(os.Args[1:])
 	s := devShell{make(chan struct{})}
 	a.shell = s

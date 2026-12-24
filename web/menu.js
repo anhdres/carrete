@@ -77,6 +77,7 @@ function showShelf() {
     if ($('row')) $('row').style.transform = `translateX(${-shift}rem)`;
   }
   legend(); preview(); syncProjector();
+  if (projecting() && opened) putCarrete();
 }
 
 /* ---------- open carrete ---------- */
@@ -105,7 +106,7 @@ async function loadThumbs(c) {
     while (order.length) {
       const i = order.shift(), p = c.photos[i];
       if (!thumbs.has(p.index)) {
-        while (state !== 'off' || previewing) { await sleep(state !== 'off' ? .5 : .02); if (run !== thumbRun) return; }     // never while projecting
+        while (away() || previewing || (on && busy)) { await sleep(away() ? .5 : .02); if (run !== thumbRun) return; }     // never while projecting
         try {
           const cv = await drawThumb(p);
           if (run !== thumbRun) return;
@@ -167,7 +168,7 @@ async function prepareNear(p, key) {
   const near = all.filter(Boolean), keep = new Set([p, ...near].map(readyKey));
   for (const [k, r] of pieces) if (!keep.has(k) && (!r.slide || r.slide !== previewSlide)) { pieces.delete(k); r.slide?.bitmap.close?.(); }
   for (const q of near) {
-    if (key !== previewKey || state !== 'off') return;
+    if (key !== previewKey || away()) return;
     const next = q === near[0];                  // it goes before the thumbnails too
     if (next) previewing++;
     await prepare(q).done;
@@ -184,14 +185,14 @@ function standIn(p) {
   return { film, name: p.name, bitmap, dirt: film ? null : makeSlideDirt(p.name, bitmap.width, bitmap.height), standIn: true };
 }
 function preview() {
-  if (state !== 'off') return;
+  if (away()) return;
   const c = cars[car], p = c && c.photos[opened ? slide : 0];
   const key = p ? readyKey(p) : '';
   if (key === previewKey) { drawPreview(); if (p && previewSlide && !previewSlide.standIn) prepareNear(p, key); return; }
   previewKey = key;
   clearTimeout(previewTimer);
   const show = s => {
-    if (key !== previewKey || state !== 'off') return false;
+    if (key !== previewKey || away()) return false;
     const same = previewSlide?.standIn && laid === p && s && !spin;      // the mount is there already
     previewSlide = s;
     if (!same) { stopSpin(); laid = s && p; layPiece(p, c, s); }
@@ -258,12 +259,12 @@ function layPiece(p, c, s) {
   }
 }
 function drawPreview() {
-  renderer.resize();
-  if (renderer.slide !== previewSlide || !previewSlide) renderer.setSlide(previewSlide);
-  renderer.draw({ slideX: 0, joltX: 0, joltY: 0, lamp: 1, defocus: 0, film: STILL_FILM, ...look() });
+  desk.resize();
+  if (desk.slide !== previewSlide || !previewSlide) desk.setSlide(previewSlide);
+  desk.draw({ slideX: 0, joltX: 0, joltY: 0, lamp: 1, defocus: 0, film: STILL_FILM, ...look() });
   for (const cv of document.querySelectorAll('.film canvas')) {      // the frames before and after
-    cv.width = renderer.canvas.width; cv.height = renderer.canvas.height;
-    cv.getContext('2d').drawImage(renderer.canvas, 0, 0);
+    cv.width = desk.canvas.width; cv.height = desk.canvas.height;
+    cv.getContext('2d').drawImage(desk.canvas, 0, 0);
   }
 }
 
@@ -279,8 +280,8 @@ function drawSheet() {
   const leaders = SETTINGS.map((s, i) => {
     const [tx, ty] = at[s.to] || [0, 0], ly = place(i).y + 1.05;
     // The changer's button stands behind the black wall: the line goes up over it, in white.
-    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="${INK}" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
-    return `<g data-leader="${s.id}"><polyline points="${leaderPath(i, tx, ty)}" fill="none" stroke="${INK}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/></g>`;
+    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="currentColor" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
+    return `<g data-leader="${s.id}"><polyline points="${leaderPath(i, tx, ty)}" fill="none" stroke="currentColor" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="currentColor"/></g>`;
   }).join('');
   document.querySelector('h1').innerHTML = drawTitle();
   $('drawing').innerHTML = svg + `<g pointer-events="none">${leaders}</g>`;
@@ -327,7 +328,7 @@ function speak() {
   $('lang').innerHTML = drawFlag(T.code);
   $('lang').title = `${T.language}: ${T.name}`; $('lang').setAttribute('aria-label', $('lang').title);
   for (const [id, text] of [['monitor', T.screen], ['quit', T.quit]]) $(id).textContent = text;
-  drawPick(); drawUpdate();
+  drawPick(); drawUpdate(); drawCast();
   for (const [id, text] of [['manual', T.settings], ['shelf', T.boxes], ['boxes', T.trays], ['tray', T.slides]]) $(id).setAttribute('aria-label', text);
   for (const [name, text] of [['lamp', T.light], ['change', T.changer]]) {
     const b = $('drawing').querySelector(`[data-button="${name}"]`);
@@ -379,7 +380,7 @@ function moveStop(dx, dy) {
     return;
   }
   const id = stopId(el), col = LEFT.includes(id) ? LEFT : RIGHT, n = col.indexOf(id);
-  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('lang')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
+  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('cast').hidden ? $('lang') : $('cast')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
   else stop((dx > 0 ? RIGHT : LEFT)[n]).focus();
 }
 function legend() {
@@ -391,7 +392,7 @@ function legend() {
   const turns = turn.split(' ').map((name, i) => padNames ? `shoulder-${'LR'[i]}-${name}` : name);
   const on = document.activeElement, go = cars.length ? T.lightUp : home ? T.change : T.choose, back = opened ? k([esc], T.pickSlide) : k([esc, esc], T.leave);
   const lamp = (what, ...also) => k([lampKey, ...also], what, 'go');      // always the first, and its key orange
-  const [title, next, previous, focus] = T.lit, also = mouse => padNames ? [] : [mouse];
+  const [title, next, previous, focus] = T.lit, also = mouse => padNames || casting ? [] : [mouse];      // casting, a click is for the menu
   $('keys').innerHTML = (editing ? [k(sides, T.level), k([act, esc], T.done)]
     : on === $('quit') ? [lamp(go), k([act, esc], T.leave), k(arrows, T.move)]
     : onStop() ? [lamp(go), k(arrows, T.move), k([act], on.dataset.set ? T.edit : T.press), back]
@@ -402,19 +403,24 @@ function legend() {
 }
 function light() {
   if (!cars.length) return pick();
+  if (projecting()) return powerOff();
+  if (state !== 'off') return;
   photos = cars[car].photos;
-  toShelf(); stopSpin(); laid = null;
+  toShelf();
+  if (!casting) { stopSpin(); laid = null; }
   renderer.setSlide(null);
   powerOn(opened ? slide + 1 : 1);
 }
 // Called when the lamp has gone out: the carrete is open at the slide that was on the wall.
 function backToMenu(at) {
-  opened = true; slide = at - 1; previewKey = '?';
+  if (casting) car = live.car; else previewKey = '?';
+  opened = true; slide = at - 1;
   showShelf();
   loadThumbs(cars[car]);
 }
 function moveCar(d) { const n = clamp(car + d, 0, cars.length - 1); if (n !== car) { car = n; slide = 0; showShelf(); } }
 function moveSlide(d) {
+  if (projecting()) return passSlide(d);
   let n = slide + d;
   if (n < 0 && car > 0) { car--; n = cars[car].photos.length - 1; }            // on to the neighbouring carrete
   else if (n >= cars[car].photos.length && car < cars.length - 1) { car++; n = 0; }
@@ -425,6 +431,7 @@ function moveSlide(d) {
 const HOLD = .45;
 let changing = false;
 async function pressChange(d) {
+  if (projecting()) return passSlide(d);
   if (changing || !cars.length || state !== 'off') return;
   const c = cars[car], n = slide + d, to = c.photos[n] || (d > 0 ? cars[car + 1]?.photos[0] : cars[car - 1]?.photos.at(-1));
   if (!to) return;
@@ -442,7 +449,7 @@ async function pressChange(d) {
   if (state === 'off') { opened = true; moveSlide(d); }
 }
 function pressed(e) {
-  const b = e.button === 0 && e.target.closest('[data-button]'); if (!b || state !== 'off') return;
+  const b = e.button === 0 && e.target.closest('[data-button]'); if (!b || away()) return;
   b.classList.add('down');
   let held = false;
   const timer = b.dataset.button === 'change' && setTimeout(() => { held = true; pressChange(-1); }, HOLD * 1000);
@@ -458,7 +465,8 @@ function pressed(e) {
 function menuKey(e) {
   const k = e.key, el = document.activeElement, act = k === 'Enter' && !e.repeat;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (turnKey(e)) { turnLaid(turnKey(e)); return e.preventDefault(); }
+  if (tvList.open) return tvKey(e);
+  if (turnKey(e)) { if (!turnCast(turnKey(e))) turnLaid(turnKey(e)); return e.preventDefault(); }
   const dx = (k === 'ArrowRight') - (k === 'ArrowLeft'), dy = (k === 'ArrowDown') - (k === 'ArrowUp');
   if (k === ' ') { if (!e.repeat) light(); }
   else if (k === 'Escape') {
@@ -503,7 +511,7 @@ addEventListener('focusout', () => { if (editing) edit(null); });
 async function pick() {
   if ($('pick').disabled) return;
   $('pick').disabled = true;
-  try { const lib = await api('pick', { title: T.dialog }); if (lib.home) { trayDrawn = -1; thumbs.clear(); setLibrary(lib); toShelf(); } }
+  try { const lib = await api('pick', { title: T.dialog }); if (lib.home) { await lampOut(); trayDrawn = -1; thumbs.clear(); setLibrary(lib); toShelf(); } }
   catch (e) { $('home').textContent = T.noFolder + e.message; }
   $('pick').disabled = false;
 }
@@ -530,6 +538,7 @@ $('boxes').onclick = e => {
 $('tray').onclick = e => {
   const d = e.target.closest('.slide'); if (!d) return;
   toShelf();
+  if (projecting()) return goToSlide(+d.dataset.slide);
   if (+d.dataset.slide === slide && e.detail > 1) return light();
   slide = +d.dataset.slide; showShelf();
 };
@@ -537,7 +546,7 @@ $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.si
 
 (async () => {
   drawSheet();
-  try { renderer = new Renderer($('screen')); }
+  try { renderer = desk = new Renderer($('screen')); }
   catch (e) { $('home').textContent = T.noDrawing + e.message; $('pick').disabled = true; return; }
   const init = await api('init');
   if (init.settings?.v === 2) settings = { ...settings, ...init.settings };

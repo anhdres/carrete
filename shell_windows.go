@@ -188,7 +188,7 @@ func main() {
 
 	if v, err := webviewloader.GetInstalledVersion(); err == nil && v != "" {
 		os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "0xFF000000")
-		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
+		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-renderer-backgrounding")
 		s.w = webview2.NewWithOptions(webview2.WebViewOptions{
 			AutoFocus:     true,
 			DataPath:      filepath.Join(filepath.Dir(configPath()), "webview"),
@@ -200,6 +200,7 @@ func main() {
 		s.fullscreen(0)
 		s.w.Navigate(url)
 		s.w.Run()
+		a.cast.stop()
 		return
 	}
 

@@ -2,7 +2,7 @@ Carrete includes the following works by other authors, under their own licenses.
 
 
 ==============================================================================
-The Go standard library and runtime, golang.org/x/image and golang.org/x/sys
+The Go standard library and runtime, golang.org/x/image, golang.org/x/net and golang.org/x/sys
 https://go.dev  (BSD 3-Clause)
 ==============================================================================
 

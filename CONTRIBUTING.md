@@ -32,9 +32,11 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 | `main.go` | Finds the photos and serves them to the pages, from a small server that only your own computer can reach |
 | `turn.go` | Saves a turn in a photo or video |
 | `update.go` | Asks GitHub whether there is a newer release |
+| `cast.go`, `cast_stream.go`, `cast_find.go` | Cast: finds the televisions, talks to the chosen one and sends it picture and sound |
 | `shell_windows.go`, `shell_darwin.go` | What each system needs of its own: the window, the monitors and the folder dialog |
 | `web/render.js` | Draws the slide and the film, in WebGL |
 | `web/app.js` | Runs the projector: times, sounds and controls |
+| `web/cast.js`, `web/cast-sound.js` | The projection for a television, compressed here, and the menu while it lasts |
 | `web/menu.js`, `web/drawing.js`, `web/changer.js` | The menu and its drawings |
 | `web/gamepad.js` | Gamepad controls |
 | `web/i18n.js` | The texts, in six languages |

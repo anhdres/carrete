@@ -26,9 +26,12 @@ const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const TIMES = { out: .225, inStart: .83, travel: .16, settle: .35 };
 
 // The settings live in menu.js. `photos` is the carrete in the projector: [{name, index}].
-let photos = [], renderer, on = false, busy = false, queued = 0, pos = 0, focus = 0, sessionId = 0;
+// `renderer` draws the projection: on the wall, which is the screen, or on a television (cast.js). `desk` draws the menu's preview.
+let photos = [], renderer, desk, casting = null, on = false, busy = false, queued = 0, pos = 0, focus = 0, sessionId = 0;
 let filmLook = null, state = 'off', stateAt = 0, landedAt = 0, popAt = Infinity, autoAt = Infinity, focusShown = 0, lastDraw = 0;
 const now = () => performance.now() / 1000;
+const away = () => state !== 'off' && !casting;   // the projection covers the menu
+const projecting = () => on && !!casting;         // it is on a television, and the menu goes with it
 // Left alone out of focus, the picture slowly comes back by itself: someone may have turned the lens by mistake.
 const REFOCUS = { after: 3, takes: 1 };
 let focusAt = 0, focusLeft = 0;                  // when the lens was last turned, and where it was left
@@ -155,12 +158,13 @@ function keepNear(i) {
 }
 
 /* ---------- sound ---------- */
-let ac, fan, buf = {}, soundReady;
+let ac, out, fan, buf = {}, soundReady;            // `out`: where every sound goes, to the speakers or to a television
 // The program lets sound start by itself; a plain browser waits for a key or a click.
 function initSound() {
   ac?.resume();
   return soundReady ||= (async () => {
-    ac = new AudioContext({ latencyHint: 'interactive' });
+    ac = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
+    out = ac.createGain(); out.connect(ac.destination);
     const names = await api('sounds');
     await Promise.all(names.map(async n => {
       try { buf[n] = await ac.decodeAudioData(await (await fetch('api/sound?n=' + n)).arrayBuffer()); } catch (e) { console.warn('sonido', n, e); }
@@ -174,7 +178,7 @@ function play(name, gain = 1, from = 0) {
   if (!buf[name]) return;
   const s = ac.createBufferSource(), g = ac.createGain();
   s.buffer = buf[name]; g.gain.value = gain * level('change');
-  s.connect(g).connect(ac.destination); s.start(0, from);
+  s.connect(g).connect(out); s.start(0, from);
   return s;
 }
 const variant = n => n + (1 + Math.floor(Math.random() * 3));
@@ -190,7 +194,7 @@ function fanOn() {
   s.buffer = buf.fan; s.loop = true;
   s.playbackRate.setValueAtTime(.35, t); s.playbackRate.setTargetAtTime(1, t, .55);
   g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(fanLevel(), t, .5);
-  s.connect(g).connect(ac.destination); s.start();
+  s.connect(g).connect(out); s.start();
   fan = { s, g };
 }
 function tuneFan() { fan?.g.gain.setTargetAtTime(fanLevel(), ac.currentTime, .15); }
@@ -209,7 +213,7 @@ function startFilm(slide, spliced = false, motor = null, from = 0) {
   if (ac) {
     if (!slide.gain && !MAC) {
       slide.gain = ac.createGain();
-      ac.createMediaElementSource(video).connect(slide.gain).connect(ac.destination);
+      ac.createMediaElementSource(video).connect(slide.gain).connect(out);
     }
     const t = ac.currentTime;
     if (slide.gain) { slide.gain.gain.cancelScheduledValues(t); slide.gain.gain.setValueAtTime(0, t); slide.gain.gain.setTargetAtTime(clipLevel(), t, .08); }
@@ -218,7 +222,7 @@ function startFilm(slide, spliced = false, motor = null, from = 0) {
       s.buffer = buf.film; s.loop = true;
       s.playbackRate.setValueAtTime(.5, t); s.playbackRate.setTargetAtTime(1, t, .12);
       g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(motorLevel(), t, .08);
-      s.connect(g).connect(ac.destination); s.start();
+      s.connect(g).connect(out); s.start();
       film.motor = { s, g };
     }
   }
@@ -272,12 +276,14 @@ function enter(name) { state = name; stateAt = now(); }
 
 // Lights the lamp. From the first slide the wall stays white until the next press, as in real life;
 // further in, the projector goes to that slide by itself.
+let wanted = 0;                                  // the slide chosen with the mouse in the middle of a change
 let startedAt = 1;                               // where to return if the lamp goes out before that slide is in
 async function powerOn(first = 1) {
   if (on || !photos.length) return;
   on = true; busy = true; queued = 0; pos = 0; focus = 0; startedAt = first;
   const id = ++sessionId;
-  document.body.classList.add('showing');
+  document.body.classList.add(casting ? 'lit' : 'showing');
+  if (casting) lampLit();
   renderer.resize(); renderer.setSlide(null);
   enter('dark');
   try { await initSound(); } catch (e) { console.warn(e); }
@@ -295,7 +301,8 @@ async function powerOn(first = 1) {
 }
 function powerOff() {
   if (!on) return;
-  on = false; ++sessionId; autoAt = Infinity;
+  on = false; ++sessionId; autoAt = Infinity; wanted = 0;
+  document.body.classList.remove('lit', 'shut');
   stopFilm();
   if (ac) play('switch');
   enter('cooling');
@@ -314,7 +321,8 @@ function ready() {
   busy = false;
   autoAt = level('auto') && pos <= photos.length && !film ? now() + level('auto') : Infinity;
   keepNear(pos);
-  if (queued) { const d = queued; queued = 0; step(d); }
+  if (queued) { const d = queued; queued = wanted = 0; step(d); }
+  else if (wanted) { const to = wanted; wanted = 0; if (to !== pos) step(to - pos); }
 }
 async function step(dir, empty = false) {
   if (!on) return;
@@ -339,6 +347,7 @@ async function step(dir, empty = false) {
       if (id !== sessionId) return;
       const from = dir ? 0 : film.slide.video.currentTime, motor = stopFilm(true);
       renderer.setSlide(clip); pos = at;
+      if (casting) slideArrived();
       enter('film'); startFilm(clip, true, motor, from);
       await sleep(TIMES.settle);
       if (id === sessionId) ready();
@@ -350,6 +359,7 @@ async function step(dir, empty = false) {
   const fromFilm = !!film;
   const leaving = fromFilm ? null : slideOut();
   enter(film ? 'filmout' : 'out');
+  if (casting) slideLeaves(to);
   stopFilm();
   await sleep(TIMES.inStart);
   let slide = await next;
@@ -359,6 +369,7 @@ async function step(dir, empty = false) {
   to = clamp(to, 0, photos.length + 1);
   renderer.setSlide(slide);
   pos = to;
+  if (casting) slideArrived();
   if (slide && slide.film) {
     if (buf.change) leaving?.stop();                  // no slide comes in: leave out the rest of the recording
     if (ac) play('switch', .7);
@@ -418,8 +429,18 @@ async function turnShown(quarters) {
 const go = d => { if (turning) turning.then = d; else step(d); };
 const turnKey = e => e.repeat || e.altKey || e.ctrlKey || e.metaKey ? 0 : e.code === 'KeyR' ? 1 : e.code === 'KeyL' ? -1 : 0;
 
+let drawnAt = 0, askedAt = 0;                    // when the last picture was drawn, and when the browser last asked for one
 function frame() {
   requestAnimationFrame(frame);
+  askedAt = now();
+  nextPicture();
+}
+function nextPicture() {
+  project();
+  if (casting) sendPicture();
+  drawnAt = now();
+}
+function project() {
   if (state === 'off') return;
   const t = now(), dt = t - stateAt;
   const newPicture = film && state !== 'cooling' && advanceFilm(t);
@@ -477,7 +498,7 @@ function frame() {
 /* ---------- controls ---------- */
 addEventListener('keydown', e => {
   if (e.key === 'F5' || (e.ctrlKey && 'rpfRPF'.includes(e.key))) return e.preventDefault();
-  if (state === 'off') return menuKey(e);
+  if (!away()) return menuKey(e);
   const k = e.key;
   if (['ArrowRight', 'Enter', 'PageDown'].includes(k)) { if (!e.repeat) go(1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { if (!e.repeat) go(-1); }
@@ -490,7 +511,7 @@ addEventListener('keydown', e => {
 });
 const turnFocus = n => { focus = focusLeft = clamp(focus + n * .06, -1, 1); focusAt = now(); };
 addEventListener('mousedown', e => {
-  if (!on) return;
+  if (!on || casting) return;
   e.preventDefault();
   if (e.button === 2 || (MAC && e.ctrlKey)) go(1); else if (e.button === 0) go(-1);
 });
@@ -507,6 +528,6 @@ function notches(e) {
   run.sum -= n * 60;
   return way * Math.min(n, 3);
 }
-addEventListener('wheel', e => { if (on) turnFocus(MAC ? -notches(e) : e.deltaY < 0 ? 1 : -1); }, { passive: true });
+addEventListener('wheel', e => { if (on && !(casting && e.target.closest('#shelf'))) turnFocus(MAC ? -notches(e) : e.deltaY < 0 ? 1 : -1); }, { passive: true });
 addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('resize', () => { renderer.resize(); lastDraw = 0; if (state === 'off') preview(); });
+addEventListener('resize', () => { desk.resize(); lastDraw = 0; if (!away()) preview(); });
