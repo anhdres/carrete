@@ -95,13 +95,13 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 2. Klicken Sie auf **Anderer Monitor**. Die Taste erscheint oben im Menü.
 3. Um die Bildschirme zu tauschen oder die Projektion zu beenden, klicken Sie erneut auf dieselbe Taste.
 
-### Fernseher mit Chromecast, unter Windows
+### Fernseher mit Chromecast
 
 1. Schalten Sie den Fernseher oder den Projektor mit Google Cast ein. Er muss im selben Netzwerk wie der Computer sein.
-2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
+2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows oder der Mac fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
 3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
 
-Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
+Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Findet ein Mac keinen Fernseher, öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und schalten Sie Carrete ein.
 
 ## 6. Kästen und Magazine
 

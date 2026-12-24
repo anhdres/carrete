@@ -95,13 +95,13 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 2. Cliquez sur **Autre écran**, qui apparaît en haut du menu.
 3. Pour permuter les écrans ou pour arrêter, cliquez de nouveau sur le même bouton.
 
-### Téléviseur avec Chromecast, depuis Windows
+### Téléviseur avec Chromecast
 
 1. Allumez le téléviseur, ou le projecteur doté de Google Cast. Il doit être sur le même réseau que l’ordinateur.
-2. Cliquez sur le bouton représentant un écran et des ondes, en haut du menu, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
+2. Cliquez sur le bouton représentant un écran et des ondes, en haut du menu, et choisissez le téléviseur. Si Windows ou le Mac demande d’autoriser Carrete sur le réseau, acceptez.
 3. Pour arrêter, cliquez de nouveau sur le même bouton.
 
-L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
+L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Si un Mac ne trouve aucun téléviseur, ouvrez **Réglages Système > Confidentialité et sécurité > Réseau local** et activez Carrete.
 
 ## 6. Boîtes et paniers
 

@@ -93,13 +93,13 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 2. Presione **Otra pantalla**, que aparece arriba en el menú.
 3. Para intercambiar las pantallas o para terminar, vuelva a presionar el mismo botón.
 
-### Televisor con Chromecast, desde Windows
+### Televisor con Chromecast
 
 1. Encienda el televisor, o el proyector que tenga Google Cast. Debe estar en la misma red que la computadora.
-2. Presione el botón con una pantalla y ondas, arriba en el menú, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
+2. Presione el botón con una pantalla y ondas, arriba en el menú, y elija el televisor. Si Windows o la Mac preguntan si permite el acceso de Carrete a la red, acepte.
 3. Para terminar, vuelva a presionar el mismo botón.
 
-La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
+La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. Si una Mac no encuentra ningún televisor, vaya a **Configuración del Sistema > Privacidad y seguridad > Red local** y active Carrete.
 
 ## 6. Cajas y carretes
 

@@ -95,13 +95,13 @@ The slides can go to a television or to a projector while the menu stays on your
 2. Press **Other screen**, which appears at the top of the menu.
 3. To swap the screens or to stop, press the same button again.
 
-### Television with Chromecast, from Windows
+### Television with Chromecast
 
 1. Turn on the television, or the projector that has Google Cast. It must be in the same network as the computer.
-2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
+2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows or the Mac asks whether to allow Carrete on the network, accept.
 3. To stop, press the same button again.
 
-The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
+The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. If a Mac finds no television, look in **System Settings > Privacy & Security > Local Network** and turn on Carrete.
 
 ## 6. Boxes and trays
 

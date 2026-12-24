@@ -63,7 +63,6 @@ type castSession struct {
 	mu           sync.Mutex
 	stream       *streamer
 	sound, image *stream
-	ticks        int64         // of the sound
 	early        time.Duration // from the page's clock to this one's
 	timed        bool
 	bitrate      int
@@ -71,6 +70,7 @@ type castSession struct {
 	changed      time.Time
 	trouble      time.Time
 	noted        time.Time
+	asked        time.Time // when the page last said something
 	count        [3]int
 	bytes        int
 }
@@ -466,7 +466,42 @@ func (s *castSession) negotiate(video string) error {
 	default:
 	}
 	s.sound, s.image, s.stream = sound, image, newStreamer(udp, castDelay, streams...)
+	s.asked = time.Now()
+	go s.hush()
 	return nil
+}
+
+// quiet is a hundredth of a second of silence, in Opus.
+var quiet = []byte{0xf4, 0xff, 0xfe}
+
+// hush keeps the television supplied with silence, since the sound stays in the computer: some do not take a picture
+// without a sound track. It also notices that the page is gone.
+func (s *castSession) hush() {
+	const piece = 10 * time.Millisecond
+	began, n := time.Now(), int64(0)
+	turn := time.NewTicker(piece)
+	defer turn.Stop()
+	for {
+		select {
+		case <-s.done:
+			return
+		case <-turn.C:
+		}
+		so := int64(time.Since(began) / piece)
+		if so-n > 50 { // the computer was asleep
+			n = so
+		}
+		for ; n <= so && s.sound.theirs != 0; n++ {
+			s.stream.add(s.sound, quiet, true, began.Add(time.Duration(n)*piece), uint32(n*480))
+		}
+		s.mu.Lock()
+		gone := time.Since(s.asked) > 30*time.Second
+		s.mu.Unlock()
+		if gone {
+			s.end("the page says nothing")
+			return
+		}
+	}
 }
 
 // end closes everything; the television goes back to its own screen.
@@ -508,12 +543,11 @@ type castState struct {
 }
 
 const (
-	kindSound = iota
-	kindImage
+	kindImage = iota + 1
 	kindWhole // a picture that needs none of the ones before
 )
 
-// take receives from the page a run of pieces: kind, three empty bytes, length, moment in microseconds and content.
+// take receives from the page a run of pieces, which can be empty: kind, three empty bytes, length, moment in microseconds and content.
 func (s *castSession) take(b []byte) (castState, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -523,6 +557,7 @@ func (s *castSession) take(b []byte) (castState, error) {
 	default:
 	}
 	now := time.Now()
+	s.asked = now
 	for len(b) > 0 {
 		if len(b) < 16 || uint64(len(b)-16) < uint64(binary.LittleEndian.Uint32(b[4:])) {
 			return castState{}, errors.New("incomplete")
@@ -536,15 +571,7 @@ func (s *castSession) take(b []byte) (castState, error) {
 			s.early, s.timed = early, true
 		}
 		when := processStart.Add(moment + s.early)
-		switch {
-		case kind == kindSound && s.sound.theirs != 0:
-			// The sound is counted by its pieces, and goes by the clock again only after a gap.
-			ticks := int64(math.Round(at * 48 / 1000))
-			if s.ticks += 480; ticks-s.ticks > 1680 || s.ticks-ticks > 1680 {
-				s.ticks = ticks
-			}
-			s.stream.add(s.sound, data, true, when, uint32(s.ticks))
-		case kind == kindImage || kind == kindWhole:
+		if kind == kindImage || kind == kindWhole {
 			s.stream.add(s.image, data, kind == kindWhole, when, uint32(int64(math.Round(at*90/1000))))
 		}
 		if int(kind) < len(s.count) {
@@ -574,8 +601,8 @@ func (s *castSession) steer(now time.Time) castState {
 	}
 	if passed := now.Sub(s.noted); passed > 5*time.Second {
 		if !s.noted.IsZero() {
-			s.log.Printf("%.1f pictures/s (%d whole), %.0f sounds/s, %.1f of %.1f Mbit/s, round trip %v, %d packets, %d again, waiting %v, silence %v", float64(s.count[1]+s.count[2])/passed.Seconds(), s.count[2],
-				float64(s.count[0])/passed.Seconds(), float64(s.bytes)*8/1e6/passed.Seconds(), float64(s.bitrate)/1e6, trip.Round(time.Microsecond), sent, again, late.Round(time.Millisecond), silence.Round(time.Millisecond))
+			s.log.Printf("%.1f pictures/s (%d whole), %.1f of %.1f Mbit/s, round trip %v, %d packets, %d again, waiting %v, silence %v", float64(s.count[1]+s.count[2])/passed.Seconds(), s.count[2],
+				float64(s.bytes)*8/1e6/passed.Seconds(), float64(s.bitrate)/1e6, trip.Round(time.Microsecond), sent, again, late.Round(time.Millisecond), silence.Round(time.Millisecond))
 		}
 		s.noted, s.count, s.bytes = now, [3]int{}, 0
 	}

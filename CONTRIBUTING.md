@@ -37,7 +37,7 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 | `wall_windows.go` | The window for another screen, on Windows (the Mac's is in `shell_darwin.go`) |
 | `web/render.js` | Draws the slide and the film, in WebGL |
 | `web/app.js` | Runs the projector: times, sounds and controls |
-| `web/cast.js`, `web/cast-sound.js` | The projection for a television, compressed here, and the menu while it lasts |
+| `web/cast.js`, `web/cast-clock.js` | The projection for a television, compressed here, and the menu while it lasts |
 | `web/wall.js`, `web/wall.html` | The projection in a window of its own, on another screen |
 | `web/menu.js`, `web/drawing.js`, `web/changer.js` | The menu and its drawings |
 | `web/gamepad.js` | Gamepad controls |
