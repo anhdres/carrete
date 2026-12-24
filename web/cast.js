@@ -10,17 +10,19 @@ const canCast = () => !!(window.VideoEncoder && window.AudioEncoder && window.Au
 const live = { car: 0, slide: 0, bare: true };
 function lampLit() {
   Object.assign(live, { car, slide: startedAt - 1, bare: true });
-  shadeBeam(1, 1);
+  document.body.classList.remove('shut');
   if (!mech.pulled) pullSlide(-1);
   opened = true; slide = live.slide;
   showShelf(); trayDrawn = trayDrawn === car ? car : -1;
 }
 function slideLeaves(to) {
   const next = photos[to - 1];
+  document.body.classList.add('shut');
   if (!(film && next && isVideo(next)) && !mech.pulled) pullSlide(live.swapped ? -1 : to - 1);
 }
 function slideArrived() {
   const here = opened && car === live.car;
+  document.body.classList.remove('shut');
   live.bare = !photos[pos - 1]; live.swapped = false;
   if (live.bare) return;
   live.slide = pos - 1;
@@ -67,32 +69,17 @@ async function lampOut() {
   while (state !== 'off') await sleep(.05);
 }
 
-/* ---------- the light and the dust in it ---------- */
-// The slide shades the light from one side on its way out, and lets it through again from the same side on its way in.
-const beam = { open: 1, light: 1 };              // how much of its width is lit, from its upper edge, and how strongly
-function shadeBeam(open, light) {
-  open = open > .97 ? 1 : clamp(open);           // the slide's little bounce at its stop does not show
-  if (open === beam.open && light === beam.light) return;
-  Object.assign(beam, { open, light });
-  const [a, b, c, d] = coneCorners(), to = (p, q) => p.map((n, i) => n + (q[i] - n) * open);
-  $('cone').setAttribute('points', [a, b, to(b, c), to(a, d)].map(p => p.map(n => n.toFixed(2)).join(',')).join(' '));
-  $('cone').setAttribute('opacity', light); $('gleam').setAttribute('opacity', light * (.1 + .9 * open));
-}
-// At the lens and at the far end of the upper edge, and then at the far end and the lens of the lower one.
-let corners = null;
-function coneCorners() {
-  if (!corners) { const [a, b, c, d] = beamShape(MAGAZINE.v).cone; corners = b[1] < c[1] ? [a, b, c, d] : [d, c, b, a]; }
-  return corners;
-}
+/* ---------- specks of dust in the light ---------- */
 // Each one drifts inside the cone: `u` along it, from the lens to where the light ends, and `v` across, from -1 to 1.
 const motes = { list: [], light: 0, at: 0 };
 function drawMotes() {
   const cv = $('motes'), t = now(), dt = Math.min(t - motes.at, .1);
   if (dt < .03) return;                          // some 30 times a second are enough
   motes.at = t;
-  motes.light += (on - motes.light) * Math.min(1, dt * 8);
+  const lit = !on ? 0 : document.body.classList.contains('shut') ? .1 : 1;
+  motes.light += (lit - motes.light) * Math.min(1, dt * (lit < motes.light ? 14 : 7));
   if (motes.light < .01) { if (cv.width > 1) cv.width = cv.height = 1; return; }
-  const [a, b, c, d] = coneCorners(), side = Math.min(a[0], d[0]), top = Math.min(a[1], b[1], c[1], d[1]);
+  const { cone: [a, b, c, d] } = motes.shape ||= beamShape(MAGAZINE.v), side = Math.min(a[0], d[0]), top = Math.min(a[1], b[1], c[1], d[1]);
   const wide = Math.max(b[0], c[0]) - side, high = Math.max(b[1], c[1]) - top;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), k = rem * devicePixelRatio, w = Math.round(wide * k), h = Math.round(high * k);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; Object.assign(cv.style, { left: side + 'rem', top: top + 'rem', width: wide + 'rem', height: high + 'rem' }); }
@@ -106,7 +93,6 @@ function drawMotes() {
   const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   g.clearRect(0, 0, w, h);
   for (const m of motes.list) {
-    const shaded = beam.open === 1 ? 1 : clamp((beam.open - (1 - m.v) / 2) / .06);
     // The warm air carries them slowly, in curls; the ones nearest to the eye look larger, softer and faster.
     if (!still) {
       m.u += dt * (1 + m.near) * (m.along + .012 * Math.sin(t * .31 + m.phase));
@@ -116,7 +102,7 @@ function drawMotes() {
     if (Math.abs(m.v) > 1) m.v = -Math.sign(m.v);
     const at = i => { const p = a[i] + (b[i] - a[i]) * m.u, q = d[i] + (c[i] - d[i]) * m.u; return (p + q) / 2 + (p - q) / 2 * m.v; };
     const glint = .75 + .25 * Math.sin(t * (.6 + m.phase % 1) + m.phase), size = (.2 + .5 * m.near) * k;
-    g.globalAlpha = motes.light * beam.light * shaded * glint * (1 - .55 * m.near) * Math.min(1, m.u * 9) * (1 - m.u) ** .8 * (1 - m.v ** 4);
+    g.globalAlpha = motes.light * glint * (1 - .55 * m.near) * Math.min(1, m.u * 9) * (1 - m.u) ** .8 * (1 - m.v ** 4);
     g.drawImage(speck, (at(0) - side) * k - size, (at(1) - top) * k - size, 2 * size, 2 * size);
   }
 }
