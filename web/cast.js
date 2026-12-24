@@ -69,6 +69,44 @@ async function lampOut() {
   while (state !== 'off') await sleep(.05);
 }
 
+/* ---------- specks of dust in the light ---------- */
+// Each one drifts inside the cone: `u` along it, from the lens to where the light ends, and `v` across, from -1 to 1.
+const motes = { list: [], light: 0, at: 0 };
+function drawMotes() {
+  const cv = $('motes'), t = now(), dt = Math.min(t - motes.at, .1);
+  if (dt < .03) return;                          // some 30 times a second are enough
+  motes.at = t;
+  const lit = !on ? 0 : document.body.classList.contains('shut') ? .1 : 1;
+  motes.light += (lit - motes.light) * Math.min(1, dt * (lit < motes.light ? 14 : 7));
+  if (motes.light < .01) { if (cv.width > 1) cv.width = cv.height = 1; return; }
+  const { cone: [a, b, c, d] } = motes.shape ||= beamShape(MAGAZINE.v), side = Math.min(a[0], d[0]), top = Math.min(a[1], b[1], c[1], d[1]);
+  const wide = Math.max(b[0], c[0]) - side, high = Math.max(b[1], c[1]) - top;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), k = rem * devicePixelRatio, w = Math.round(wide * k), h = Math.round(high * k);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; Object.assign(cv.style, { left: side + 'rem', top: top + 'rem', width: wide + 'rem', height: high + 'rem' }); }
+  const speck = motes.speck ||= (() => {
+    const s = new OffscreenCanvas(64, 64), g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, '#fffaf0'); r.addColorStop(.35, '#fff6e6e0'); r.addColorStop(1, '#ffe9c000');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return s;
+  })();
+  if (!motes.list.length) for (let i = 0; i < 90; i++) motes.list.push({ u: Math.random() ** 1.3, v: Math.random() * 2 - 1, near: Math.random() ** 3, phase: Math.random() * 99, along: (Math.random() - .4) * .012, across: (Math.random() - .5) * .05 });
+  const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  g.clearRect(0, 0, w, h);
+  for (const m of motes.list) {
+    // The warm air carries them slowly, in curls; the ones nearest to the eye look larger, softer and faster.
+    if (!still) {
+      m.u += dt * (1 + m.near) * (m.along + .012 * Math.sin(t * .31 + m.phase));
+      m.v += dt * (1 + m.near) * (m.across + .07 * Math.sin(t * .47 + m.phase * 1.7)) / (.4 + m.u);
+    }
+    if (m.u < 0 || m.u > 1) m.u = m.u < 0 ? 1 : 0;
+    if (Math.abs(m.v) > 1) m.v = -Math.sign(m.v);
+    const at = i => { const p = a[i] + (b[i] - a[i]) * m.u, q = d[i] + (c[i] - d[i]) * m.u; return (p + q) / 2 + (p - q) / 2 * m.v; };
+    const glint = .75 + .25 * Math.sin(t * (.6 + m.phase % 1) + m.phase), size = (.2 + .5 * m.near) * k;
+    g.globalAlpha = motes.light * glint * (1 - .55 * m.near) * Math.min(1, m.u * 9) * (1 - m.u) ** .8 * (1 - m.v ** 4);
+    g.drawImage(speck, (at(0) - side) * k - size, (at(1) - top) * k - size, 2 * size, 2 * size);
+  }
+}
+
 /* ---------- picture and sound ---------- */
 const pictureCodec = { vp8: { codec: 'vp8' }, h264: { codec: 'avc1.640028', avc: { format: 'annexb' }, hardwareAcceleration: 'prefer-hardware' } };
 const encoding = (name, size, bitrate) => ({ ...pictureCodec[name], width: size.width, height: size.height, bitrate, framerate: TV.fps, latencyMode: 'realtime' });
@@ -126,6 +164,7 @@ async function startCast(tv) {
     if (ac.state !== 'running') await ac.resume();
     out.disconnect(); out.connect(c.tap).connect(ac.destination);      // the tap is silent
     renderer = c.wall; casting = c;
+    document.body.classList.add('dark');
     note(`${c.name}, ${each.toFixed(1)} ms a picture, sound at ${ac.sampleRate}, ${navigator.hardwareConcurrency} threads`);
   } catch (e) { api('cast/stop', {}).catch(() => {}); throw e; }
 }
@@ -216,6 +255,7 @@ async function endCast(why = '') {
   for (const e of [c.picture, c.sound]) if (e.state !== 'closed') e.close();
   while (state !== 'off') await sleep(.05);
   casting = null; renderer = desk;
+  document.body.classList.remove('dark');
   c.wall.gl.getExtension('WEBGL_lose_context')?.loseContext();
   drawCast(); legend();
   if (why) openTVs(why(c.tv.name));

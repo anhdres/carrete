@@ -280,7 +280,7 @@ function drawSheet() {
   const leaders = SETTINGS.map((s, i) => {
     const [tx, ty] = at[s.to] || [0, 0], ly = place(i).y + 1.05;
     // The changer's button stands behind the black wall: the line goes up over it, in white.
-    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="currentColor" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
+    if (s.to === 'changer') return `<path d="M28,${ly}H29.8" stroke="currentColor" stroke-width=".16"/><path d="M29.8,${ly}L${tx},${ty}" stroke="${WHITE}" stroke-width=".16"/><circle class="tip" cx="${tx}" cy="${ty}" r=".42" fill="${INK}"/>`;
     return `<g data-leader="${s.id}"><polyline points="${leaderPath(i, tx, ty)}" fill="none" stroke="currentColor" stroke-width=".16"/><circle cx="${tx}" cy="${ty}" r=".42" fill="currentColor"/></g>`;
   }).join('');
   document.querySelector('h1').innerHTML = drawTitle();

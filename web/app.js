@@ -437,7 +437,7 @@ function frame() {
 }
 function nextPicture() {
   project();
-  if (casting) sendPicture();
+  if (casting) { drawMotes(); sendPicture(); }
   drawnAt = now();
 }
 function project() {
