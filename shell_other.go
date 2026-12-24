@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/netip"
 	"os"
+	"strconv"
 )
 
 // Development only: serves the app so it can be opened in a browser.
@@ -17,8 +18,11 @@ func (devShell) PickFolder(string, string) (string, error) {
 	}
 	return "", errUnsupported
 }
-func (devShell) Monitors() int { return 1 }
-func (devShell) NextMonitor()  {}
+func (devShell) Monitors() int {
+	n, _ := strconv.Atoi(os.Getenv("CARRETE_SCREENS")) // to try the button for a second screen; the browser opens a window
+	return max(n, 1)
+}
+func (devShell) Arrange(how string) { fmt.Println("arrange", how) }
 func (devShell) OpenPage(url string) error {
 	fmt.Println("open", url)
 	return nil

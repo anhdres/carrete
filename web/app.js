@@ -26,12 +26,12 @@ const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const TIMES = { out: .225, inStart: .83, travel: .16, settle: .35 };
 
 // The settings live in menu.js. `photos` is the carrete in the projector: [{name, index}].
-// `renderer` draws the projection: on the wall, which is the screen, or on a television (cast.js). `desk` draws the menu's preview.
+// `renderer` draws the projection: on the wall, which is the screen, or on a television (cast.js) or on another screen (wall.js). `desk` draws the menu's preview.
 let photos = [], renderer, desk, casting = null, on = false, busy = false, queued = 0, pos = 0, focus = 0, sessionId = 0;
 let filmLook = null, state = 'off', stateAt = 0, landedAt = 0, popAt = Infinity, autoAt = Infinity, focusShown = 0, lastDraw = 0;
 const now = () => performance.now() / 1000;
 const away = () => state !== 'off' && !casting;   // the projection covers the menu
-const projecting = () => on && !!casting;         // it is on a television, and the menu goes with it
+const projecting = () => on && !!casting;         // it is on a television or on another screen, and the menu goes with it
 // Left alone out of focus, the picture slowly comes back by itself: someone may have turned the lens by mistake.
 const REFOCUS = { after: 3, takes: 1 };
 let focusAt = 0, focusLeft = 0;                  // when the lens was last turned, and where it was left
@@ -436,8 +436,8 @@ function frame() {
   nextPicture();
 }
 function nextPicture() {
-  project();
-  if (casting) { drawMotes(); sendPicture(); }
+  if (!casting?.screen) project();
+  if (casting) { drawMotes(); if (casting.screen) tendWall(); else sendPicture(); }
   drawnAt = now();
 }
 function project() {

@@ -24,7 +24,7 @@ function padDirection(pad, before) {
 }
 function readPads(t) {
   requestAnimationFrame(readPads);
-  const here = document.hasFocus();              // with another window in front, only take note
+  const here = document.hasFocus() || !!casting?.screen?.document?.hasFocus();              // with another window in front, only take note
   for (const pad of navigator.getGamepads()) {
     if (!pad?.connected) continue;
     const was = pads.get(pad.index) || { buttons: [], direction: '', at: 0, next: 0 };

@@ -465,6 +465,7 @@ function pressed(e) {
 function menuKey(e) {
   const k = e.key, el = document.activeElement, act = k === 'Enter' && !e.repeat;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (quitting) return e.preventDefault();
   if (tvList.open) return tvKey(e);
   if (turnKey(e)) { if (!turnCast(turnKey(e))) turnLaid(turnKey(e)); return e.preventDefault(); }
   const dx = (k === 'ArrowRight') - (k === 'ArrowLeft'), dy = (k === 'ArrowDown') - (k === 'ArrowUp');
@@ -517,9 +518,8 @@ async function pick() {
 }
 $('lang').onclick = e => { nextLanguage(); if (e.detail) toShelf(); };      // the keyboard stays on it
 $('pick').onclick = pick;
-$('monitor').onclick = () => api('monitor', {});
 $('update').onclick = () => api('update', {}).catch(e => { console.warn(e); $('update').textContent = 'github.com/anhdres/carrete'; });
-$('quit').onclick = () => api('quit', {});
+$('quit').onclick = quit;
 $('drawing').onpointerdown = pressed;
 $('settings').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -549,16 +549,31 @@ $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.si
   try { renderer = desk = new Renderer($('screen')); }
   catch (e) { $('home').textContent = T.noDrawing + e.message; $('pick').disabled = true; return; }
   const init = await api('init');
+  screens = init.monitors;
   if (init.settings?.v === 2) settings = { ...settings, ...init.settings };
   if (Object.keys(FACTORY).every(k => settings[k] === FACTORY[k])) settings.factory = 1;   // nothing of their own yet
   inUse = settings.factory ? FACTORY : settings;
-  $('monitor').hidden = init.monitors < 2;
   speak();
   await document.fonts.ready;
   setLibrary(init.library);
   requestAnimationFrame(frame);
   initSound().then(fanOn).catch(e => console.warn(e));      // it is heard from the start, also in the menu
   setInterval(() => api('init').catch(() => {}), 60000);
+  setInterval(countScreens, 3000);
   api('update').then(v => { newVersion = v; drawUpdate(); }).catch(e => console.warn(e));
   if (init.autostart && cars.length) light();
-})();
+  for (const begin = now(); cars.length && !previewSlide && now() - begin < .5;) await sleep(.03);      // with the first slide on the light table
+})().finally(() => document.body.classList.add('open'));
+
+// Everything goes to black, and then the program closes. The Mac's Command and Q and Windows' Alt and F4 come here too.
+let quitting = false;
+async function quit() {
+  if (quitting) return;
+  quitting = true;
+  if (on) powerOff();
+  document.body.classList.remove('open');
+  out?.gain.setTargetAtTime(0, ac.currentTime, .13);
+  await sleep(.55);
+  casting?.screen?.close();
+  api('quit', {});
+}

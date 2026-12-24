@@ -47,7 +47,9 @@ type config struct {
 type shell interface {
 	PickFolder(start, title string) (string, error)
 	Monitors() int
-	NextMonitor()
+	// Arrange moves the program among the screens: "whole" takes all of it to the next one, "swap" trades the places
+	// of the menu and the projection, and "next" takes the projection to one more screen.
+	Arrange(how string)
 	OpenPage(url string) error // in the default browser
 	Quit()
 }
@@ -387,7 +389,16 @@ func (a *app) handler() http.Handler {
 		log.Println("page:", string(b))
 		reply(w, true)
 	})
-	m.HandleFunc("POST /api/monitor", func(w http.ResponseWriter, r *http.Request) { a.shell.NextMonitor(); reply(w, true) })
+	m.HandleFunc("GET /api/screens", func(w http.ResponseWriter, r *http.Request) { reply(w, a.shell.Monitors()) })
+	m.HandleFunc("POST /api/monitor", func(w http.ResponseWriter, r *http.Request) {
+		var ask struct{ Do string }
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		a.shell.Arrange(ask.Do)
+		reply(w, true)
+	})
 	m.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) { reply(w, newVersion(latestRelease)) })
 	m.HandleFunc("POST /api/update", func(w http.ResponseWriter, r *http.Request) {
 		if err := a.shell.OpenPage(downloadPage); err != nil {

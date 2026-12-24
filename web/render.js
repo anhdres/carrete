@@ -283,7 +283,7 @@ class Renderer {
   }
   resize() {
     if (!this.canvas.isConnected) return;           // the one for a television has its size already
-    const d = devicePixelRatio || 1;
+    const d = this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1;      // each screen has its own
     const w = Math.max(1, Math.round(this.canvas.clientWidth * d)), h = Math.max(1, Math.round(this.canvas.clientHeight * d));
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }

@@ -12,6 +12,10 @@ body { --cjk: "Yu Gothic UI", "Yu Gothic", Meiryo, "Microsoft YaHei", "Hiragino 
 body.showing { cursor: none; }
 body.showing #menu { visibility: hidden; }
 
+/* The black that the program comes out of when it opens, and goes back to when it closes. */
+#fade { position: fixed; inset: 0; z-index: 3; background: #000; transition: opacity .5s; }
+.open #fade { opacity: 0; pointer-events: none; }
+
 #menu { position: fixed; inset: 0; background: var(--paper); font-size: 1.62rem; line-height: 1.28; }
 #menu > * { position: absolute; left: calc(50vw - 80rem); width: 160rem; }
 /* A white line around the settings, open towards the edge of the sheet: the preview belongs to the carretes below. */
@@ -38,7 +42,8 @@ nav button { white-space: nowrap; min-width: 8.6rem; }
 #monitor { min-width: 15.8rem; }
 #cast { display: flex; align-items: center; min-width: 0; border-color: transparent; padding: 0 .7rem; }
 #cast svg { width: 3.2rem; height: 2.6rem; }
-#cast.live { color: var(--orange); } #cast.live:focus { background: var(--orange); color: #15191b; }
+:is(#cast, #monitor).live { color: var(--orange); } #monitor.live { border-color: var(--orange); }
+:is(#cast, #monitor).live:focus { background: var(--orange); color: #15191b; }
 /* The list of televisions hangs from its button, over everything else. */
 #tvs { position: fixed; z-index: 2; right: calc(50vw - 75rem); top: calc(50vh - 37.6rem); width: 44rem; padding: 1.4rem 1.6rem 1.6rem; background: #fbfdfc; color: #15191b; border: .16rem solid #15191b; border-radius: .9rem; font-size: 1.62rem; line-height: 1.28; box-shadow: 0 .6rem 2.4rem #0005; }
 #tvs p { margin: 0; }
@@ -159,7 +164,7 @@ footer .go > kbd:first-child { background: var(--orange); }
 footer kbd.pill { height: 2.2rem; border-radius: 1.1rem; line-height: 1.9rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* While it projects on a television the room is dark: white lines on black, and only the piece on the light table keeps
+/* While it projects on a television or on another screen the room is dark: white lines on black, and only the piece on the light table keeps
    its colors. When the lamp is lit, the light comes out of the lens. The drawings carry their colors as attributes. */
 .hull { display: var(--hull, none); }
 #light, #motes { opacity: 0; transition: opacity .35s; } #beam { transition: opacity .1s; }
@@ -188,6 +193,6 @@ footer kbd.pill { height: 2.2rem; border-radius: 1.1rem; line-height: 1.9rem; }
 .dark :is(header, #settings) button:focus { background: #f4f3ef; color: #000; } .dark #settings button:focus span { color: #3d3c3a; }
 .dark #settings button.editing, .dark #settings button.editing span { color: #000; } .dark #settings button.editing { background: var(--orange); }
 .dark .sets .on { color: #000; } .dark #reset:focus .on { background: #000; color: #f4f3ef; border-color: #000; }
-.dark #cast:focus { background: var(--orange); } .dark footer .go > kbd:first-child { color: #000; border-color: var(--orange); }
+.dark :is(#cast, #monitor):focus { background: var(--orange); } .dark footer .go > kbd:first-child { color: #000; border-color: var(--orange); }
 .dark #tvs { background: #000; color: #f4f3ef; border-color: #f4f3ef; box-shadow: none; } .dark #tvs button { color: #f4f3ef; border-color: #f4f3ef; }
 .dark #tvs button:focus { background: #f4f3ef; color: #000; }

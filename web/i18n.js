@@ -2,7 +2,7 @@
 /* ---------- the texts, in six languages ---------- */
 // Settings are [name, explanation]; `auto` has two explanations, on and off. `sets` are the default set
 // and one's own, and what the button that switches between them says. `lit` is a title and
-// what can be done while projecting: next, back and focus. `cast` is about televisions. The language in use is T; settings.lang is its place in the list.
+// what can be done while projecting: next, back and focus. `cast` is about televisions and `wall` about a second screen. The language in use is T; settings.lang is its place in the list.
 const some = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const LANGUAGES = [
   {
@@ -26,6 +26,7 @@ const LANGUAGES = [
       change: ['Cambio de diapositiva', 'Ruido al pasar las fotos'], fan: ['Ventilador y motor', 'Zumbido de fondo'], clip: ['Voz de los videos', 'Sonido propio de cada película'],
     },
     cast: { button: 'Transmitir a un televisor', searching: 'Buscando televisores…', choose: 'Elija el televisor', none: 'No se encuentra ningún televisor. Verifique que esté encendido y en la misma red que esta computadora.', connecting: n => `Conectando con ${n}…`, on: n => `Transmitiendo a ${n}`, stop: 'Dejar de transmitir', failed: n => `No se pudo conectar con ${n}.`, lost: n => `Se interrumpió la conexión con ${n}.` },
+    wall: { button: 'Proyecta en la otra pantalla', on: 'Proyectando en la otra pantalla', swap: 'Intercambiar las pantallas', next: 'Usar otra pantalla', stop: 'Dejar de proyectar en la otra pantalla' },
     space: 'Espacio', turn: 'girar', level: 'menos o más', move: 'moverse', edit: 'cambiar el ajuste', press: 'elegir', done: 'listo', leave: 'apagar el proyector', lightUp: 'prende / apaga la lámpara',
     pickSlide: 'elegir diapositiva', close: 'cerrar el carrete', toSettings: 'ajustes', pickTray: 'elegir carrete', open: 'abrir el carrete',
     lit: ['Con la luz encendida', 'avanza', 'vuelve', 'enfoca'],
@@ -52,6 +53,7 @@ const LANGUAGES = [
       change: ['Slide change', 'Noise as the slides go by'], fan: ['Fan and motor', 'Background hum'], clip: ['Video sound', 'The sound of each film'],
     },
     cast: { button: 'Cast to a television', searching: 'Looking for televisions…', choose: 'Choose the television', none: 'No television was found. Please check that it is on and in the same network as this computer.', connecting: n => `Connecting to ${n}…`, on: n => `Casting to ${n}`, stop: 'Stop casting', failed: n => `Could not connect to ${n}.`, lost: n => `The connection to ${n} was interrupted.` },
+    wall: { button: 'Projects on the other screen', on: 'Projecting on the other screen', swap: 'Swap the screens', next: 'Use another screen', stop: 'Stop projecting on the other screen' },
     space: 'Space', turn: 'turn', level: 'less or more', move: 'move around', edit: 'change the setting', press: 'choose', done: 'done', leave: 'switch off the projector', lightUp: 'turn the lamp on / off',
     pickSlide: 'choose slide', close: 'close the tray', toSettings: 'settings', pickTray: 'choose tray', open: 'open the tray',
     lit: ['With the lamp on', 'next', 'back', 'focus'],
@@ -78,6 +80,7 @@ const LANGUAGES = [
       change: ['Diawechsel', 'Geräusch beim Wechseln'], fan: ['Lüfter und Motor', 'Brummen im Hintergrund'], clip: ['Ton der Videos', 'Eigener Ton jedes Films'],
     },
     cast: { button: 'Auf einen Fernseher übertragen', searching: 'Fernseher werden gesucht…', choose: 'Fernseher wählen', none: 'Kein Fernseher gefunden. Bitte prüfen Sie, ob er eingeschaltet und im selben Netzwerk wie dieser Computer ist.', connecting: n => `Verbindung mit ${n}…`, on: n => `Übertragung auf ${n}`, stop: 'Übertragung beenden', failed: n => `Keine Verbindung mit ${n} möglich.`, lost: n => `Die Verbindung mit ${n} wurde unterbrochen.` },
+    wall: { button: 'Projiziert auf den anderen Monitor', on: 'Projektion auf dem anderen Monitor', swap: 'Monitore tauschen', next: 'Einen anderen Monitor verwenden', stop: 'Projektion auf dem anderen Monitor beenden' },
     space: 'Leertaste', turn: 'drehen', level: 'weniger, mehr', move: 'bewegen', edit: 'Einstellung ändern', press: 'wählen', done: 'fertig', leave: 'Projektor ausschalten', lightUp: 'Lampe an / aus',
     pickSlide: 'Dia wählen', close: 'Magazin schließen', toSettings: 'Einstellungen', pickTray: 'Magazin wählen', open: 'Magazin öffnen',
     lit: ['Bei Licht', 'vor', 'zurück', 'scharf stellen'],
@@ -104,6 +107,7 @@ const LANGUAGES = [
       change: ['Changement de vue', 'Bruit au passage des photos'], fan: ['Ventilateur et moteur', 'Ronronnement de fond'], clip: ['Son des vidéos', 'Le son propre à chaque film'],
     },
     cast: { button: 'Diffuser sur un téléviseur', searching: 'Recherche de téléviseurs…', choose: 'Choisissez le téléviseur', none: 'Aucun téléviseur trouvé. Veuillez vérifier qu’il est allumé et sur le même réseau que cet ordinateur.', connecting: n => `Connexion à ${n}…`, on: n => `Diffusion sur ${n}`, stop: 'Arrêter la diffusion', failed: n => `Connexion à ${n} impossible.`, lost: n => `La connexion à ${n} a été interrompue.` },
+    wall: { button: 'Projette sur l’autre écran', on: 'Projection sur l’autre écran', swap: 'Permuter les écrans', next: 'Utiliser un autre écran', stop: 'Arrêter la projection sur l’autre écran' },
     space: 'Espace', turn: 'tourner', level: 'moins ou plus', move: 'se déplacer', edit: 'modifier le réglage', press: 'choisir', done: 'terminé', leave: 'éteindre le projecteur', lightUp: 'allumer / éteindre la lampe',
     pickSlide: 'choisir la vue', close: 'fermer le panier', toSettings: 'réglages', pickTray: 'choisir le panier', open: 'ouvrir le panier',
     lit: ['Lampe allumée', 'avancer', 'reculer', 'mettre au point'],
@@ -111,7 +115,7 @@ const LANGUAGES = [
   },
   {
     code: 'zh-CN', name: '中文',
-    choose: '打开文件夹', change: '更换文件夹', screen: '切换屏幕', quit: '关闭', light: '打开灯',
+    choose: '打开文件夹', change: '更换文件夹', screen: '另一个屏幕', quit: '关闭', light: '打开灯',
     changer: '下一张。按住则返回上一张。',
     update: '新版本', updatePage: '打开下载页面',
     language: '语言', settings: '设置', boxes: '盒子', trays: '片夹', slides: '幻灯片',
@@ -130,6 +134,7 @@ const LANGUAGES = [
       change: ['换片声', '切换照片时的声响'], fan: ['风扇与马达', '背景嗡嗡声'], clip: ['视频声音', '每段影片的原声'],
     },
     cast: { button: '投放到电视', searching: '正在查找电视…', choose: '请选择电视', none: '未找到电视。请确认电视已打开，并与这台电脑在同一网络中。', connecting: n => `正在连接 ${n}…`, on: n => `正在投放到 ${n}`, stop: '停止投放', failed: n => `无法连接到 ${n}。`, lost: n => `与 ${n} 的连接已中断。` },
+    wall: { button: '在另一个屏幕上放映', on: '正在另一个屏幕上放映', swap: '交换屏幕', next: '使用其他屏幕', stop: '停止在另一个屏幕上放映' },
     space: '空格', turn: '旋转', level: '减少或增加', move: '移动', edit: '更改设置', press: '选择', done: '完成', leave: '关闭投影机', lightUp: '开灯 / 关灯',
     pickSlide: '选择幻灯片', close: '合上片夹', toSettings: '设置', pickTray: '选择片夹', open: '打开片夹',
     lit: ['灯亮时', '前进', '后退', '对焦'],
@@ -156,6 +161,7 @@ const LANGUAGES = [
       change: ['スライド交換の音', '写真を送るときの音'], fan: ['ファンとモーター', '背景の低いうなり'], clip: ['ビデオの音声', 'フィルムそれぞれの音'],
     },
     cast: { button: 'テレビに映す', searching: 'テレビを探しています…', choose: 'テレビを選んでください', none: 'テレビが見つかりません。電源が入っていて、このパソコンと同じネットワークにあるかご確認ください。', connecting: n => `${n} に接続しています…`, on: n => `${n} に映しています`, stop: '映すのをやめる', failed: n => `${n} に接続できませんでした。`, lost: n => `${n} との接続が切れました。` },
+    wall: { button: '別の画面に映します', on: '別の画面に映しています', swap: '画面を入れ替える', next: 'ほかの画面を使う', stop: '別の画面に映すのをやめる' },
     space: 'スペース', turn: '回す', level: '弱く・強く', move: '移動', edit: '設定を変える', press: '選ぶ', done: '完了', leave: '映写機を切る', lightUp: 'ランプをつける・消す',
     pickSlide: 'スライドを選ぶ', close: 'マガジンを閉じる', toSettings: '設定', pickTray: 'マガジンを選ぶ', open: 'マガジンを開く',
     lit: ['ランプ点灯中', '次へ', '前へ', 'ピント'],

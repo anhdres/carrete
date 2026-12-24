@@ -5,7 +5,7 @@
 const TV = { width: 1920, height: 1080, fps: 30 };
 const canCast = () => !!(window.VideoEncoder && window.AudioEncoder && window.AudioWorkletNode && !MAC);
 
-/* ---------- the menu while it projects on a television ---------- */
+/* ---------- the menu while it projects on a television or on another screen ---------- */
 // What is in the projector: the carrete and the slide. `bare` is the white wall, before the first one and after the last one.
 const live = { car: 0, slide: 0, bare: true };
 function lampLit() {
@@ -265,30 +265,32 @@ async function endCast(why = '') {
 const tvList = { open: false, found: [], message: '', searching: false, connecting: '' };
 function drawCast() {
   const b = $('cast');
-  b.hidden = !canCast();
+  b.hidden = !canCast() || !!casting?.screen;
   b.innerHTML = drawTV(); b.classList.toggle('live', !!casting);
-  b.title = casting ? T.cast.on(casting.tv.name) : T.cast.button; b.setAttribute('aria-label', b.title);
+  b.title = casting?.tv ? T.cast.on(casting.tv.name) : T.cast.button; b.setAttribute('aria-label', b.title);
+  drawWallButton();
   if (tvList.open) drawTVs();
 }
 function drawTVs() {
   const { found, message, connecting } = tvList, at = document.activeElement?.dataset?.tv;
-  const text = casting ? T.cast.on(casting.tv.name) : connecting ? T.cast.connecting(connecting) : message || (found.length ? T.cast.choose : tvList.asked ? T.cast.none : T.cast.searching);
-  const buttons = casting ? [['stop', T.cast.stop]] : connecting ? [] : found.map((t, i) => [i, t.name]);
-  $('tvs').setAttribute('aria-label', T.cast.button);
+  const text = casting?.screen ? T.wall.on : casting ? T.cast.on(casting.tv.name) : connecting ? T.cast.connecting(connecting) : message || (found.length ? T.cast.choose : tvList.asked ? T.cast.none : T.cast.searching);
+  const buttons = casting?.screen ? wallButtons() : casting ? [['stop', T.cast.stop]] : connecting ? [] : found.map((t, i) => [i, t.name]);
+  $('tvs').setAttribute('aria-label', listButton().title);
   $('tvs').innerHTML = `<p>${esc(text)}</p>${buttons.map(([id, name]) => `<button data-tv="${id}">${esc(name)}</button>`).join('')}`;
   $('tvs').hidden = !tvList.open;
   ($('tvs').querySelector(`[data-tv="${at}"]`) || $('tvs').querySelector('button'))?.focus();
 }
+const listButton = () => $(casting?.screen ? 'monitor' : 'cast');      // the one that the list hangs from
 function openTVs(message = '') {
   Object.assign(tvList, { open: true, message, asked: false });
-  $('cast').focus();
+  listButton().focus();
   drawTVs(); legend();
   if (!casting) searchTVs();
 }
 function closeTVs() {
   if (tvList.connecting) return;
   tvList.open = false; $('tvs').hidden = true;
-  $('cast').focus(); legend();
+  listButton().focus(); legend();
 }
 async function searchTVs() {
   if (tvList.searching) return;
@@ -305,6 +307,7 @@ async function searchTVs() {
 }
 async function chooseTV(id) {
   if (tvList.connecting) return;
+  if (casting?.screen) return wallChoice(id);
   if (id === 'stop') { closeTVs(); return endCast(); }
   const tv = tvList.found[id];
   tvList.connecting = tv.name; tvList.message = '';
@@ -326,4 +329,4 @@ function tvKey(e) {
 }
 $('cast').onclick = () => { if (tvList.open) closeTVs(); else openTVs(); };
 $('tvs').onclick = e => { const b = e.target.closest('button'); if (b) chooseTV(b.dataset.tv); };
-addEventListener('pointerdown', e => { if (tvList.open && !e.target.closest('#tvs, #cast')) closeTVs(); }, true);
+addEventListener('pointerdown', e => { if (tvList.open && !e.target.closest('#tvs, #cast, #monitor')) closeTVs(); }, true);
