@@ -73,7 +73,7 @@ async function endWall() {
   c.wall.gl.getExtension('WEBGL_lose_context')?.loseContext();
   c.screen.close();
   if (tvList.open) { tvList.open = false; $('tvs').hidden = true; }
-  drawCast(); legend();
+  drawCast(); showShelf();
 }
 addEventListener('pagehide', () => casting?.screen?.close());
 

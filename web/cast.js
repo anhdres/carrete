@@ -6,14 +6,55 @@ const TV = { width: 1920, height: 1080, fps: 30 };
 const canCast = () => !!(window.VideoEncoder && window.AudioEncoder && window.AudioWorkletNode && !MAC);
 
 /* ---------- the menu while it projects on a television or on another screen ---------- */
-// What is in the projector: the carrete and the slide. `bare` is the white wall, before the first one and after the last one.
-const live = { car: 0, slide: 0, bare: true };
-function lampLit() {
-  Object.assign(live, { car, slide: startedAt - 1, bare: true });
-  document.body.classList.remove('shut');
-  if (!mech.pulled) pullSlide(-1);
-  opened = true; slide = live.slide;
-  showShelf(); trayDrawn = trayDrawn === car ? car : -1;
+// The wall goes with the menu: what is chosen there is what is projected, with the carrete open or not. The lamp only
+// shows it or hides it. `live` is what is in the projector and `asked` what it was last sent for, which is not the same
+// if that file cannot be read. `bare`: there is nothing in it.
+const live = { car: 0, slide: 0, bare: false, asked: '' };
+const chosen = () => `${car}/${slide}`;
+async function lampLit() {
+  if (on || !cars.length) return;
+  on = busy = true; queued = wanted = focus = 0; landedAt = -9; popAt = Infinity;
+  const id = ++sessionId;
+  if (photos !== cars[car].photos) { emptyCache(); photos = cars[car].photos; }
+  Object.assign(live, { car, slide, bare: false, swapped: false, asked: chosen() });
+  pos = slide + 1;
+  document.body.classList.add('lit', 'shut');
+  renderer.resize();
+  enter('dark');
+  try { await initSound(); } catch (e) { console.warn(e); }
+  if (id !== sessionId) return;
+  if (ac) { play('switch'); fanOn(); }
+  let s = await load(pos);
+  while (s === 'bad') s = await load(++pos);
+  if (id !== sessionId) return;
+  renderer.setSlide(s);
+  slideArrived();
+  if (s?.film) { enter('film'); startFilm(s); } else enter('lamp');
+  await sleep(.3);
+  if (id !== sessionId) return;
+  ready();
+  follow();
+}
+// Brings what is chosen in the menu, one change at a time. Whatever was only passed over meanwhile is left out.
+let following = 0;
+async function follow() {
+  if (following === sessionId) return;
+  const id = following = sessionId;
+  while (id === sessionId && projecting() && chosen() !== live.asked) {
+    if (busy || turning) await sleep(.03); else await bring();
+  }
+  if (following === id) following = 0;
+}
+async function bring() {
+  live.asked = chosen();
+  if (car === live.car) { if (slide + 1 !== pos) await step(slide + 1 - pos); return; }
+  const before = [...cache.values()];
+  cache.clear();
+  photos = cars[car].photos;
+  Object.assign(live, { car, slide, swapped: true });
+  pos = slide;
+  await step(1);
+  for (const p of before) p.then(dispose);
 }
 function slideLeaves(to) {
   const next = photos[to - 1];
@@ -21,47 +62,29 @@ function slideLeaves(to) {
   if (!(film && next && isVideo(next)) && !mech.pulled) pullSlide(live.swapped ? -1 : to - 1);
 }
 function slideArrived() {
-  const here = opened && car === live.car;
   document.body.classList.remove('shut');
   live.bare = !photos[pos - 1]; live.swapped = false;
   if (live.bare) return;
   live.slide = pos - 1;
   syncProjector(true);
-  if (here && slide !== live.slide) { slide = live.slide; showShelf(); }
+  // It went past a file that cannot be read: the menu goes along, unless it is somewhere else by now.
+  if (!turning && live.asked === chosen() && slide !== live.slide) { slide = live.slide; live.asked = chosen(); showShelf(); }
+  else preview();
 }
-// The next slide or the one before, and past the end of the carrete the neighbouring one.
-function passSlide(d) {
-  if (car !== live.car) { opened = true; return showShelf(); }
-  const to = pos + d;
-  if (!busy && to > photos.length + 1 && car < cars.length - 1) { car++; slide = 0; showShelf(); }
-  else if (!busy && to < 0 && car > 0) { car--; slide = cars[car].photos.length - 1; showShelf(); }
-  else go(d);
+function passSlide(d) { opened = true; moveSlide(d); }
+// On its own, by the clock or at the end of a clip. With the carrete closed, or after the last slide, it stays.
+function passOn() {
+  const before = chosen();
+  if (before !== live.asked) return;             // it is on its way to another one
+  if (opened) moveSlide(1);
+  if (before !== chosen()) return;
+  if (film) { film.slide.video.currentTime = 0; film.slide.video.play().catch(e => console.warn(e)); }
+  autoAt = level('auto') && !film ? now() + level('auto') : Infinity;
 }
-function goToSlide(n) {
-  slide = n; showShelf();
-  if (busy) wanted = n + 1; else if (n + 1 !== pos) step(n + 1 - pos);
-}
-// Puts the open carrete in the projector, if it is another one, at the chosen slide.
-let putting = false;
-async function putCarrete() {
-  if (putting || car === live.car) return;
-  putting = true;
-  const id = sessionId;
-  while (id === sessionId && (busy || turning)) await sleep(.05);
-  putting = false;
-  if (id !== sessionId || !projecting() || !opened || car === live.car) return;
-  const before = [...cache.values()];
-  cache.clear();
-  photos = cars[car].photos;
-  Object.assign(live, { car, slide, swapped: true });
-  queued = wanted = 0; pos = slide; startedAt = slide + 1;
-  await step(1);
-  for (const p of before) p.then(dispose);
-}
-// R and L while it projects. False: the piece on the light table is not the one in the projector.
+// R and L turn what is projected.
 function turnCast(quarters) {
-  if (!projecting() || !opened || car !== live.car || live.bare) return false;
-  turnShown(quarters).then(writing).then(() => { preview(); if (trayDrawn === car) loadThumbs(cars[car]); });
+  if (!projecting()) return false;
+  if (!live.bare) turnShown(quarters).then(writing).then(() => { preview(); if (trayDrawn === live.car) loadThumbs(cars[live.car]); });
   return true;
 }
 async function lampOut() {
@@ -257,7 +280,7 @@ async function endCast(why = '') {
   casting = null; renderer = desk;
   document.body.classList.remove('dark');
   c.wall.gl.getExtension('WEBGL_lose_context')?.loseContext();
-  drawCast(); legend();
+  drawCast(); showShelf();
   if (why) openTVs(why(c.tv.name));
 }
 

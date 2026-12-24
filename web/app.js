@@ -152,6 +152,7 @@ async function decode(i) {
   const q = Math.min(1, 1600 / Math.max(hw * 2, hh * 2));
   return { bitmap: bmp, name: photos[i - 1].name, dirt: makeSlideDirt(photos[i - 1].name, Math.max(2, Math.round(hw * 2 * q)), Math.max(2, Math.round(hh * 2 * q))) };
 }
+function emptyCache() { for (const p of cache.values()) p.then(dispose); cache.clear(); }
 function keepNear(i) {
   for (const [k, p] of cache) if (Math.abs(k - i) > 2) { cache.delete(k); p.then(dispose); }
   load(i + 1); load(i - 1);
@@ -231,11 +232,11 @@ function startFilm(slide, spliced = false, motor = null, from = 0) {
     if (film !== mine || mine.leaving) return;
     if (MAC && !mine.again && video.currentTime < video.duration - 1) {      // not the end yet
       mine.again = true; console.warn(slide.name, 'ended early', describe(video));
-      return video.play().catch(() => step(1));
+      return video.play().catch(advance);
     }
-    step(1);
+    advance();
   };
-  (MAC ? start(video, slide.name) : video.play()).catch(e => { console.warn(slide.name, e); if (film === mine) step(1); });
+  (MAC ? start(video, slide.name) : video.play()).catch(e => { console.warn(slide.name, e); if (film === mine) advance(); });
 }
 function stopFilm(keepMotor) {
   if (!film) return;
@@ -264,7 +265,7 @@ function advanceFilm(t) {
   film.drift = clamp(film.drift + (r() - .5) * .02, -.05, .05);
   film.flicker = 1 + film.drift + (r() - .5) * .075;
   const left = video.duration - video.currentTime;
-  if (left < VEIL && !busy && photos[pos] && isVideo(photos[pos])) step(1);   // photos[pos] is the next one
+  if (left < VEIL && !busy && photos[pos] && isVideo(photos[pos])) advance();   // photos[pos] is the next one
   film.lines = film.lines.map(x => x < 0 ? (r() < .012 ? .06 + r() * .88 : -1) : (r() < .02 ? -1 : x + (r() - .5) * .0008));
   return true;
 }
@@ -282,8 +283,7 @@ async function powerOn(first = 1) {
   if (on || !photos.length) return;
   on = true; busy = true; queued = 0; pos = 0; focus = 0; startedAt = first;
   const id = ++sessionId;
-  document.body.classList.add(casting ? 'lit' : 'showing');
-  if (casting) lampLit();
+  document.body.classList.add('showing');
   renderer.resize(); renderer.setSlide(null);
   enter('dark');
   try { await initSound(); } catch (e) { console.warn(e); }
@@ -312,8 +312,7 @@ function powerOff() {
     await writing();
     if (id !== sessionId) return;
     enter('off'); document.body.classList.remove('showing');
-    for (const p of cache.values()) p.then(dispose);
-    cache.clear();
+    emptyCache();
     backToMenu(clamp(at || pos || startedAt, 1, photos.length));
   }, 900);
 }
@@ -324,6 +323,7 @@ function ready() {
   if (queued) { const d = queued; queued = wanted = 0; step(d); }
   else if (wanted) { const to = wanted; wanted = 0; if (to !== pos) step(to - pos); }
 }
+const advance = () => { if (casting) passOn(); else step(1); };      // on its own
 async function step(dir, empty = false) {
   if (!on) return;
   if (busy) { queued = dir; return; }
@@ -492,7 +492,7 @@ function project() {
   }
   if (state !== 'dark') s.lamp *= 1 + .004 * Math.sin(t * 7.1) * Math.sin(t * 2.3);
   renderer.draw(s);
-  if (t > autoAt) step(1);
+  if (t > autoAt) advance();
 }
 
 /* ---------- controls ---------- */

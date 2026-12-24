@@ -77,7 +77,7 @@ function showShelf() {
     if ($('row')) $('row').style.transform = `translateX(${-shift}rem)`;
   }
   legend(); preview(); syncProjector();
-  if (projecting() && opened) putCarrete();
+  if (projecting()) follow();
 }
 
 /* ---------- open carrete ---------- */
@@ -184,9 +184,11 @@ function standIn(p) {
   g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, bitmap.width, bitmap.height);
   return { film, name: p.name, bitmap, dirt: film ? null : makeSlideDirt(p.name, bitmap.width, bitmap.height), standIn: true };
 }
+// The slide on the light table. While it is projected, the one on the wall; a closed carrete shows its first one.
+const shown = () => projecting() ? { car: live.car, slide: live.slide } : { car, slide: opened || casting ? slide : 0 };
 function preview() {
   if (away()) return;
-  const c = cars[car], p = c && c.photos[opened ? slide : 0];
+  const at = shown(), c = cars[at.car], p = c && c.photos[at.slide];
   const key = p ? readyKey(p) : '';
   if (key === previewKey) { drawPreview(); if (p && previewSlide && !previewSlide.standIn) prepareNear(p, key); return; }
   previewKey = key;
@@ -214,7 +216,7 @@ function preview() {
 }
 // R and L turn the piece on the light table; then it is laid again, with its writing the right way up.
 function turnLaid(quarters) {
-  const c = cars[car], p = c && c.photos[opened ? slide : 0];
+  const at = shown(), c = cars[at.car], p = c && c.photos[at.slide];
   if (!p || p !== laid) return;
   const mine = spin ||= { angle: 0 }, a = previewSlide.bitmap.width / previewSlide.bitmap.height;
   mine.angle += quarters * 90;
@@ -404,23 +406,22 @@ function legend() {
 function light() {
   if (!cars.length) return pick();
   if (projecting()) return powerOff();
+  if (casting) { if (state === 'off' || state === 'cooling') { toShelf(); stopSpin(); lampLit(); } return; }
   if (state !== 'off') return;
   photos = cars[car].photos;
   toShelf();
-  if (!casting) { stopSpin(); laid = null; }
+  stopSpin(); laid = null;
   renderer.setSlide(null);
   powerOn(opened ? slide + 1 : 1);
 }
 // Called when the lamp has gone out: the carrete is open at the slide that was on the wall.
 function backToMenu(at) {
-  if (casting) car = live.car; else previewKey = '?';
-  opened = true; slide = at - 1;
+  if (!casting) { previewKey = '?'; opened = true; slide = at - 1; }
   showShelf();
   loadThumbs(cars[car]);
 }
 function moveCar(d) { const n = clamp(car + d, 0, cars.length - 1); if (n !== car) { car = n; slide = 0; showShelf(); } }
 function moveSlide(d) {
-  if (projecting()) return passSlide(d);
   let n = slide + d;
   if (n < 0 && car > 0) { car--; n = cars[car].photos.length - 1; }            // on to the neighbouring carrete
   else if (n >= cars[car].photos.length && car < cars.length - 1) { car++; n = 0; }
@@ -538,8 +539,7 @@ $('boxes').onclick = e => {
 $('tray').onclick = e => {
   const d = e.target.closest('.slide'); if (!d) return;
   toShelf();
-  if (projecting()) return goToSlide(+d.dataset.slide);
-  if (+d.dataset.slide === slide && e.detail > 1) return light();
+  if (+d.dataset.slide === slide && e.detail > 1 && !projecting()) return light();
   slide = +d.dataset.slide; showShelf();
 };
 $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.sign(e.deltaY || e.deltaX); if (!d) return; if (opened) moveSlide(d); else if (cars.length) moveCar(d); }, { passive: true });
