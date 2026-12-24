@@ -85,7 +85,7 @@ Three seconds after you stop focusing, the picture slowly comes back into focus 
 
 The slides can go to a television or to a projector while the menu stays on your computer. The menu goes dark, so that it does not light up the room, and its projector comes on. From there you choose the trays and slides as always.
 
-<img src="docs/dark-menu.jpg" width="100%" alt="The menu in white lines on black, with the drawn projector lit and the slide on show in color">
+<img src="docs/dark-en.png" width="100%" alt="The menu in white lines on black, with the drawn projector lit and the slide on show in color">
 
 **What you see in the preview is what the room sees.** <kbd>Space</kbd> only turns the lamp on or off: the connection stays, so you can put out the light, look for another tray and turn it on again.
 

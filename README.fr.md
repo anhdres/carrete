@@ -85,7 +85,7 @@ Trois secondes après votre dernier réglage, l’image redevient lentement nett
 
 Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que le menu reste sur votre ordinateur. Le menu s’assombrit, pour ne pas éclairer la pièce, et son projecteur s’allume. De là, vous choisissez les paniers et les diapositives comme d’habitude.
 
-<img src="docs/dark-menu.jpg" width="100%" alt="Le menu en lignes blanches sur fond noir, avec le projecteur dessiné allumé et la diapositive projetée en couleur">
+<img src="docs/dark-fr.png" width="100%" alt="Le menu en lignes blanches sur fond noir, avec le projecteur dessiné allumé et la diapositive projetée en couleur">
 
 **Ce que vous voyez dans l’aperçu est ce que voit la salle.** <kbd>Espace</kbd> ne fait qu’allumer ou éteindre la lampe : la connexion demeure. Vous pouvez donc éteindre, chercher un autre panier et rallumer.
 

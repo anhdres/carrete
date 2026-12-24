@@ -83,7 +83,7 @@ Tres segundos después de que usted deja de enfocar, la imagen vuelve lentamente
 
 Las diapositivas pueden ir a un televisor o a un proyector mientras el menú queda en su computadora. El menú se oscurece, para no iluminar la sala, y su proyector se enciende. Desde ahí usted elige los carretes y las diapositivas como siempre.
 
-<img src="docs/dark-menu.jpg" width="100%" alt="El menú en líneas blancas sobre negro, con el proyector dibujado encendido y la diapositiva proyectada en color">
+<img src="docs/dark-es.png" width="100%" alt="El menú en líneas blancas sobre negro, con el proyector dibujado encendido y la diapositiva proyectada en color">
 
 **Lo que usted ve en la vista previa es lo que ve la sala.** <kbd>Espacio</kbd> solo prende o apaga la lámpara: la conexión sigue, de modo que puede apagar la luz, buscar otro carrete y volver a prenderla.
 

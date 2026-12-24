@@ -85,7 +85,7 @@ Drei Sekunden nach der letzten Einstellung wird das Bild langsam von selbst wied
 
 Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Menü auf Ihrem Computer bleibt. Das Menü wird dunkel, damit es den Raum nicht erhellt, und sein Projektor leuchtet auf. Von dort wählen Sie Magazine und Dias wie gewohnt.
 
-<img src="docs/dark-menu.jpg" width="100%" alt="Das Menü in weißen Linien auf Schwarz, mit dem gezeichneten Projektor in Betrieb und dem gezeigten Dia in Farbe">
+<img src="docs/dark-de.png" width="100%" alt="Das Menü in weißen Linien auf Schwarz, mit dem gezeichneten Projektor in Betrieb und dem gezeigten Dia in Farbe">
 
 **Was Sie in der Vorschau sehen, sieht auch der Raum.** Die <kbd>Leertaste</kbd> schaltet nur die Lampe ein oder aus: Die Verbindung bleibt bestehen. So können Sie das Licht löschen, ein anderes Magazin suchen und es wieder einschalten.
 
