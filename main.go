@@ -50,6 +50,9 @@ type shell interface {
 	// Arrange moves the program among the screens: "whole" takes all of it to the next one, "swap" trades the places
 	// of the menu and the projection, and "next" takes the projection to one more screen.
 	Arrange(how string)
+	// Wall looks at the other screen from outside: how bright it is, from 0 to 255, or -1 if that cannot be told.
+	// With wake it first makes the window there show itself again.
+	Wall(wake bool) int
 	OpenPage(url string) error // in the default browser
 	Quit()
 }
@@ -398,6 +401,14 @@ func (a *app) handler() http.Handler {
 		}
 		a.shell.Arrange(ask.Do)
 		reply(w, true)
+	})
+	m.HandleFunc("POST /api/wall", func(w http.ResponseWriter, r *http.Request) {
+		var ask struct{ Wake bool }
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(w, a.shell.Wall(ask.Wake))
 	})
 	m.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) { reply(w, newVersion(latestRelease)) })
 	m.HandleFunc("POST /api/update", func(w http.ResponseWriter, r *http.Request) {

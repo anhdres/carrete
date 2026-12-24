@@ -22,7 +22,13 @@ var (
 	destroyWindow    = user32.NewProc("DestroyWindow")
 	showWindow       = user32.NewProc("ShowWindow")
 	getClientRect    = user32.NewProc("GetClientRect")
-	getStockObject   = windows.NewLazySystemDLL("gdi32.dll").NewProc("GetStockObject")
+	gdi32            = windows.NewLazySystemDLL("gdi32.dll")
+	getPixel         = gdi32.NewProc("GetPixel")
+	getDC            = user32.NewProc("GetDC")
+	releaseDC        = user32.NewProc("ReleaseDC")
+	getWindowRect    = user32.NewProc("GetWindowRect")
+	isWindowVisible  = user32.NewProc("IsWindowVisible")
+	getStockObject   = gdi32.NewProc("GetStockObject")
 )
 
 type wall struct {
@@ -42,6 +48,7 @@ const (
 	settingsDevTools     = 12
 	settingsContextMenus = 14
 	envCreateController  = 3 // ICoreWebView2Environment
+	controllerPutVisible = 4 // ICoreWebView2Controller
 	controllerBounds     = 6 // ICoreWebView2Controller
 	controllerMoved      = 23
 	controllerClose      = 24
@@ -181,6 +188,68 @@ func (w *wall) fill() {
 	w.controller.call(controllerBounds, uintptr(unsafe.Pointer(&r)))
 }
 
+// wake makes the page draw itself again, all over its window.
+func (w *wall) wake() {
+	if w.controller == nil {
+		return
+	}
+	w.controller.call(controllerPutVisible, 0)
+	w.fill()
+	w.controller.call(controllerPutVisible, 1)
+	w.controller.call(controllerMoved)
+}
+
+func (s *winShell) Wall(wake bool) int {
+	if s.w == nil {
+		return -1
+	}
+	seen := make(chan int, 1)
+	s.w.Dispatch(func() {
+		if s.wall == nil {
+			seen <- -1
+			return
+		}
+		if wake {
+			s.wall.wake()
+		}
+		seen <- s.wall.brightness()
+	})
+	select {
+	case n := <-seen:
+		return n
+	case <-time.After(3 * time.Second):
+		return -1
+	}
+}
+
+// brightness is that of the middle of the screen the window is on, as anyone sees it.
+func (w *wall) brightness() int {
+	var r rect
+	getWindowRect.Call(w.hwnd, uintptr(unsafe.Pointer(&r)))
+	dc, _, _ := getDC.Call(0)
+	if dc == 0 {
+		return -1
+	}
+	defer releaseDC.Call(0, dc)
+	sum, n := 0, 0
+	for i := int32(3); i <= 7; i++ {
+		for j := int32(3); j <= 7; j++ {
+			c, _, _ := getPixel.Call(dc, uintptr(r.L+(r.R-r.L)*i/10), uintptr(r.T+(r.B-r.T)*j/10))
+			if uint32(c) == 0xFFFFFFFF {
+				continue
+			}
+			sum += int(max(c&255, c>>8&255, c>>16&255))
+			n++
+		}
+	}
+	visible, _, _ := isWindowVisible.Call(w.hwnd)
+	log.Println("other screen", r, "visible", visible, "points", n, "sum", sum)
+	if n == 0 {
+		return -1
+	}
+	return sum / n
+}
+
 // openWall answers the page that opens a window. The page waits until the window is ready.
 func (s *winShell) openWall(args *comObject) {
 	args.call(requestPutHandled, 1)
@@ -194,10 +263,16 @@ func (s *winShell) openWall(args *comObject) {
 		return
 	}
 	s.wall = w
+	showWindow.Call(w.hwnd, 4) // without taking the keyboard; a page made in a hidden window may never draw
 	var deferral *comObject
 	args.call(comAddRef)
 	args.call(requestGetDeferral, uintptr(unsafe.Pointer(&deferral)))
 	done := func() {
+		s.w.Dispatch(func() {
+			if s.wall == w {
+				w.wake()
+			}
+		})
 		if deferral != nil {
 			deferral.call(deferralComplete)
 			deferral.call(comRelease)
@@ -228,7 +303,6 @@ func (s *winShell) openWall(args *comObject) {
 		}).ptr(), uintptr(unsafe.Pointer(&token)))
 		args.call(requestPutNewWindow, uintptr(unsafe.Pointer(web)))
 		web.call(comRelease)
-		showWindow.Call(w.hwnd, 4) // without taking the keyboard
 		setForeground.Call(s.hwnd)
 	}).ptr())
 	if failed(hr) {

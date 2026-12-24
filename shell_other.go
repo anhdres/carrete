@@ -23,6 +23,14 @@ func (devShell) Monitors() int {
 	return max(n, 1)
 }
 func (devShell) Arrange(how string) { fmt.Println("arrange", how) }
+func (devShell) Wall(wake bool) int {
+	fmt.Println("wall", wake)
+	n, err := strconv.Atoi(os.Getenv("CARRETE_WALL"))
+	if err != nil {
+		return -1
+	}
+	return n
+}
 func (devShell) OpenPage(url string) error {
 	fmt.Println("open", url)
 	return nil

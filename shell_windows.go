@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -73,6 +74,20 @@ func (s *winShell) Monitors() int {
 		return 1
 	}
 	return len(monitors())
+}
+
+// logTo sends what goes wrong to a file: %AppData%\Carrete\carrete.log.
+func logTo() {
+	p := filepath.Join(filepath.Dir(configPath()), "carrete.log")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	how := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if i, err := os.Stat(p); err == nil && i.Size() > logSize {
+		how |= os.O_TRUNC
+	}
+	if f, err := os.OpenFile(p, how, 0o644); err == nil {
+		log.SetOutput(f)
+		log.Println("Carrete", version)
+	}
 }
 
 func (s *winShell) Arrange(how string) {
@@ -209,6 +224,7 @@ func alert(text string) {
 
 func main() {
 	runtime.LockOSThread()
+	logTo()
 	a := newApp(os.Args[1:])
 	s := &winShell{quit: make(chan struct{})}
 	a.shell = s
@@ -220,6 +236,7 @@ func main() {
 	setExecutionState.Call(0x80000003) // keep the screen awake while open
 
 	if v, err := webviewloader.GetInstalledVersion(); err == nil && v != "" {
+		log.Println("WebView2", v, "screens", monitors())
 		os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "0xFF000000")
 		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-renderer-backgrounding")
 		s.w = webview2.NewWithOptions(webview2.WebViewOptions{

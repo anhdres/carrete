@@ -108,6 +108,8 @@ func (s *macShell) Monitors() (n int) {
 	return n
 }
 
+func (s *macShell) Wall(bool) int { return -1 }
+
 func (s *macShell) Arrange(how string) { s.onMain(func() { s.arrange(how) }) }
 
 func (s *macShell) arrange(how string) {
