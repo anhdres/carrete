@@ -121,21 +121,23 @@ async function loadThumbs(c) {
   for (let n = 0; n < HANDS; n++) hand();
 }
 async function drawThumb(p) {
-  const clip = isVideo(p), bmp = clip ? (await clipStill(p)).bitmap : await photoBitmap(p, 170, 170), cv = document.createElement('canvas');
+  const clip = isVideo(p), bmp = clip ? (await clipStill(p)).bitmap : await photoBitmap(p, 170, 170, '&small'), cv = document.createElement('canvas');
   const [w, h] = clip ? [8.9, 6.2] : [9.7, 9.7], a = bmp.width / bmp.height, wide = Math.min(w, h * a);
   cv.width = Math.round(Math.min(170, 170 * a)); cv.height = Math.round(cv.width / a);
   cv.style.width = wide + 'rem'; cv.style.height = wide / a + 'rem';
   cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); cv.whole = bmp.whole || [bmp.width, bmp.height]; bmp.close?.();
   return cv;
 }
-async function photoBitmap(p, w, h) {
-  const r = await fetch(source(p)), quarters = p.turned || 0;
+// For a small one the program may send the photo's own thumbnail, and then it tells the size of the whole photo.
+async function photoBitmap(p, w, h, small = '') {
+  const r = await fetch(source(p) + small), quarters = p.turned || 0;
   if (quarters & 1) [w, h] = [h, w];
   if (!r.ok) throw new Error(await r.text());
   const bmp = await createImageBitmap(await r.blob());
   const k = Math.min(1, w / bmp.width, h / bmp.height);
   const out = await createImageBitmap(bmp, { resizeWidth: Math.max(1, Math.round(bmp.width * k)), resizeHeight: Math.max(1, Math.round(bmp.height * k)), resizeQuality: 'medium' });
-  const whole = quarters & 1 ? [bmp.height, bmp.width] : [bmp.width, bmp.height];
+  const whole = r.headers.get('X-Whole')?.split(' ').map(Number) || [bmp.width, bmp.height];
+  if (quarters & 1) whole.reverse();
   bmp.close();
   return Object.assign(upright(out, quarters), { whole });
 }
