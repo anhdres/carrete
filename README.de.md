@@ -34,6 +34,12 @@ Für macOS 13.3 oder neuer, mit Apple-Chip oder Intel.
 
 Das Menü startet auf Spanisch. **Klicken Sie oben auf die Flagge, um die Sprache zu wechseln**: Spanisch, Englisch, Deutsch, Französisch, Chinesisch und Japanisch.
 
+### Neue Versionen
+
+Gibt es eine neue Version, erscheint oben im Menü eine Schaltfläche mit ihrer Nummer. Sie öffnet die Downloadseite. Schalten Sie Carrete aus und ersetzen Sie das alte Programm durch das neue: Ihre Einstellungen bleiben erhalten. Die oben beschriebenen Hinweise können noch einmal erscheinen.
+
+Dazu fragt Carrete bei jedem Start bei GitHub nach der Nummer der neuesten Version. Über Sie oder Ihre Fotos wird nichts gesendet. Ohne Internetverbindung funktioniert es genauso.
+
 ## 2. Teile des Projektors
 
 <img src="docs/projector.png" width="100%" alt="Zeichnung des Projektors mit neun nummerierten Teilen, die unten aufgeführt sind">

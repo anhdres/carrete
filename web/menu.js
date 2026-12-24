@@ -327,7 +327,7 @@ function speak() {
   $('lang').innerHTML = drawFlag(T.code);
   $('lang').title = `${T.language}: ${T.name}`; $('lang').setAttribute('aria-label', $('lang').title);
   for (const [id, text] of [['monitor', T.screen], ['quit', T.quit]]) $(id).textContent = text;
-  drawPick();
+  drawPick(); drawUpdate();
   for (const [id, text] of [['manual', T.settings], ['shelf', T.boxes], ['boxes', T.trays], ['tray', T.slides]]) $(id).setAttribute('aria-label', text);
   for (const [name, text] of [['lamp', T.light], ['change', T.changer]]) {
     const b = $('drawing').querySelector(`[data-button="${name}"]`);
@@ -340,6 +340,13 @@ function nextLanguage() {
   settings.lang = ((settings.lang || 0) + 1) % LANGUAGES.length;
   speak(); drawLibrary();
   api('settings', settings).catch(e => console.warn(e));
+}
+
+/* ---------- a newer version ---------- */
+let newVersion = '';                             // its number, if there is one
+function drawUpdate() {
+  $('update').hidden = !newVersion; document.body.classList.toggle('update', !!newVersion);
+  $('update').textContent = `${T.update} ${newVersion}`; $('update').title = T.updatePage;
 }
 
 /* ---------- moving around ---------- */
@@ -372,7 +379,7 @@ function moveStop(dx, dy) {
     return;
   }
   const id = stopId(el), col = LEFT.includes(id) ? LEFT : RIGHT, n = col.indexOf(id);
-  if (dy) { if (n + dy < 0) row[col === LEFT ? 0 : 1].focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
+  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('lang')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
   else stop((dx > 0 ? RIGHT : LEFT)[n]).focus();
 }
 function legend() {
@@ -503,6 +510,7 @@ async function pick() {
 $('lang').onclick = e => { nextLanguage(); if (e.detail) toShelf(); };      // the keyboard stays on it
 $('pick').onclick = pick;
 $('monitor').onclick = () => api('monitor', {});
+$('update').onclick = () => api('update', {}).catch(e => { console.warn(e); $('update').textContent = 'github.com/anhdres/carrete'; });
 $('quit').onclick = () => api('quit', {});
 $('drawing').onpointerdown = pressed;
 $('settings').onclick = e => {
@@ -542,5 +550,6 @@ $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.si
   requestAnimationFrame(frame);
   initSound().then(fanOn).catch(e => console.warn(e));      // it is heard from the start, also in the menu
   setInterval(() => api('init').catch(() => {}), 60000);
+  api('update').then(v => { newVersion = v; drawUpdate(); }).catch(e => console.warn(e));
   if (init.autostart && cars.length) light();
 })();

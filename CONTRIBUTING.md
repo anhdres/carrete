@@ -18,12 +18,20 @@ The Mac version also needs `codesign`, which comes with macOS, or [`rcodesign`](
 
 To run the tests, use `go test ./...`. On Linux, `go run . /path/to/photos` prints an address to open in a browser, which is handy for working on the pages.
 
+## Release a version
+
+1. Change the number in `main.go`, `winres/winres.json` and `tools/macapp/main.go`. A test checks that the three agree.
+2. Build both programs and publish a release with `Carrete-win.zip` and `Carrete-mac.zip`. Its tag has to be the same number with a `v`, such as `v1.1.0`: the program compares it with its own to announce a new version. Drafts and pre-releases are not announced.
+
+To see the notice, build a program that believes it is older: `go run -ldflags "-X main.version=0.9.0" . /path/to/photos`.
+
 ## What is in each file
 
 | File | What it does |
 | --- | --- |
 | `main.go` | Finds the photos and serves them to the pages, from a small server that only your own computer can reach |
 | `turn.go` | Saves a turn in a photo or video |
+| `update.go` | Asks GitHub whether there is a newer release |
 | `shell_windows.go`, `shell_darwin.go` | What each system needs of its own: the window, the monitors and the folder dialog |
 | `web/render.js` | Draws the slide and the film, in WebGL |
 | `web/app.js` | Runs the projector: times, sounds and controls |

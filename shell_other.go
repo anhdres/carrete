@@ -18,7 +18,11 @@ func (devShell) PickFolder(string, string) (string, error) {
 }
 func (devShell) Monitors() int { return 1 }
 func (devShell) NextMonitor()  {}
-func (s devShell) Quit()       { close(s.quit) }
+func (devShell) OpenPage(url string) error {
+	fmt.Println("open", url)
+	return nil
+}
+func (s devShell) Quit() { close(s.quit) }
 
 func main() {
 	a := newApp(os.Args[1:])

@@ -31,8 +31,8 @@ const plist = `<?xml version="1.0" encoding="UTF-8"?>
 	<key>CFBundleIconFile</key><string>Carrete</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleShortVersionString</key><string>1.0.0</string>
-	<key>CFBundleVersion</key><string>2</string>
+	<key>CFBundleShortVersionString</key><string>1.1.0</string>
+	<key>CFBundleVersion</key><string>3</string>
 	<key>CFBundleDevelopmentRegion</key><string>es</string>
 	<key>CFBundleLocalizations</key>
 	<array><string>es</string><string>en</string><string>de</string><string>fr</string><string>zh-Hans</string><string>ja</string></array>

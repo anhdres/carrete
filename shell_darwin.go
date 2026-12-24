@@ -5,6 +5,7 @@ package main
 
 import (
 	"encoding/binary"
+	"errors"
 	"log"
 	"os"
 	"path/filepath"
@@ -126,6 +127,16 @@ func (s *macShell) cover(step int) {
 	// On a laptop with a notch the page starts below it.
 	top := objc.Send[insets](sc, sel("safeAreaInsets")).Top
 	s.web.Send(sel("setFrame:"), rect{Size: size{W: r.Size.W, H: r.Size.H - top}})
+}
+
+func (s *macShell) OpenPage(url string) (err error) {
+	s.onMain(func() {
+		u := class("NSURL").Send(sel("URLWithString:"), str(url))
+		if !objc.Send[bool](class("NSWorkspace").Send(sel("sharedWorkspace")), sel("openURL:"), u) {
+			err = errors.New("no browser")
+		}
+	})
+	return err
 }
 
 func (s *macShell) Quit() { s.onMain(func() { s.nsApp.Send(sel("terminate:"), objc.ID(0)) }) }
@@ -271,7 +282,7 @@ func logTo() {
 	}
 	_ = unix.Dup2(int(f.Fd()), 2)
 	v, _ := unix.Sysctl("kern.osproductversion")
-	log.Println("Carrete 1.0.0, second build, macOS", v, runtime.GOARCH)
+	log.Println("Carrete", version, "macOS", v, runtime.GOARCH)
 }
 
 func init() { runtime.LockOSThread() } // the window belongs to the main thread
