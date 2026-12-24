@@ -131,13 +131,13 @@ To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
 
 - **Your photos stay in your home.** Carrete has no account and uploads nothing. If you cast to a television, the picture goes straight to it over your own network.
 - The dust, scratches and tint exist only on the screen.
-- **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
+- **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, HEIC, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
 
 | | Formats |
 | --- | --- |
-| Photos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Photos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Videos | MP4, M4V, MOV, WebM, MKV, if the computer can play them. On a Mac, videos that QuickTime cannot open are skipped, such as those of some older cameras |
-| Not shown | HEIC, RAW, AVI and other older video formats. The menu says how many were left out |
+| Not shown | RAW, AVI and other older video formats. The menu says how many were left out |
 
 A video with the same name as a photo is taken for the moving half of a phone's live photo, and skipped. On a Mac, the library of the Photos app is skipped too: export the photos to a folder first.
 

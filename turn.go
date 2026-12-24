@@ -1,7 +1,7 @@
 package main
 
 // Turning a photo or a video. The picture itself is never touched: a JPEG or a TIFF says in one number,
-// its orientation, how it is to be held, and an MP4 or MOV has a small matrix for the same. The rest, and
+// its orientation, how it is to be held, a HEIC has a turn for the same, and an MP4 or MOV a small matrix. The rest, and
 // the files that cannot be written to, stay turned only until the program closes: the page sees to that.
 
 import (
@@ -167,6 +167,9 @@ func turnFile(p string, quarters int) error {
 	b, err := os.ReadFile(p)
 	if err != nil {
 		return err
+	}
+	if isHEIC(b) {
+		return turnHEIC(p, st, b, quarters)
 	}
 	start, t := 0, b
 	if bytes.HasPrefix(b, []byte{0xFF, 0xD8}) {

@@ -16,7 +16,7 @@ const LANGUAGES = [
     nothing: 'No hay fotos ni videos que se puedan mostrar.',
     count: n => some(n, 'diapositiva', 'diapositivas'), films: n => some(n, 'película', 'películas'),
     contents: (what, n) => `${what.join(' y ')} en ${some(n, 'carrete', 'carretes')}`,
-    skipped: n => some(n, 'archivo HEIC, RAW o AVI queda', 'archivos HEIC, RAW o AVI quedan') + ' afuera',
+    skipped: n => some(n, 'archivo RAW o AVI queda', 'archivos RAW o AVI quedan') + ' afuera',
     box: (n, of, a, b) => `Caja ${n} de ${of}, ${a} a ${b}`, place: (n, of) => `${n} de ${of}`,
     off: 'Apagado', sets: ['De fábrica', 'Personalizado', 'Pasar a personalizado', 'Volver a los de fábrica'],
     set: {
@@ -43,7 +43,7 @@ const LANGUAGES = [
     nothing: 'There are no photos or videos that can be shown.',
     count: n => some(n, 'slide', 'slides'), films: n => some(n, 'film', 'films'),
     contents: (what, n) => `${what.join(' and ')} in ${some(n, 'tray', 'trays')}`,
-    skipped: n => some(n, 'HEIC, RAW or AVI file', 'HEIC, RAW or AVI files') + ' left out',
+    skipped: n => some(n, 'RAW or AVI file', 'RAW or AVI files') + ' left out',
     box: (n, of, a, b) => `Box ${n} of ${of}, ${a} to ${b}`, place: (n, of) => `${n} of ${of}`,
     off: 'Off', sets: ['Default', 'Custom', 'Switch to custom', 'Switch to default'],
     set: {
@@ -70,7 +70,7 @@ const LANGUAGES = [
     nothing: 'Keine Fotos oder Videos, die gezeigt werden können.',
     count: n => some(n, 'Dia', 'Dias'), films: n => some(n, 'Film', 'Filme'),
     contents: (what, n) => `${what.join(' und ')} in ${some(n, 'Magazin', 'Magazinen')}`,
-    skipped: n => some(n, 'HEIC-, RAW- oder AVI-Datei', 'HEIC-, RAW- oder AVI-Dateien') + ' ausgelassen',
+    skipped: n => some(n, 'RAW- oder AVI-Datei', 'RAW- oder AVI-Dateien') + ' ausgelassen',
     box: (n, of, a, b) => `Kasten ${n} von ${of}, ${a} bis ${b}`, place: (n, of) => `${n} von ${of}`,
     off: 'Aus', sets: ['Standard', 'Angepasst', 'Zu Angepasst wechseln', 'Zu Standard wechseln'],
     set: {
@@ -97,7 +97,7 @@ const LANGUAGES = [
     nothing: 'Aucune photo ni vidéo à montrer.',
     count: n => some(n, 'diapositive', 'diapositives'), films: n => some(n, 'film', 'films'),
     contents: (what, n) => `${what.join(' et ')} dans ${some(n, 'panier', 'paniers')}`,
-    skipped: n => some(n, 'fichier HEIC, RAW ou AVI écarté', 'fichiers HEIC, RAW ou AVI écartés'),
+    skipped: n => some(n, 'fichier RAW ou AVI écarté', 'fichiers RAW ou AVI écartés'),
     box: (n, of, a, b) => `Boîte ${n} sur ${of}, ${a} à ${b}`, place: (n, of) => `${n} sur ${of}`,
     off: 'Arrêt', sets: ['Par défaut', 'Personnalisé', 'Passer à vos réglages', 'Revenir aux réglages par défaut'],
     set: {
@@ -124,7 +124,7 @@ const LANGUAGES = [
     nothing: '没有可以放映的照片或视频。',
     count: n => `${n} 张幻灯片`, films: n => `${n} 段影片`,
     contents: (what, n) => `${what.join('和')}，装在 ${n} 个片夹里`,
-    skipped: n => `${n} 个 HEIC、RAW 或 AVI 文件未放入`,
+    skipped: n => `${n} 个 RAW 或 AVI 文件未放入`,
     box: (n, of, a, b) => `第 ${n} 盒，共 ${of} 盒，${a} 至 ${b}`, place: (n, of) => `第 ${n} 张，共 ${of} 张`,
     off: '关', sets: ['默认', '自定义', '切换到自定义', '切换到默认'],
     set: {
@@ -151,7 +151,7 @@ const LANGUAGES = [
     nothing: '映せる写真やビデオがありません。',
     count: n => `スライド ${n} 枚`, films: n => `フィルム ${n} 本`,
     contents: (what, n) => `${what.join('、')}（マガジン ${n} 個）`,
-    skipped: n => `HEIC・RAW・AVI ファイル ${n} 個は対象外`,
+    skipped: n => `RAW・AVI ファイル ${n} 個は対象外`,
     box: (n, of, a, b) => `箱 ${n} / ${of}、${a}～${b}`, place: (n, of) => `${n} / ${of}`,
     off: 'オフ', sets: ['標準', 'カスタム', 'カスタムに切り替え', '標準に切り替え'],
     set: {

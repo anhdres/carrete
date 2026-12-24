@@ -66,12 +66,13 @@ type app struct {
 	autostart bool
 	shell     shell
 	cast      caster
+	heics     heics
 	lastSeen  time.Time
 }
 
-var shown = map[string]bool{".jpg": true, ".jpeg": true, ".jpe": true, ".jfif": true, ".png": true, ".webp": true, ".bmp": true, ".gif": true, ".avif": true, ".tif": true, ".tiff": true}
+var shown = map[string]bool{".jpg": true, ".jpeg": true, ".jpe": true, ".jfif": true, ".png": true, ".webp": true, ".bmp": true, ".gif": true, ".avif": true, ".heic": true, ".heif": true, ".hif": true, ".tif": true, ".tiff": true}
 var videos = map[string]string{".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/mp4", ".webm": "video/webm", ".mkv": "video/x-matroska"}
-var unsupported = map[string]bool{".heic": true, ".heif": true, ".dng": true, ".cr2": true, ".cr3": true, ".nef": true, ".arw": true, ".orf": true, ".rw2": true, ".avi": true, ".wmv": true, ".mpg": true, ".mpeg": true, ".mts": true, ".m2ts": true, ".3gp": true, ".vob": true}
+var unsupported = map[string]bool{".dng": true, ".cr2": true, ".cr3": true, ".nef": true, ".arw": true, ".orf": true, ".rw2": true, ".avi": true, ".wmv": true, ".mpg": true, ".mpeg": true, ".mts": true, ".m2ts": true, ".3gp": true, ".vob": true}
 
 func configPath() string {
 	d, err := os.UserConfigDir()
@@ -322,6 +323,13 @@ func (a *app) handler() http.Handler {
 			a.files.RUnlock()
 			if e := ext(p); err == nil && (e == ".tif" || e == ".tiff") {
 				b, err = tiffToJPEG(b)
+			} else if err == nil && isHEIC(b) {
+				var wide, high int
+				b, wide, high, err = a.heics.jpeg(b, r.URL.Query().Has("small"))
+				if wide > 0 {
+					w.Header().Set("X-Whole", strconv.Itoa(wide)+" "+strconv.Itoa(high))
+				}
+				w.Header().Set("Content-Type", "image/jpeg")
 			}
 			if err != nil {
 				http.Error(w, err.Error(), 500)

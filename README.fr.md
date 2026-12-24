@@ -131,13 +131,13 @@ Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur
 
 - **Vos photos restent chez vous.** Carrete ne demande aucun compte et n’envoie rien sur Internet. Si vous diffusez sur un téléviseur, l’image y va directement par votre propre réseau.
 - La poussière, les rayures et la teinte n’existent qu’à l’écran.
-- **Tourner une photo ou une vidéo est la seule modification apportée à vos fichiers.** <kbd>L</kbd> et <kbd>R</kbd> enregistrent la rotation dans les données d’orientation du fichier (JPEG, TIFF, MP4 et MOV), si bien que les autres programmes la voient aussi. L’image ne perd aucune qualité. Dans les autres formats, la rotation est oubliée à la fermeture du programme.
+- **Tourner une photo ou une vidéo est la seule modification apportée à vos fichiers.** <kbd>L</kbd> et <kbd>R</kbd> enregistrent la rotation dans les données d’orientation du fichier (JPEG, HEIC, TIFF, MP4 et MOV), si bien que les autres programmes la voient aussi. L’image ne perd aucune qualité. Dans les autres formats, la rotation est oubliée à la fermeture du programme.
 
 | | Formats |
 | --- | --- |
-| Photos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Photos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Vidéos | MP4, M4V, MOV, WebM, MKV, si l’ordinateur peut les lire. Sur Mac, les vidéos que QuickTime ne peut pas ouvrir sont ignorées, comme celles de certains appareils anciens |
-| Non montrés | HEIC, RAW, AVI et autres anciens formats vidéo. Le menu indique combien ont été écartés |
+| Non montrés | RAW, AVI et autres anciens formats vidéo. Le menu indique combien ont été écartés |
 
 Une vidéo portant le même nom qu’une photo est considérée comme la partie animée d’une photo de téléphone, et ignorée. Sur Mac, la photothèque de l’application Photos est ignorée elle aussi : exportez d’abord les photos dans un dossier.
 
