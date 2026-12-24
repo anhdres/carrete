@@ -95,13 +95,13 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 2. Cliquez sur **Autre écran**, qui apparaît en haut du menu.
 3. Pour permuter les écrans ou pour arrêter, cliquez de nouveau sur le même bouton.
 
-### Téléviseur avec Chromecast, depuis Windows
+### Téléviseur avec Chromecast
 
 1. Allumez le téléviseur, ou le projecteur doté de Google Cast. Il doit être sur le même réseau que l’ordinateur.
-2. Cliquez sur le bouton représentant un écran et des ondes, en haut du menu, et choisissez le téléviseur. Si Windows demande d’autoriser Carrete sur le réseau, acceptez.
+2. Cliquez sur le bouton représentant un écran et des ondes, en haut du menu, et choisissez le téléviseur. Si Windows ou le Mac demande d’autoriser Carrete sur le réseau, acceptez.
 3. Pour arrêter, cliquez de nouveau sur le même bouton.
 
-L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Sur Mac, ce bouton n’apparaît pas encore.
+L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Si un Mac ne trouve aucun téléviseur, ouvrez **Réglages Système > Confidentialité et sécurité > Réseau local** et activez Carrete.
 
 ## 6. Boîtes et paniers
 
@@ -131,13 +131,13 @@ Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur
 
 - **Vos photos restent chez vous.** Carrete ne demande aucun compte et n’envoie rien sur Internet. Si vous diffusez sur un téléviseur, l’image y va directement par votre propre réseau.
 - La poussière, les rayures et la teinte n’existent qu’à l’écran.
-- **Tourner une photo ou une vidéo est la seule modification apportée à vos fichiers.** <kbd>L</kbd> et <kbd>R</kbd> enregistrent la rotation dans les données d’orientation du fichier (JPEG, TIFF, MP4 et MOV), si bien que les autres programmes la voient aussi. L’image ne perd aucune qualité. Dans les autres formats, la rotation est oubliée à la fermeture du programme.
+- **Tourner une photo ou une vidéo est la seule modification apportée à vos fichiers.** <kbd>L</kbd> et <kbd>R</kbd> enregistrent la rotation dans les données d’orientation du fichier (JPEG, HEIC, TIFF, MP4 et MOV), si bien que les autres programmes la voient aussi. L’image ne perd aucune qualité. Dans les autres formats, la rotation est oubliée à la fermeture du programme.
 
 | | Formats |
 | --- | --- |
-| Photos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Photos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Vidéos | MP4, M4V, MOV, WebM, MKV, si l’ordinateur peut les lire. Sur Mac, les vidéos que QuickTime ne peut pas ouvrir sont ignorées, comme celles de certains appareils anciens |
-| Non montrés | HEIC, RAW, AVI et autres anciens formats vidéo. Le menu indique combien ont été écartés |
+| Non montrés | RAW, AVI et autres anciens formats vidéo. Le menu indique combien ont été écartés |
 
 Une vidéo portant le même nom qu’une photo est considérée comme la partie animée d’une photo de téléphone, et ignorée. Sur Mac, la photothèque de l’application Photos est ignorée elle aussi : exportez d’abord les photos dans un dossier.
 

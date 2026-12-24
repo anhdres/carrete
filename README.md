@@ -95,13 +95,13 @@ The slides can go to a television or to a projector while the menu stays on your
 2. Press **Other screen**, which appears at the top of the menu.
 3. To swap the screens or to stop, press the same button again.
 
-### Television with Chromecast, from Windows
+### Television with Chromecast
 
 1. Turn on the television, or the projector that has Google Cast. It must be in the same network as the computer.
-2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows asks whether to allow Carrete on the network, accept.
+2. Press the button with a screen and waves, at the top of the menu, and choose the television. If Windows or the Mac asks whether to allow Carrete on the network, accept.
 3. To stop, press the same button again.
 
-The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. On a Mac this button does not appear yet.
+The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. If a Mac finds no television, look in **System Settings > Privacy & Security > Local Network** and turn on Carrete.
 
 ## 6. Boxes and trays
 
@@ -131,13 +131,13 @@ To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
 
 - **Your photos stay in your home.** Carrete has no account and uploads nothing. If you cast to a television, the picture goes straight to it over your own network.
 - The dust, scratches and tint exist only on the screen.
-- **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
+- **Turning a photo or video is the only change made to your files.** <kbd>L</kbd> and <kbd>R</kbd> save the turn in the file's own orientation data (JPEG, HEIC, TIFF, MP4 and MOV), so other programs see it too. The picture loses no quality. In other formats, the turn is forgotten when you close the program.
 
 | | Formats |
 | --- | --- |
-| Photos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Photos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Videos | MP4, M4V, MOV, WebM, MKV, if the computer can play them. On a Mac, videos that QuickTime cannot open are skipped, such as those of some older cameras |
-| Not shown | HEIC, RAW, AVI and other older video formats. The menu says how many were left out |
+| Not shown | RAW, AVI and other older video formats. The menu says how many were left out |
 
 A video with the same name as a photo is taken for the moving half of a phone's live photo, and skipped. On a Mac, the library of the Photos app is skipped too: export the photos to a folder first.
 

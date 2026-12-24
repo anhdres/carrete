@@ -31,8 +31,8 @@ const plist = `<?xml version="1.0" encoding="UTF-8"?>
 	<key>CFBundleIconFile</key><string>Carrete</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleShortVersionString</key><string>1.2.0</string>
-	<key>CFBundleVersion</key><string>4</string>
+	<key>CFBundleShortVersionString</key><string>1.3.0</string>
+	<key>CFBundleVersion</key><string>5</string>
 	<key>CFBundleDevelopmentRegion</key><string>es</string>
 	<key>CFBundleLocalizations</key>
 	<array><string>es</string><string>en</string><string>de</string><string>fr</string><string>zh-Hans</string><string>ja</string></array>
@@ -43,6 +43,9 @@ const plist = `<?xml version="1.0" encoding="UTF-8"?>
 	<key>NSHumanReadableCopyright</key><string>anhdres, GPL 3.0</string>
 	<!-- The page comes from the program itself, by http inside the computer. -->
 	<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+	<!-- To cast to a television. The Mac asks the person first, in the words of each language. -->
+	<key>NSLocalNetworkUsageDescription</key><string>Carrete looks for televisions in your home network and sends them your slides.</string>
+	<key>NSBonjourServices</key><array><string>_googlecast._tcp</string></array>
 	<!-- A folder or a photo can be dropped on the icon. -->
 	<key>CFBundleDocumentTypes</key>
 	<array><dict>
@@ -54,6 +57,23 @@ const plist = `<?xml version="1.0" encoding="UTF-8"?>
 </dict>
 </plist>
 `
+
+// reason is what the Mac tells the person when it asks for the local network, in the other languages.
+var reason = map[string]string{
+	"es":      "Carrete busca televisores en su red doméstica y les envía sus diapositivas.",
+	"de":      "Carrete sucht Fernseher in Ihrem Heimnetzwerk und sendet ihnen Ihre Dias.",
+	"fr":      "Carrete recherche les téléviseurs de votre réseau domestique et leur envoie vos diapositives.",
+	"zh-Hans": "Carrete 会在您的家庭网络中查找电视，并把幻灯片发送过去。",
+	"ja":      "Carrete は、ご家庭のネットワークにあるテレビを探し、スライドを送ります。",
+}
+
+func words() {
+	for language, text := range reason {
+		dir := app + "/Contents/Resources/" + language + ".lproj"
+		try(os.MkdirAll(dir, 0o755))
+		try(os.WriteFile(dir+"/InfoPlist.strings", []byte(fmt.Sprintf("NSLocalNetworkUsageDescription = \"%s\";\n", text)), 0o644))
+	}
+}
 
 func try(err error) {
 	if err != nil {
@@ -151,6 +171,7 @@ func main() {
 	try(os.MkdirAll(app+"/Contents/MacOS", 0o755))
 	try(os.MkdirAll(app+"/Contents/Resources", 0o755))
 	try(os.WriteFile(app+"/Contents/Info.plist", []byte(plist), 0o644))
+	words()
 	icon()
 	universal()
 	if _, err := exec.LookPath("codesign"); err == nil {

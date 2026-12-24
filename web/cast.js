@@ -1,9 +1,10 @@
 'use strict';
 /* ---------- casting to a television ---------- */
-// The projection is drawn apart, in the size of the television, and compressed here with its sound; the program
+// The projection is drawn apart, in the size of the television, and compressed here; the program
 // sends it (cast.go). The menu stays on this screen, in the dark, and goes with what is on the wall.
 const TV = { width: 1920, height: 1080, fps: 30 };
-const canCast = () => !!(window.VideoEncoder && window.AudioEncoder && window.AudioWorkletNode && !MAC);
+const canCast = () => !!(window.VideoEncoder && window.AudioWorkletNode);
+if (!canCast()) console.warn('no Cast here:', isSecureContext, typeof VideoEncoder, typeof AudioWorkletNode);
 
 /* ---------- the menu while it projects on a television or on another screen ---------- */
 // The wall goes with the menu: what is chosen there is what is projected, with the carrete open or not. The lamp only
@@ -130,7 +131,9 @@ function drawMotes() {
   }
 }
 
-/* ---------- picture and sound ---------- */
+/* ---------- the picture ---------- */
+// WebKit cannot always draw in 3D on a canvas that is not of the page.
+const newCanvas = (width, height) => MAC ? Object.assign(document.createElement('canvas'), { width, height }) : new OffscreenCanvas(width, height);
 const pictureCodec = { vp8: { codec: 'vp8' }, h264: { codec: 'avc1.640028', avc: { format: 'annexb' }, hardwareAcceleration: 'prefer-hardware' } };
 // The usual kind of bitrate saves up while a slide rests, and then floods the network with the next film.
 const encoding = (name, size, bitrate) => ({ ...pictureCodec[name], width: size.width, height: size.height, bitrate, framerate: TV.fps, latencyMode: 'realtime', bitrateMode: 'constant' });
@@ -142,7 +145,7 @@ async function chooseCodecs() {
   const [vp8, h264] = await Promise.all([can('vp8'), can('h264')]);
   let each = Infinity;
   if (vp8) {
-    const c = new OffscreenCanvas(TV.width, TV.height), g = c.getContext('2d'), n = 14;
+    const c = newCanvas(TV.width, TV.height), g = c.getContext('2d'), n = 14;
     let begin = 0, done = 0, failed = false;
     const e = new VideoEncoder({ output: () => { done++; }, error: () => { failed = true; } });
     e.configure(encoding('vp8', TV, 6e6));
@@ -171,28 +174,25 @@ async function startCast(tv) {
   if (!first) throw why || new Error('no codec');
   try {
     await initSound();
-    await (startCast.tap ||= ac.audioWorklet.addModule('cast-sound.js'));
+    await (startCast.clock ||= ac.audioWorklet.addModule('cast-clock.js'));
     await lampOut();
-    const c = { tv, name: first.video, size: { ...TV }, bitrate: first.bitrate, out: [], live: true, fresh: true, nextAt: 0, sentAt: 0, seen: 0, sent: 0, since: now(), key: true, askedAt: 0, soundAt: Infinity, moments: [] };
+    const c = { tv, name: first.video, size: { ...TV }, bitrate: first.bitrate, out: [], live: true, fresh: true, nextAt: 0, sentAt: 0, seen: 0, sent: 0, since: now(), key: true, askedAt: 0, toldAt: 0 };
     const failed = e => { console.warn(e); note(String(e)); endCast(T.cast.lost); };
     c.picture = new VideoEncoder({ output: chunk => post(c, chunk.type === 'key' ? 2 : 1, chunk, chunk.timestamp / 1000), error: failed });
     c.picture.configure(encoding(c.name, c.size, c.bitrate));
-    // One piece in, one out. The encoder's own moments ignore the pieces that a busy computer leaves out.
-    c.sound = new AudioEncoder({ output: chunk => post(c, 0, chunk, c.moments.shift() + c.soundAt), error: failed });
-    c.sound.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000, opus: { frameDuration: 10000 } });
-    c.tap = new AudioWorkletNode(ac, 'tap', { channelCount: 2, channelCountMode: 'explicit', outputChannelCount: [2] });
-    c.tap.port.onmessage = e => takeSound(c, e.data);
-    c.wall = new Renderer(new OffscreenCanvas(c.size.width, c.size.height), true);
+    c.clock = new AudioWorkletNode(ac, 'clock');
+    c.clock.port.onmessage = () => beat(c);
+    c.wall = new Renderer(newCanvas(c.size.width, c.size.height), true);
     const draw = c.wall.draw;
     c.wall.draw = function (s) { draw.call(this, s); c.fresh = true; };
     if (ac.state !== 'running') await ac.resume();
-    c.tap.connect(ac.destination);
-    // The projector is this computer, so it makes all the noise. The television only gets silence, to keep it company.
+    c.clock.connect(ac.destination);
+    // The projector is this computer, so it makes all the noise. The television only gets silence, from the program.
     // It shows each picture after the delay agreed with it and what its panel takes; the speakers are late by themselves.
     holdSound(Math.max(0, first.delay / 1000 + .06 - (ac.outputLatency || ac.baseLatency || 0)));
     renderer = c.wall; casting = c;
     document.body.classList.add('dark');
-    note(`${c.name}, ${each.toFixed(1)} ms a picture, sound at ${ac.sampleRate}, ${navigator.hardwareConcurrency} threads`);
+    note(`${c.name}, ${each.toFixed(1)} ms a picture, ${c.wall.gl.getParameter(c.wall.gl.VERSION)}, ${navigator.hardwareConcurrency} threads`);
   } catch (e) { api('cast/stop', {}).catch(() => {}); throw e; }
 }
 const note = text => fetch('api/cast/note', { method: 'POST', body: text }).catch(() => {});
@@ -229,22 +229,15 @@ function resizePicture(c, k, why) {
   c.picture.configure(encoding(c.name, c.size, c.bitrate));
   c.key = true; c.askedAt = 0; c.dark = false; c.resized = now(); lastDraw = 0;
 }
-function takeSound(c, { sound, end }) {
+// On each beat of the clock: it draws if the window is behind another one, and asks how the television is doing.
+function beat(c) {
   if (casting !== c || !c.live) return;
-  // From the clock of the sound to the one of the page. Messages can only be late, so the earliest of the last second
-  // tells. It drifts slowly, and jumps when the computer was too busy to make sound for a moment.
-  c.apart = [...(c.apart || []).slice(-99), performance.now() - end / 48];
-  const apart = Math.min(...c.apart);
-  c.soundAt = Math.abs(apart - c.soundAt) < 35 ? c.soundAt + (apart - c.soundAt) * .02 : apart;
-  if (c.sound.encodeQueueSize < 50) {
-    const piece = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: 480, numberOfChannels: 2, timestamp: Math.round((end - 480) / 48 * 1000), data: sound });
-    c.moments.push((end - 480) / 48);
-    c.sound.encode(piece); piece.close();
-  }
-  if (now() - askedAt > .4 && now() - drawnAt > .03) nextPicture();    // the window is behind another one: the sound marks the time
+  if (now() - askedAt > .4 && now() - drawnAt > .03) nextPicture();
+  if (!c.posting && now() - c.toldAt > .05) deliver(c);
 }
 
-// Pieces go to the program in order, all that there are each time: kind, three empty bytes, length, moment and content.
+// Pieces go to the program in order, all that there are each time, and sometimes none, only to hear from it: kind, three
+// empty bytes, length, moment and content.
 function post(c, kind, chunk, at) {
   if (!c.live) return;
   const b = new Uint8Array(16 + chunk.byteLength), v = new DataView(b.buffer);
@@ -255,7 +248,8 @@ function post(c, kind, chunk, at) {
 }
 async function deliver(c) {
   c.posting = true;
-  while (c.out.length && c.live) {
+  do {
+    c.toldAt = now();
     let answer;
     try {
       const r = await fetch('api/cast/media', { method: 'POST', body: new Blob(c.out.splice(0)) });
@@ -268,7 +262,7 @@ async function deliver(c) {
       c.bitrate = answer.bitrate;
       c.picture.configure(encoding(c.name, c.size, c.bitrate));
     }
-  }
+  } while (c.out.length && c.live);
   c.posting = false;
 }
 
@@ -282,8 +276,8 @@ async function endCast(why = '') {
   c.live = false;
   api('cast/stop', {}).catch(() => {});
   holdSound(0);
-  c.tap.port.onmessage = null; c.tap.disconnect();
-  for (const e of [c.picture, c.sound]) if (e.state !== 'closed') e.close();
+  c.clock.port.onmessage = null; c.clock.disconnect();
+  if (c.picture.state !== 'closed') c.picture.close();
   while (state !== 'off') await sleep(.05);
   casting = null; renderer = desk;
   document.body.classList.remove('dark');

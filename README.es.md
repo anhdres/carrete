@@ -93,13 +93,13 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 2. Presione **Otra pantalla**, que aparece arriba en el menú.
 3. Para intercambiar las pantallas o para terminar, vuelva a presionar el mismo botón.
 
-### Televisor con Chromecast, desde Windows
+### Televisor con Chromecast
 
 1. Encienda el televisor, o el proyector que tenga Google Cast. Debe estar en la misma red que la computadora.
-2. Presione el botón con una pantalla y ondas, arriba en el menú, y elija el televisor. Si Windows pregunta si permite el acceso de Carrete a la red, acepte.
+2. Presione el botón con una pantalla y ondas, arriba en el menú, y elija el televisor. Si Windows o la Mac preguntan si permite el acceso de Carrete a la red, acepte.
 3. Para terminar, vuelva a presionar el mismo botón.
 
-La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. En la Mac este botón todavía no aparece.
+La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. Si una Mac no encuentra ningún televisor, vaya a **Configuración del Sistema > Privacidad y seguridad > Red local** y active Carrete.
 
 ## 6. Cajas y carretes
 
@@ -129,13 +129,13 @@ Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione **Apagar*
 
 - **Sus fotos no salen de su casa.** Carrete no pide ninguna cuenta y no sube nada a internet. Si usted transmite a un televisor, la imagen va directo a él por su propia red.
 - El polvo, las rayas y el tono existen solo en la pantalla.
-- **Girar una foto o un video es el único cambio que se hace en sus archivos.** <kbd>L</kbd> y <kbd>R</kbd> guardan el giro en los datos de orientación del propio archivo (JPEG, TIFF, MP4 y MOV), de modo que otros programas también lo ven. La imagen no pierde calidad. En otros formatos, el giro se olvida al cerrar el programa.
+- **Girar una foto o un video es el único cambio que se hace en sus archivos.** <kbd>L</kbd> y <kbd>R</kbd> guardan el giro en los datos de orientación del propio archivo (JPEG, HEIC, TIFF, MP4 y MOV), de modo que otros programas también lo ven. La imagen no pierde calidad. En otros formatos, el giro se olvida al cerrar el programa.
 
 | | Formatos |
 | --- | --- |
-| Fotos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Fotos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Videos | MP4, M4V, MOV, WebM, MKV, si la computadora puede reproducirlos. En una Mac se saltean los que QuickTime no puede abrir, como los de algunas cámaras viejas |
-| No se muestran | HEIC, RAW, AVI y otros formatos de video antiguos. El menú indica cuántos quedaron afuera |
+| No se muestran | RAW, AVI y otros formatos de video antiguos. El menú indica cuántos quedaron afuera |
 
 Un video con el mismo nombre que una foto se toma como la parte en movimiento de una foto de celular, y se saltea. En una Mac también se saltea la fototeca de la aplicación Fotos: exporte antes las fotos a una carpeta.
 

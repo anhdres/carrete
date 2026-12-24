@@ -137,6 +137,38 @@ function fadeVoice(video, to, seconds) {
   };
   tick();
 }
+// For a television the voice of a clip has to wait like the rest of the sounds. As it cannot be held back in WebKit,
+// another player of the same clip, which nobody sees, runs `lag` behind.
+let voiceLead = .08;                             // what a player takes to begin to sound: measured each time, for the next one
+async function lateVoice(mine) {
+  const { video, name } = mine.slide, voice = document.createElement('audio');
+  video.volume = 0;
+  voice.preload = 'auto'; voice.volume = 0; voice.src = video.src;
+  let started = false, moved = 0, measured = false;
+  const late = lag, stop = () => { voice.pause(); voice.removeAttribute('src'); voice.load(); };
+  while (film === mine) {
+    const off = video.currentTime - late - voice.currentTime;      // how far behind its place it is
+    if (voice.error) { console.warn(name, 'no late voice', describe(voice)); fadeVoice(video, Math.min(1, clipLevel()), .15); return stop(); }     // better early than never
+    if (!started && voice.readyState >= 3 && !video.paused && video.currentTime > late - voiceLead) {
+      started = true; moved = now();
+      const to = video.currentTime - late + voiceLead;
+      if (to > .1) voice.currentTime = to;
+      voice.play().then(() => fadeVoice(voice, Math.min(1, clipLevel()), .15), e => { console.warn(name, 'late voice', e); });
+    } else if (started && !measured && !voice.paused && voice.currentTime > .3 && now() - moved > .5) {
+      measured = true;
+      voiceLead = clamp(voiceLead + off, 0, .3);
+    } else if (measured && !voice.seeking && !voice.ended && now() - moved > .8) {
+      // A little off, it hurries or slows down a little; more than that, it jumps.
+      if (Math.abs(off) > .2) { moved = now(); voice.currentTime = Math.max(0, video.currentTime - late); }
+      else voice.playbackRate = Math.abs(off) > .03 ? 1 + clamp(off, -.04, .04) : 1;
+    }
+    await sleep(.05);
+  }
+  await sleep(late);
+  fadeVoice(voice, 0, .2);
+  await sleep(.25);
+  stop();
+}
 async function decode(i) {
   if (isVideo(photos[i - 1])) return openVideo(photos[i - 1]);
   const r = await fetch(source(photos[i - 1])), quarters = photos[i - 1].turned || 0;
@@ -174,8 +206,9 @@ function initSound() {
 }
 // Lets everything be heard `late` seconds after its moment, for a television that shows the picture later. The old way
 // to the speakers fades out as the new one starts to sound, so that the fan has no gap.
-let heard = null;
+let heard = null, lag = 0;
 function holdSound(late) {
+  lag = late;
   const delay = ac.createDelay(1), gain = ac.createGain(), at = ac.currentTime + late, old = heard;
   delay.delayTime.value = late;
   gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(1, at + .05);
@@ -223,7 +256,7 @@ function startFilm(slide, spliced = false, motor = null, from = 0) {
   const { video } = slide;
   film = { slide, frame: -1, seed: 0, x: 0, y: 0, lines: [-1, -1, -1], flicker: 1, drift: 0, leak: Math.random(), spliced, motor, leaving: false, veilAt: Infinity };
   video.currentTime = from;
-  if (MAC) fadeVoice(video, Math.min(1, clipLevel()), .15);     // there the clip sounds by itself, outside the mixer
+  if (MAC && lag) lateVoice(film); else if (MAC) fadeVoice(video, Math.min(1, clipLevel()), .15);     // there the clip sounds by itself, outside the mixer
   if (ac) {
     if (!slide.gain && !MAC) {
       slide.gain = ac.createGain();

@@ -95,13 +95,13 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 2. Klicken Sie auf **Anderer Monitor**. Die Taste erscheint oben im Menü.
 3. Um die Bildschirme zu tauschen oder die Projektion zu beenden, klicken Sie erneut auf dieselbe Taste.
 
-### Fernseher mit Chromecast, unter Windows
+### Fernseher mit Chromecast
 
 1. Schalten Sie den Fernseher oder den Projektor mit Google Cast ein. Er muss im selben Netzwerk wie der Computer sein.
-2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
+2. Klicken Sie auf die Taste mit Bildschirm und Wellen oben im Menü und wählen Sie den Fernseher. Falls Windows oder der Mac fragt, ob Carrete auf das Netzwerk zugreifen darf, stimmen Sie zu.
 3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
 
-Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Auf dem Mac gibt es diese Taste noch nicht.
+Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Findet ein Mac keinen Fernseher, öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und schalten Sie Carrete ein.
 
 ## 6. Kästen und Magazine
 
@@ -131,13 +131,13 @@ Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie
 
 - **Ihre Fotos bleiben bei Ihnen zu Hause.** Carrete braucht kein Konto und lädt nichts hoch. Wenn Sie auf einen Fernseher übertragen, geht das Bild über Ihr eigenes Netzwerk direkt dorthin.
 - Staub, Kratzer und Farbton gibt es nur auf dem Bildschirm.
-- **Nur das Drehen eines Fotos oder Videos ändert Ihre Dateien.** <kbd>L</kbd> und <kbd>R</kbd> speichern die Drehung in den Ausrichtungsdaten der Datei (JPEG, TIFF, MP4 und MOV), sodass auch andere Programme sie sehen. Das Bild verliert keine Qualität. Bei anderen Formaten geht die Drehung beim Beenden des Programms verloren.
+- **Nur das Drehen eines Fotos oder Videos ändert Ihre Dateien.** <kbd>L</kbd> und <kbd>R</kbd> speichern die Drehung in den Ausrichtungsdaten der Datei (JPEG, HEIC, TIFF, MP4 und MOV), sodass auch andere Programme sie sehen. Das Bild verliert keine Qualität. Bei anderen Formaten geht die Drehung beim Beenden des Programms verloren.
 
 | | Formate |
 | --- | --- |
-| Fotos | JPEG, PNG, TIFF, WebP, AVIF, BMP, GIF |
+| Fotos | JPEG, HEIC, PNG, TIFF, WebP, AVIF, BMP, GIF |
 | Videos | MP4, M4V, MOV, WebM, MKV, sofern der Computer sie abspielen kann. Auf dem Mac werden Videos übersprungen, die QuickTime nicht öffnen kann, etwa die mancher älterer Kameras |
-| Nicht gezeigt | HEIC, RAW, AVI und andere ältere Videoformate. Das Menü gibt an, wie viele ausgelassen wurden |
+| Nicht gezeigt | RAW, AVI und andere ältere Videoformate. Das Menü gibt an, wie viele ausgelassen wurden |
 
 Ein Video mit demselben Namen wie ein Foto gilt als bewegter Teil eines Handyfotos und wird übersprungen. Auf dem Mac wird auch die Mediathek der App „Fotos“ übersprungen: Exportieren Sie die Fotos vorher in einen Ordner.
 
