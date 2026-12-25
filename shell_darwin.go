@@ -1,6 +1,6 @@
 package main
 
-// The Mac's window: WebKit on a borderless window that covers a screen. It is written against the system's
+// The Mac's window: WebKit on a borderless window that covers a screen, or on one with a frame. It is written against the system's
 // own frameworks without cgo, so that it can be built from any computer.
 
 import (
@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"structs"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -59,12 +60,15 @@ func pathOf(url objc.ID) string {
 type macShell struct {
 	app      *app
 	nsApp    objc.ID
-	window   objc.ID
-	web      objc.ID
+	frame    // the main window
 	delegate objc.ID
-	wall     objc.ID // the window with the projection on another screen, if there is one, and its page
-	wallWeb  objc.ID
+	wall     frame // the window with the projection, if there is one
 	url      string
+	full     atomic.Bool
+
+	apart     bool   // the projection's window has a frame, and is not there to cover another screen
+	wasWindow bool   // whether the menu was in a window before that
+	wallTitle string // of the window with a frame
 
 	mu   sync.Mutex
 	todo []func()
@@ -110,32 +114,154 @@ func (s *macShell) Monitors() (n int) {
 
 func (s *macShell) Wall(bool) int { return -1 }
 
-func (s *macShell) Arrange(how string) { s.onMain(func() { s.arrange(how) }) }
+func (s *macShell) Full() bool { return s.full.Load() }
+
+func (s *macShell) Arrange(how, title string) {
+	s.onMain(func() {
+		s.wallTitle = title
+		s.arrange(how)
+		s.full.Store(!s.windowed)
+	})
+}
 
 func (s *macShell) arrange(how string) {
 	all := screens()
-	if len(all) < 2 {
+	if len(all) == 0 {
 		return
 	}
 	at := screenOf(s.window, all)
-	if s.wall == 0 {
-		if how == "whole" {
-			cover(s.window, s.web, all[(at+1)%len(all)])
+	next := all[(at+1)%len(all)]
+	switch how {
+	case "window":
+		s.frame.open(middle(all[at]), "Carrete")
+	case "full":
+		s.frame.cover(all[at])
+	case "whole":
+		if s.wall.window == 0 {
+			s.frame.cover(next)
 		}
+	case "apart":
+		s.apart, s.wasWindow = true, s.windowed
+		if s.wall.window == 0 {
+			menu, _ := sideBySide(all[at])
+			s.frame.open(menu, "Carrete")
+			break
+		}
+		s.wall.open(middle(all[screenOf(s.wall.window, all)]), s.wallTitle)
+		s.frame.open(middle(all[at]), "Carrete")
+	case "together":
+		s.apart = false
+		if !s.wasWindow {
+			s.frame.cover(all[at])
+		}
+	}
+	if s.wall.window != 0 && len(all) > 1 {
+		wall := screenOf(s.wall.window, all)
+		switch how {
+		case "other":
+			s.apart = false
+			to := all[wall]
+			if wall == at {
+				to = next
+			}
+			s.wall.cover(to)
+			if !s.wasWindow {
+				s.frame.cover(all[at])
+			}
+		case "swap":
+			s.wall.cover(all[at])
+			if s.windowed {
+				s.window.Send(sel("setFrame:display:"), middle(all[wall]), true)
+			} else {
+				s.frame.cover(all[wall])
+			}
+		case "next":
+			for wall = (wall + 1) % len(all); wall == at; {
+				wall = (wall + 1) % len(all)
+			}
+			s.wall.cover(all[wall])
+		}
+	}
+	if s.wall.window != 0 && how == "wallfull" {
+		if sc := all[screenOf(s.wall.window, all)]; s.wall.windowed {
+			s.wall.cover(sc)
+		} else {
+			s.wall.open(middle(sc), s.wallTitle)
+		}
+		s.present()
+		s.wall.focus() // the keyboard stays there
 		return
 	}
-	wall := screenOf(s.wall, all)
-	switch how {
-	case "swap":
-		cover(s.wall, s.wallWeb, all[at])
-		cover(s.window, s.web, all[wall])
-	case "next":
-		for wall = (wall + 1) % len(all); wall == at; {
-			wall = (wall + 1) % len(all)
-		}
-		cover(s.wall, s.wallWeb, all[wall])
-	}
+	s.present()
 	s.focus()
+}
+
+// present takes the Dock and the menu bar away from the windows that cover a screen.
+func (s *macShell) present() {
+	options, level := uint(0), 0
+	switch {
+	case !s.windowed:
+		options = 1<<1 | 1<<3 // no Dock, no menu bar
+	case s.wall.window != 0 && !s.wall.windowed: // the person may be using other programs beside the menu
+		options, level = 1<<0|1<<2, 25 // both come when the mouse looks for them; over the menu bar
+	}
+	s.nsApp.Send(sel("setPresentationOptions:"), options)
+	if s.wall.window != 0 {
+		s.wall.window.Send(sel("setLevel:"), level)
+	}
+}
+
+// frame is a window and its page. It covers a screen or, if windowed, has a title bar and a border.
+type frame struct {
+	window, web objc.ID
+	windowed    bool
+	last        rect // where it was when it last had a border
+}
+
+// cover makes it fill a screen.
+func (f *frame) cover(screen objc.ID) {
+	if f.windowed {
+		f.last, f.windowed = objc.Send[rect](f.window, sel("frame")), false
+		f.window.Send(sel("setStyleMask:"), uint(0))
+	}
+	r := objc.Send[rect](screen, sel("frame"))
+	f.window.Send(sel("setFrame:display:"), r, true)
+	// On a laptop with a notch the page starts below it.
+	top := objc.Send[insets](screen, sel("safeAreaInsets")).Top
+	f.web.Send(sel("setFrame:"), rect{Size: size{W: r.Size.W, H: r.Size.H - top}})
+}
+
+// open gives it a border, and takes it to where it was the last time or else to r.
+func (f *frame) open(r rect, title string) {
+	if f.windowed {
+		return
+	}
+	f.windowed = true
+	f.window.Send(sel("setStyleMask:"), uint(1|2|4|8)) // titled, closable, miniaturizable, resizable
+	f.window.Send(sel("setTitle:"), str(title))
+	if f.last.Size.W > 0 {
+		r = f.last
+	}
+	f.window.Send(sel("setFrame:display:"), r, true)
+	f.web.Send(sel("setFrame:"), objc.Send[rect](f.window.Send(sel("contentView")), sel("bounds")))
+}
+
+func (f *frame) focus() {
+	f.window.Send(sel("makeKeyAndOrderFront:"), objc.ID(0))
+	f.window.Send(sel("makeFirstResponder:"), f.web)
+}
+
+func (b spot) in(r rect) rect { // it is as far from the top as from the bottom, so it does not matter that y goes up here
+	return rect{Origin: point{X: r.Origin.X + b.x, Y: r.Origin.Y + b.y}, Size: size{W: b.w, H: b.h}}
+}
+func middle(screen objc.ID) rect {
+	r := objc.Send[rect](screen, sel("visibleFrame"))
+	return middleSpot(r.Size.W, r.Size.H).in(r)
+}
+func sideBySide(screen objc.ID) (menu, wall rect) {
+	r := objc.Send[rect](screen, sel("visibleFrame"))
+	a, b := apartSpots(r.Size.W, r.Size.H)
+	return a.in(r), b.in(r)
 }
 
 // screenOf returns the place in the list of the screen a window is on.
@@ -150,54 +276,59 @@ func screenOf(window objc.ID, all []objc.ID) int {
 	return 0
 }
 
-// cover makes a window and its page fill a screen.
-func cover(window, web, screen objc.ID) {
-	r := objc.Send[rect](screen, sel("frame"))
-	window.Send(sel("setFrame:display:"), r, true)
-	// On a laptop with a notch the page starts below it.
-	top := objc.Send[insets](screen, sel("safeAreaInsets")).Top
-	web.Send(sel("setFrame:"), rect{Size: size{W: r.Size.W, H: r.Size.H - top}})
-}
-
-// stay makes the windows fill the screens they are on, when these change.
+// stay makes the windows that cover a screen fill the one they are on, when the screens change.
 func (s *macShell) stay() {
 	all := screens()
 	if len(all) == 0 || s.window == 0 {
 		return
 	}
-	cover(s.window, s.web, all[screenOf(s.window, all)])
-	if s.wall != 0 && len(all) > 1 {
-		cover(s.wall, s.wallWeb, all[screenOf(s.wall, all)])
+	if !s.windowed {
+		s.frame.cover(all[screenOf(s.window, all)])
+	}
+	if s.wall.window != 0 && !s.wall.windowed && len(all) > 1 {
+		s.wall.cover(all[screenOf(s.wall.window, all)])
 	}
 }
 
-// openWall answers the page that opens a window (web/wall.js): it gets one that covers another screen.
+// openWall answers the page that opens a window (web/wall.js): it gets one that covers another screen, or one with a frame.
 func (s *macShell) openWall(conf objc.ID) objc.ID {
 	all := screens()
-	if len(all) < 2 || s.wall != 0 {
+	if len(all) == 0 || (len(all) < 2 && !s.apart) || s.wall.window != 0 {
 		return 0
 	}
-	sc := all[(screenOf(s.window, all)+1)%len(all)]
+	at := screenOf(s.window, all)
+	sc := all[(at+1)%len(all)]
 	r := objc.Send[rect](sc, sel("frame"))
-	s.wall = s.newWindow(r)
-	s.wallWeb = s.newPage(rect{Size: r.Size}, conf)
-	s.wall.Send(sel("contentView")).Send(sel("addSubview:"), s.wallWeb)
-	cover(s.wall, s.wallWeb, sc)
-	s.wall.Send(sel("orderFront:"), objc.ID(0))
+	s.wall.window = s.newWindow(r)
+	s.wall.web = s.newPage(rect{Size: r.Size}, conf)
+	s.wall.window.Send(sel("contentView")).Send(sel("addSubview:"), s.wall.web)
+	if s.apart {
+		_, r = sideBySide(all[at])
+		s.wall.open(r, s.wallTitle)
+	} else {
+		s.wall.cover(sc)
+	}
+	s.wall.window.Send(sel("orderFront:"), objc.ID(0))
+	s.present()
 	s.focus()
-	return s.wallWeb
+	return s.wall.web
 }
 
 func (s *macShell) closeWall() {
-	if s.wall == 0 {
+	if s.wall.window == 0 {
 		return
 	}
-	window, web := s.wall, s.wallWeb
-	s.wall, s.wallWeb = 0, 0
-	web.Send(sel("removeFromSuperview"))
-	web.Send(sel("release"))
-	window.Send(sel("close"))
-	window.Send(sel("release"))
+	old := s.wall
+	if old.windowed {
+		old.last = objc.Send[rect](old.window, sel("frame"))
+	}
+	s.wall = frame{last: old.last}
+	old.web.Send(sel("removeFromSuperview"))
+	old.web.Send(sel("release"))
+	old.window.Send(sel("setDelegate:"), objc.ID(0))
+	old.window.Send(sel("close"))
+	old.window.Send(sel("release"))
+	s.present()
 	s.focus()
 }
 
@@ -244,13 +375,9 @@ func (s *macShell) PickFolder(start, title string) (dir string, err error) {
 	return dir, nil
 }
 
-func (s *macShell) focus() {
-	s.window.Send(sel("makeKeyAndOrderFront:"), objc.ID(0))
-	s.window.Send(sel("makeFirstResponder:"), s.web)
-}
-
 func (s *macShell) load() {
 	s.closeWall()
+	s.apart = false
 	u := class("NSURL").Send(sel("URLWithString:"), str(s.url))
 	s.web.Send(sel("loadRequest:"), class("NSURLRequest").Send(sel("requestWithURL:"), u))
 }
@@ -262,6 +389,9 @@ func (s *macShell) newWindow(r rect) objc.ID {
 	w.Send(sel("setReleasedWhenClosed:"), false)
 	w.Send(sel("setTitle:"), str("Carrete"))
 	w.Send(sel("setBackgroundColor:"), class("NSColor").Send(sel("blackColor")))
+	w.Send(sel("setCollectionBehavior:"), uint(1<<9)) // the program fills the screen in its own way, not in the Mac's
+	w.Send(sel("setTabbingMode:"), 2)                 // never as a tab of the other window
+	w.Send(sel("setDelegate:"), s.delegate)
 	return w
 }
 
@@ -269,6 +399,11 @@ func (s *macShell) newPage(r rect, conf objc.ID) objc.ID {
 	web := class("WKWebView").Send(sel("alloc")).Send(sel("initWithFrame:configuration:"), r, conf)
 	if objc.Send[bool](web, sel("respondsToSelector:"), sel("_setDrawsBackground:")) { // black, not white, until the page is there
 		web.Send(sel("setValue:forKey:"), class("NSNumber").Send(sel("numberWithBool:"), false), str("drawsBackground"))
+	}
+	web.Send(sel("setAutoresizingMask:"), uint(2|16)) // as wide and as high as its window
+	// The slides go on when another window is in front, as in a video call.
+	if objc.Send[bool](web, sel("respondsToSelector:"), sel("_setWindowOcclusionDetectionEnabled:")) {
+		web.Send(sel("_setWindowOcclusionDetectionEnabled:"), false)
 	}
 	web.Send(sel("setNavigationDelegate:"), s.delegate)
 	web.Send(sel("setUIDelegate:"), s.delegate)
@@ -307,7 +442,7 @@ func (s *macShell) launched() {
 	s.load()
 
 	s.nsApp.Send(sel("activateIgnoringOtherApps:"), true)
-	s.nsApp.Send(sel("setPresentationOptions:"), uint(1<<1|1<<3)) // no Dock, no menu bar
+	s.present()
 	s.focus()
 	s.stay()
 }
@@ -330,9 +465,25 @@ func (s *macShell) newDelegate() objc.ID {
 		{Cmd: sel("applicationDidChangeScreenParameters:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.stay() }},
 		{Cmd: sel("webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:"), Fn: func(_ objc.ID, _ objc.SEL, _, conf, _, _ objc.ID) objc.ID { return s.openWall(conf) }},
 		{Cmd: sel("webViewDidClose:"), Fn: func(_ objc.ID, _ objc.SEL, web objc.ID) {
-			if web == s.wallWeb {
+			if web == s.wall.web {
 				s.closeWall()
 			}
+		}},
+		// The red button. The page puts out the lamp first, unless it is stuck.
+		{Cmd: sel("windowShouldClose:"), Fn: func(_ objc.ID, _ objc.SEL, window objc.ID) bool {
+			if window != s.wall.window {
+				s.fadeOut()
+				return false
+			}
+			s.web.Send(sel("evaluateJavaScript:completionHandler:"), str("endWall(); 0"), objc.ID(0))
+			time.AfterFunc(3*time.Second, func() {
+				s.onMain(func() {
+					if window == s.wall.window {
+						s.closeWall()
+					}
+				})
+			})
+			return false
 		}},
 		{Cmd: sel("carreteQuit:"), Fn: func(objc.ID, objc.SEL, objc.ID) { s.fadeOut() }},
 		{Cmd: sel("applicationShouldTerminate:"), Fn: func(objc.ID, objc.SEL, objc.ID) uint {
@@ -402,6 +553,7 @@ func main() {
 	videos[".mov"] = "video/quicktime" // the name that WebKit knows it by
 	class("NSAutoreleasePool").Send(sel("new"))
 	s := &macShell{}
+	s.full.Store(true)
 	s.nsApp = class("NSApplication").Send(sel("sharedApplication"))
 	s.nsApp.Send(sel("setActivationPolicy:"), 0)
 	s.delegate = s.newDelegate()

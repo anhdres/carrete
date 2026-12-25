@@ -21,7 +21,7 @@ To run the tests, use `go test ./...`. On Linux, `go run . /path/to/photos` prin
 ## Release a version
 
 1. Change the number in `main.go`, `winres/winres.json` and `tools/macapp/main.go`. A test checks that the three agree.
-2. Build both programs and publish a release with `Carrete-win.zip` and `Carrete-mac.zip`. Its tag has to be the same number with a `v`, such as `v1.3.0`: the program compares it with its own to announce a new version. Drafts and pre-releases are not announced.
+2. Build both programs and publish a release with `Carrete-win.zip` and `Carrete-mac.zip`. Its tag has to be the same number with a `v`, such as `v1.4.0`: the program compares it with its own to announce a new version. Drafts and pre-releases are not announced.
 
 To see the notice, build a program that believes it is older: `go run -ldflags "-X main.version=0.9.0" . /path/to/photos`.
 
@@ -34,11 +34,11 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 | `update.go` | Asks GitHub whether there is a newer release |
 | `cast.go`, `cast_stream.go`, `cast_find.go` | Cast: finds the televisions, talks to the chosen one and sends it the picture, with a silent sound track |
 | `shell_windows.go`, `shell_darwin.go` | What each system needs of its own: the window, the monitors and the folder dialog |
-| `wall_windows.go` | The window for another screen, on Windows (the Mac's is in `shell_darwin.go`) |
+| `wall_windows.go` | The window for the projection, on Windows (the Mac's is in `shell_darwin.go`) |
 | `web/render.js` | Draws the slide and the film, in WebGL |
 | `web/app.js` | Runs the projector: times, sounds and controls |
 | `web/cast.js`, `web/cast-clock.js` | The projection for a television, compressed here, and the menu while it lasts |
-| `web/wall.js`, `web/wall.html` | The projection in a window of its own, on another screen |
+| `web/wall.js`, `web/wall.html` | The projection in a window of its own, on another screen or beside the menu |
 | `web/menu.js`, `web/drawing.js`, `web/changer.js` | The menu and its drawings |
 | `web/gamepad.js` | Gamepad controls |
 | `web/i18n.js` | The texts, in six languages |

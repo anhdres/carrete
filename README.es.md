@@ -6,7 +6,7 @@
 
 **Sus fotos como diapositivas de 35 mm.** Carrete convierte su computadora en un proyector de diapositivas de los años 70: luz cálida, polvo, rayas, el ruido de cada cambio, y Super 8 para sus videos. Puede verlas en la computadora, en un proyector o en un televisor con Chromecast. Es gratis y funciona en Windows y en Mac.
 
-**[Descargar Carrete](../../releases/latest)** · [Preparación](#1-preparación) · [Cómo empezar la función](#3-cómo-empezar-la-función) · [Controles](#4-durante-la-función) · [En otra pantalla](#5-en-otra-pantalla)
+**[Descargar Carrete](../../releases/latest)** · **[Página oficial](https://anhdres.com/carrete/es.html)** · [Preparación](#1-preparación) · [Cómo empezar la función](#3-cómo-empezar-la-función) · [Controles](#4-durante-la-función) · [En otra pantalla](#5-en-otra-pantalla)
 
 <img src="docs/slide-change.gif" width="100%" alt="Un cuadro de luz blanca en la pared y después dos diapositivas que pasan una tras otra">
 
@@ -52,6 +52,19 @@ Para saberlo, Carrete le pregunta a GitHub el número de la última versión cad
 8. **Ventilador y motor.** Zumban de fondo.
 9. **Parlante.** Reproduce el sonido de sus videos.
 
+### Los botones de arriba
+
+<img src="docs/buttons.png" width="100%" alt="Los seis botones de arriba del menú, numerados: una bandera, una pantalla con ondas, una pantalla con un signo más, dos pantallas, cuatro esquinas y un enchufe tachado">
+
+1. **Bandera.** Cambia el idioma.
+2. **Pantalla con ondas.** Transmite a un televisor.
+3. **Pantalla con un signo más.** Proyecta en otra pantalla. Aparece cuando hay otra conectada.
+4. **Dos pantallas.** Separa la proyección en otra ventana, y vuelve a unirlas.
+5. **Cuatro esquinas.** Sale de pantalla completa y vuelve a ella, igual que <kbd>F11</kbd>.
+6. **Enchufe.** Apaga el proyector y cierra el programa.
+
+Al apoyar el mouse sobre un botón, se lee qué hace.
+
 ## 3. Cómo empezar la función
 
 <img src="docs/steps.png" width="100%" alt="Cuatro pasos: una carpeta se convierte en caja; un carrete sale de la caja; una diapositiva se levanta del carrete abierto; la barra espaciadora prende la lámpara">
@@ -90,7 +103,7 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 ### Proyector o monitor conectado con un cable
 
 1. Conéctelo. En los ajustes de pantalla de Windows o de la Mac, elija extender el escritorio, no duplicarlo.
-2. Presione **Otra pantalla**, que aparece arriba en el menú.
+2. Presione el botón con una pantalla y un signo más, que aparece arriba en el menú.
 3. Para intercambiar las pantallas o para terminar, vuelva a presionar el mismo botón.
 
 ### Televisor con Chromecast
@@ -100,6 +113,14 @@ Las diapositivas pueden ir a un televisor o a un proyector mientras el menú que
 3. Para terminar, vuelva a presionar el mismo botón.
 
 La imagen llega un instante después que en la computadora. El sonido sigue saliendo de la computadora, porque ella es el proyector, y espera a la imagen. Si la señal de Wi-Fi es débil, la imagen pierde algo de detalle; ayuda usar un cable de red o acercarse al router. Si una Mac no encuentra ningún televisor, vaya a **Configuración del Sistema > Privacidad y seguridad > Red local** y active Carrete.
+
+### Videollamada o grabación
+
+1. Presione el botón con dos pantallas, arriba en el menú. El menú y la proyección quedan en dos ventanas, y la lámpara se prende.
+2. En la videollamada, o en el programa con el que graba, comparta la ventana **Carrete: proyección**. Usted maneja la función desde el menú, que los demás no ven.
+3. Para volver a unirlas, presione el mismo botón.
+
+Las dos ventanas se pueden mover y agrandar, y la proyección puede ir a cualquier pantalla. <kbd>F11</kbd> lleva a pantalla completa la ventana que esté adelante, y presionado otra vez la devuelve a su lugar; en la Mac son <kbd>Control</kbd> <kbd>Comando</kbd> <kbd>F</kbd>. Si desea que los demás también oigan el proyector, comparta el audio de la computadora.
 
 ## 6. Cajas y carretes
 
@@ -123,7 +144,7 @@ Las películas corren con parpadeo, grano y el traqueteo del motor. Dos videos s
 
 Cada línea del dibujo lleva a un ajuste. Presione <kbd>↑</kbd> para subir hasta ellos, <kbd>Enter</kbd> sobre el que desee cambiar, <kbd>←</kbd> <kbd>→</kbd> para menos o más, y <kbd>Enter</kbd> para terminar. El interruptor de abajo a la izquierda alterna entre sus propios ajustes y los de fábrica.
 
-Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione **Apagar**.
+Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione el enchufe, arriba a la derecha.
 
 ## 9. Cuidado de sus fotos
 

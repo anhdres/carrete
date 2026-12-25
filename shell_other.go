@@ -10,7 +10,11 @@ import (
 )
 
 // Development only: serves the app so it can be opened in a browser.
-type devShell struct{ quit chan struct{} }
+type devShell struct {
+	quit      chan struct{}
+	windowed  *bool
+	wasWindow *bool
+}
 
 func (devShell) PickFolder(string, string) (string, error) {
 	if d := os.Getenv("CARRETE_PICK"); d != "" {
@@ -22,7 +26,20 @@ func (devShell) Monitors() int {
 	n, _ := strconv.Atoi(os.Getenv("CARRETE_SCREENS")) // to try the button for a second screen; the browser opens a window
 	return max(n, 1)
 }
-func (devShell) Arrange(how string) { fmt.Println("arrange", how) }
+func (s devShell) Full() bool { return !*s.windowed }
+func (s devShell) Arrange(how, title string) { // the browser's window stays as it is
+	fmt.Println("arrange", how, title)
+	switch how {
+	case "window":
+		*s.windowed = true
+	case "full":
+		*s.windowed = false
+	case "apart":
+		*s.wasWindow, *s.windowed = *s.windowed, true
+	case "together", "other":
+		*s.windowed = *s.wasWindow
+	}
+}
 func (devShell) Wall(wake bool) int {
 	fmt.Println("wall", wake)
 	n, err := strconv.Atoi(os.Getenv("CARRETE_WALL"))
@@ -42,7 +59,7 @@ func main() {
 		atHome = func(netip.Addr) bool { return true }
 	}
 	a := newApp(os.Args[1:])
-	s := devShell{make(chan struct{})}
+	s := devShell{make(chan struct{}), new(bool), new(bool)}
 	a.shell = s
 	url, err := a.serve()
 	if err != nil {

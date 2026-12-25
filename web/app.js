@@ -169,12 +169,18 @@ async function lateVoice(mine) {
   await sleep(.25);
   stop();
 }
+// How large a slide may have to be. A window can be made larger while the slide is in it.
+function room() {
+  if (casting?.tv || !(casting ? casting.apart : framed())) return renderer.canvas;
+  const { screen, devicePixelRatio: d } = casting?.screen || window, { width, height } = renderer.canvas;
+  return { width: Math.max(width, screen.width * d), height: Math.max(height, screen.height * d) };
+}
 async function decode(i) {
   if (isVideo(photos[i - 1])) return openVideo(photos[i - 1]);
   const r = await fetch(source(photos[i - 1])), quarters = photos[i - 1].turned || 0;
   if (!r.ok) throw new Error(await r.text());
   let bmp = await createImageBitmap(await r.blob());
-  const [hw, hh] = renderer.fit(quarters & 1 ? bmp.height / bmp.width : bmp.width / bmp.height);
+  const [hw, hh] = renderer.fit(quarters & 1 ? bmp.height / bmp.width : bmp.width / bmp.height, room());
   const k = Math.min(2 * hw / (quarters & 1 ? bmp.height : bmp.width), renderer.maxTex / Math.max(bmp.width, bmp.height));
   if (k < 1) {
     const small = await createImageBitmap(bmp, { resizeWidth: Math.max(1, Math.round(bmp.width * k)), resizeHeight: Math.max(1, Math.round(bmp.height * k)), resizeQuality: 'high' });
@@ -543,6 +549,7 @@ function project() {
 
 /* ---------- controls ---------- */
 addEventListener('keydown', e => {
+  if (fullKey(e)) { if (!e.repeat) toggleFull(); return e.preventDefault(); }
   if (e.key === 'F5' || (e.ctrlKey && 'rpfRPF'.includes(e.key))) return e.preventDefault();
   if (!away()) return menuKey(e);
   const k = e.key;

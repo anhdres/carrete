@@ -10,6 +10,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; oversc
 body { --cjk: "Yu Gothic UI", "Yu Gothic", Meiryo, "Microsoft YaHei", "Hiragino Sans", "PingFang SC"; font-family: Heros, var(--cjk), "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); -webkit-user-select: none; user-select: none; }
 #screen { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 body.showing { cursor: none; }
+body.framed.showing:not(.resting) { cursor: default; }
 body.showing #menu { visibility: hidden; }
 
 /* The black that the program comes out of when it opens, and goes back to when it closes. */
@@ -33,17 +34,19 @@ h1 svg { display: block; height: 3.9rem; }
 #folder button.icon { display: flex; min-width: 0; border-color: transparent; padding: .7rem; margin-left: -.86rem; }
 #folder svg { width: 3.6rem; height: 3rem; }
 html:lang(zh) body { --cjk: "Microsoft YaHei", "Microsoft YaHei UI", "PingFang SC"; }
-nav { right: 5rem; display: flex; gap: 1.2rem; }
+nav { right: 4.3rem; display: flex; gap: 1.2rem; }
+nav .icon + .icon { margin-left: -.8rem; }
 /* As wide as in the longest language, so that they stay put when it changes. */
 nav button { white-space: nowrap; min-width: 8.6rem; }
 /* The orange dot is the only call for attention. The path of the folder makes room. */
 #update::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .8rem; border-radius: 50%; background: var(--orange); }
 .update #folder { right: 68rem; }
-#monitor { min-width: 15.8rem; }
-#cast { display: flex; align-items: center; min-width: 0; border-color: transparent; padding: 0 .7rem; }
-#cast svg { width: 3.2rem; height: 2.6rem; }
-:is(#cast, #monitor).live { color: var(--orange); } #monitor.live { border-color: var(--orange); }
-:is(#cast, #monitor).live:focus { background: var(--orange); color: #15191b; }
+/* The icons. One that cannot be used meanwhile stays in its place, dimmed. */
+nav .icon { display: flex; align-items: center; min-width: 0; border-color: transparent; padding: 0 .5rem; }
+nav .icon svg { width: 3.6rem; height: 3.6rem; }
+nav .icon:disabled { opacity: .3; cursor: default; background: none; }
+nav .icon.live { color: var(--orange); }
+nav .icon.live:focus { background: var(--orange); color: #15191b; }
 /* The list of televisions hangs from its button, over everything else. */
 #tvs { position: fixed; z-index: 2; right: calc(50vw - 75rem); top: calc(50vh - 37.6rem); width: 44rem; padding: 1.4rem 1.6rem 1.6rem; background: #fbfdfc; color: #15191b; border: .16rem solid #15191b; border-radius: .9rem; font-size: 1.62rem; line-height: 1.28; box-shadow: 0 .6rem 2.4rem #0005; }
 #tvs p { margin: 0; }
@@ -193,6 +196,6 @@ footer kbd.pill { height: 2.2rem; border-radius: 1.1rem; line-height: 1.9rem; }
 .dark :is(header, #settings) button:focus { background: #f4f3ef; color: #000; } .dark #settings button:focus span { color: #3d3c3a; }
 .dark #settings button.editing, .dark #settings button.editing span { color: #000; } .dark #settings button.editing { background: var(--orange); }
 .dark .sets .on { color: #000; } .dark #reset:focus .on { background: #000; color: #f4f3ef; border-color: #000; }
-.dark :is(#cast, #monitor):focus { background: var(--orange); } .dark footer .go > kbd:first-child { color: #000; border-color: var(--orange); }
+.dark nav .icon.live:focus { background: var(--orange); } .dark footer .go > kbd:first-child { color: #000; border-color: var(--orange); }
 .dark #tvs { background: #000; color: #f4f3ef; border-color: #f4f3ef; box-shadow: none; } .dark #tvs button { color: #f4f3ef; border-color: #f4f3ef; }
 .dark #tvs button:focus { background: #f4f3ef; color: #000; }

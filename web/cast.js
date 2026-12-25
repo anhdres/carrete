@@ -288,12 +288,17 @@ async function endCast(why = '') {
 
 /* ---------- the button and its list ---------- */
 const tvList = { open: false, found: [], message: '', searching: false, connecting: '' };
+// The buttons at the top are icons, which tell what they do when the mouse rests on them.
+function drawButton(b, icon, title, live = false) {
+  b.innerHTML = drawIcon(icon); b.classList.toggle('live', live);
+  b.title = title; b.setAttribute('aria-label', title);
+}
 function drawCast() {
   const b = $('cast');
-  b.hidden = !canCast() || !!casting?.screen;
-  b.innerHTML = drawTV(); b.classList.toggle('live', !!casting);
-  b.title = casting?.tv ? T.cast.on(casting.tv.name) : T.cast.button; b.setAttribute('aria-label', b.title);
-  drawWallButton();
+  b.hidden = !canCast();
+  b.disabled = !!casting?.screen;
+  drawButton(b, casting?.tv ? 'cast_connected' : 'cast', casting?.tv ? T.cast.on(casting.tv.name) : T.cast.button, !!casting?.tv);
+  drawWallButtons();
   if (tvList.open) drawTVs();
 }
 function drawTVs() {
