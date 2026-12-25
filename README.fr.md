@@ -8,7 +8,7 @@
 
 *Carrete* signifie « bobine » en espagnol. Ici, c’est le panier qui contient les diapositives.
 
-**[Télécharger Carrete](../../releases/latest)** · [Mise en service](#1-mise-en-service) · [Commencer la projection](#3-commencer-la-projection) · [Commandes](#4-pendant-la-projection) · [Sur un autre écran](#5-sur-un-autre-écran)
+**[Télécharger Carrete](../../releases/latest)** · **[Page officielle](https://anhdres.com/carrete/fr.html)** · [Mise en service](#1-mise-en-service) · [Commencer la projection](#3-commencer-la-projection) · [Commandes](#4-pendant-la-projection) · [Sur un autre écran](#5-sur-un-autre-écran)
 
 <img src="docs/slide-change.gif" width="100%" alt="Un cadre de lumière blanche sur le mur, puis deux diapositives qui se succèdent">
 
@@ -54,6 +54,19 @@ Pour le savoir, Carrete demande à GitHub le numéro de la dernière version à 
 8. **Ventilateur et moteur.** Ronronnent en arrière-plan.
 9. **Haut-parleur.** Diffuse le son de vos vidéos.
 
+### Les boutons du haut
+
+<img src="docs/buttons.png" width="100%" alt="Les six boutons en haut du menu, numérotés : un drapeau, un écran avec des ondes, un écran avec un signe plus, deux écrans, quatre coins et une prise barrée">
+
+1. **Drapeau.** Change la langue.
+2. **Écran avec des ondes.** Diffuse sur un téléviseur.
+3. **Écran avec un signe plus.** Projette sur un autre écran. Il apparaît lorsqu’un autre écran est branché.
+4. **Deux écrans.** Sépare la projection dans une autre fenêtre, puis les réunit.
+5. **Quatre coins.** Quitte le plein écran et y revient, comme <kbd>F11</kbd>.
+6. **Prise.** Éteint le projecteur et ferme le programme.
+
+Laissez la souris sur un bouton pour lire ce qu’il fait.
+
 ## 3. Commencer la projection
 
 <img src="docs/steps.png" width="100%" alt="Quatre étapes : un dossier devient une boîte ; un panier sort de la boîte ; une diapositive est soulevée du panier ouvert ; la barre d’espace allume la lampe">
@@ -92,7 +105,7 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 ### Projecteur ou moniteur relié par un câble
 
 1. Branchez-le. Dans les réglages d’affichage de Windows ou du Mac, choisissez d’étendre le bureau, et non de le dupliquer.
-2. Cliquez sur **Autre écran**, qui apparaît en haut du menu.
+2. Cliquez sur le bouton représentant un écran et un signe plus, qui apparaît en haut du menu.
 3. Pour permuter les écrans ou pour arrêter, cliquez de nouveau sur le même bouton.
 
 ### Téléviseur avec Chromecast
@@ -102,6 +115,14 @@ Les diapositives peuvent aller sur un téléviseur ou un projecteur tandis que l
 3. Pour arrêter, cliquez de nouveau sur le même bouton.
 
 L’image arrive un instant plus tard que sur l’ordinateur. Le son sort toujours de l’ordinateur, car c’est lui le projecteur, et il attend l’image. Si le signal Wi-Fi est faible, l’image perd un peu de détail ; un câble réseau, ou une place plus proche du routeur, améliore la réception. Si un Mac ne trouve aucun téléviseur, ouvrez **Réglages Système > Confidentialité et sécurité > Réseau local** et activez Carrete.
+
+### Appel vidéo ou enregistrement
+
+1. Cliquez sur le bouton représentant deux écrans, en haut du menu. Le menu et la projection se trouvent alors dans deux fenêtres, et la lampe s’allume.
+2. Dans l’appel vidéo, ou dans le programme d’enregistrement, partagez la fenêtre **Carrete : projection**. Vous dirigez la projection depuis le menu, que les autres ne voient pas.
+3. Pour réunir les fenêtres, cliquez de nouveau sur le même bouton.
+
+Les deux fenêtres peuvent être déplacées et agrandies, et la projection peut aller sur n’importe quel écran. <kbd>F11</kbd> met en plein écran la fenêtre au premier plan, puis la remet à sa place ; sur Mac, ce sont <kbd>Contrôle</kbd> <kbd>Commande</kbd> <kbd>F</kbd>. Si vous souhaitez que les autres entendent aussi le projecteur, partagez le son de l’ordinateur.
 
 ## 6. Boîtes et paniers
 
@@ -125,7 +146,7 @@ Les films défilent avec leur scintillement, leur grain et le cliquetis du moteu
 
 Chaque ligne du dessin mène à un réglage. Appuyez sur <kbd>↑</kbd> pour y monter, sur <kbd>Entrée</kbd> pour choisir celui que vous souhaitez modifier, sur <kbd>←</kbd> <kbd>→</kbd> pour moins ou plus, puis sur <kbd>Entrée</kbd> pour terminer. L’interrupteur en bas à gauche passe de vos propres réglages à ceux par défaut, et inversement.
 
-Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur **Éteindre**.
+Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur la prise, en haut à droite.
 
 ## 9. Soin de vos photos
 

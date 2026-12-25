@@ -8,7 +8,7 @@
 
 *Carrete* ist das spanische Wort für eine Spule. Hier ist damit das Magazin gemeint, das die Dias aufnimmt.
 
-**[Carrete herunterladen](../../releases/latest)** · [Vorbereitung](#1-vorbereitung) · [Vorführung starten](#3-vorführung-starten) · [Bedienung](#4-während-der-vorführung) · [Auf einem anderen Bildschirm](#5-auf-einem-anderen-bildschirm)
+**[Carrete herunterladen](../../releases/latest)** · **[Offizielle Seite](https://anhdres.com/carrete/de.html)** · [Vorbereitung](#1-vorbereitung) · [Vorführung starten](#3-vorführung-starten) · [Bedienung](#4-während-der-vorführung) · [Auf einem anderen Bildschirm](#5-auf-einem-anderen-bildschirm)
 
 <img src="docs/slide-change.gif" width="100%" alt="Ein weißes Lichtfeld an der Wand, danach wechseln zwei Dias nacheinander">
 
@@ -54,6 +54,19 @@ Dazu fragt Carrete bei jedem Start bei GitHub nach der Nummer der neuesten Versi
 8. **Lüfter und Motor.** Brummen im Hintergrund.
 9. **Lautsprecher.** Gibt den Ton Ihrer Videos wieder.
 
+### Die Tasten oben
+
+<img src="docs/buttons.png" width="100%" alt="Die sechs Tasten oben im Menü, nummeriert: eine Flagge, ein Bildschirm mit Wellen, ein Bildschirm mit Pluszeichen, zwei Bildschirme, vier Ecken und ein durchgestrichener Stecker">
+
+1. **Flagge.** Wechselt die Sprache.
+2. **Bildschirm mit Wellen.** Überträgt auf einen Fernseher.
+3. **Bildschirm mit Pluszeichen.** Projiziert auf einen anderen Monitor. Die Taste erscheint, wenn ein weiterer angeschlossen ist.
+4. **Zwei Bildschirme.** Legt die Projektion in ein eigenes Fenster und vereint beide wieder.
+5. **Vier Ecken.** Beendet das Vollbild und kehrt dorthin zurück, wie <kbd>F11</kbd>.
+6. **Stecker.** Schaltet den Projektor aus und beendet das Programm.
+
+Halten Sie die Maus über eine Taste, um zu lesen, was sie tut.
+
 ## 3. Vorführung starten
 
 <img src="docs/steps.png" width="100%" alt="Vier Schritte: Ein Ordner wird zum Kasten; ein Magazin kommt aus dem Kasten; ein Dia wird aus dem offenen Magazin gehoben; die Leertaste schaltet die Lampe ein">
@@ -92,7 +105,7 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 ### Projektor oder Monitor mit Kabel
 
 1. Schließen Sie das Gerät an. Wählen Sie in den Anzeigeeinstellungen von Windows oder des Mac, dass der Schreibtisch erweitert und nicht dupliziert wird.
-2. Klicken Sie auf **Anderer Monitor**. Die Taste erscheint oben im Menü.
+2. Klicken Sie auf die Taste mit Bildschirm und Pluszeichen. Sie erscheint oben im Menü.
 3. Um die Bildschirme zu tauschen oder die Projektion zu beenden, klicken Sie erneut auf dieselbe Taste.
 
 ### Fernseher mit Chromecast
@@ -102,6 +115,14 @@ Die Dias können auf einem Fernseher oder Projektor erscheinen, während das Men
 3. Zum Beenden klicken Sie erneut auf dieselbe Taste.
 
 Das Bild kommt einen Augenblick später an als auf dem Computer. Der Ton kommt weiterhin aus dem Computer, denn er ist der Projektor, und wartet auf das Bild. Bei schwachem WLAN verliert das Bild etwas an Schärfe; ein Netzwerkkabel oder ein Platz näher am Router hilft. Findet ein Mac keinen Fernseher, öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und schalten Sie Carrete ein.
+
+### Videoanruf oder Aufnahme
+
+1. Klicken Sie oben im Menü auf die Taste mit zwei Bildschirmen. Menü und Projektion stehen nun in zwei Fenstern, und die Lampe geht an.
+2. Geben Sie im Videoanruf oder im Aufnahmeprogramm das Fenster **Carrete: Projektion** frei. Sie steuern die Vorführung vom Menü aus, das die anderen nicht sehen.
+3. Um die Fenster wieder zu vereinen, klicken Sie erneut auf dieselbe Taste.
+
+Beide Fenster lassen sich verschieben und vergrößern, und die Projektion kann auf jeden Bildschirm. <kbd>F11</kbd> bringt das vordere Fenster ins Vollbild und beim nächsten Druck zurück; auf dem Mac sind es <kbd>Control</kbd> <kbd>Command</kbd> <kbd>F</kbd>. Sollen die anderen auch den Projektor hören, geben Sie den Ton des Computers mit frei.
 
 ## 6. Kästen und Magazine
 
@@ -125,7 +146,7 @@ Filme laufen mit Flackern, Korn und dem Rattern des Motors. Zwei Videos hinterei
 
 Jede Linie der Zeichnung führt zu einer Einstellung. Drücken Sie <kbd>↑</kbd>, um zu ihnen zu gelangen, <kbd>Enter</kbd> auf der gewünschten Einstellung, <kbd>←</kbd> <kbd>→</kbd> für weniger oder mehr, und <kbd>Enter</kbd> zum Abschließen. Der Schalter unten links wechselt zwischen Ihren eigenen Einstellungen und dem Standard.
 
-Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie auf **Ausschalten**.
+Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie oben rechts auf den Stecker.
 
 ## 9. Umgang mit Ihren Fotos
 

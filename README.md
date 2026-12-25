@@ -8,7 +8,7 @@
 
 *Carrete* is Spanish for a reel or spool. Here, it is the tray that holds the slides.
 
-**[Download Carrete](../../releases/latest)** · [Setting up](#1-setting-up) · [Starting the show](#3-starting-the-show) · [Controls](#4-during-the-show) · [On another screen](#5-on-another-screen)
+**[Download Carrete](../../releases/latest)** · **[Official page](https://anhdres.com/carrete/)** · [Setting up](#1-setting-up) · [Starting the show](#3-starting-the-show) · [Controls](#4-during-the-show) · [On another screen](#5-on-another-screen)
 
 <img src="docs/slide-change.gif" width="100%" alt="A white frame of light on the wall, then two slides changing one after the other">
 
@@ -54,6 +54,19 @@ To know this, Carrete asks GitHub for the number of the latest version each time
 8. **Fan and motor.** Hum in the background.
 9. **Loudspeaker.** Plays the sound of your videos.
 
+### The buttons at the top
+
+<img src="docs/buttons.png" width="100%" alt="The six buttons at the top of the menu, numbered: a flag, a screen with waves, a screen with a plus sign, two screens, four corners and a plug crossed out">
+
+1. **Flag.** Changes the language.
+2. **Screen with waves.** Casts to a television.
+3. **Screen with a plus sign.** Projects on another screen. It appears when another one is connected.
+4. **Two screens.** Puts the projection in its own window, and joins the two again.
+5. **Four corners.** Leaves the full screen and returns to it, as <kbd>F11</kbd> does.
+6. **Plug.** Switches off the projector and closes the program.
+
+Rest the mouse on a button to read what it does.
+
 ## 3. Starting the show
 
 <img src="docs/steps.png" width="100%" alt="Four steps: a folder becomes a box; a tray comes out of the box; a slide is lifted from the open tray; the space bar turns on the lamp">
@@ -92,7 +105,7 @@ The slides can go to a television or to a projector while the menu stays on your
 ### Projector or monitor connected with a cable
 
 1. Connect it. In the display settings of Windows or the Mac, choose to extend the desktop, not to duplicate it.
-2. Press **Other screen**, which appears at the top of the menu.
+2. Press the button with a screen and a plus sign, which appears at the top of the menu.
 3. To swap the screens or to stop, press the same button again.
 
 ### Television with Chromecast
@@ -102,6 +115,14 @@ The slides can go to a television or to a projector while the menu stays on your
 3. To stop, press the same button again.
 
 The picture arrives a moment later than on the computer. The sound still comes out of the computer, because that is the projector, and it waits for the picture. With a weak Wi-Fi signal the picture loses some detail; a network cable, or being closer to the router, helps. If a Mac finds no television, look in **System Settings > Privacy & Security > Local Network** and turn on Carrete.
+
+### Video call or recording
+
+1. Press the button with two screens, at the top of the menu. The menu and the projection are now in two windows, and the lamp comes on.
+2. In the video call, or in the program you record with, share the window **Carrete: projection**. You run the show from the menu, which the others do not see.
+3. To join them again, press the same button.
+
+Both windows can be moved and made larger, and the projection can go to any screen. <kbd>F11</kbd> takes the window in front to the full screen, and pressed again puts it back; on the Mac it is <kbd>Control</kbd> <kbd>Command</kbd> <kbd>F</kbd>. If you want the others to hear the projector too, share the sound of the computer.
 
 ## 6. Boxes and trays
 
@@ -125,7 +146,7 @@ Films run with flicker, grain and the rattle of the motor. Two videos in a row r
 
 Each line of the drawing leads to a setting. Press <kbd>↑</kbd> to go up to them, <kbd>Enter</kbd> on the one you wish to change, <kbd>←</kbd> <kbd>→</kbd> for less or more, and <kbd>Enter</kbd> to finish. The switch at the lower left goes from your own settings to the default ones and back.
 
-To close the program, press <kbd>Esc</kbd> twice, or press **Switch off**.
+To close the program, press <kbd>Esc</kbd> twice, or press the plug, at the top right.
 
 ## 9. Care of your photos
 
