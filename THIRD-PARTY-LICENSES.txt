@@ -209,6 +209,9 @@ SOFTWARE.
 purego, in the Mac version
 https://github.com/ebitengine/purego  (Apache License 2.0)
 Part of it comes from the Go runtime, under the license of Go above.
+
+Material Symbols, by Google: the icons of the buttons in web/drawing.js
+https://github.com/google/material-design-icons  (Apache License 2.0)
 ==============================================================================
 
 Apache License

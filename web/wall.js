@@ -3,12 +3,25 @@
 // With two screens, the slides go to the other one, in a window of their own, and the menu stays on this one in the
 // dark, as when casting (cast.js). The window is only a canvas (wall.html): this page draws on it. The program
 // puts it on its screen when it opens (shell_windows.go, shell_darwin.go).
-let screens = 1, wallOpening = false;
+// The same window can also stand apart, with a frame, on any screen: to share it in a video call, or to record it, while
+// the menu stays in another one. `screens` is 0 where the windows are not the program's own, as in a browser.
+let screens = 1, wallOpening = false, full = true;
 
-async function startWall() {
+const framed = () => !full;                      // the menu is in a window with a frame, not all over its screen
+function setFull(yes) { full = yes; document.body.classList.toggle('framed', !yes); }
+// `how` is explained in main.go.
+async function arrange(how) {
+  try { setFull(await api('monitor', { do: how, title: T.apart.title })); } catch (e) { console.warn(e); }
+  drawCast();
+}
+const fullKey = e => screens > 0 && (e.key === 'F11' || (MAC && e.metaKey && e.ctrlKey && e.code === 'KeyF'));
+const toggleFull = () => arrange(full ? 'window' : 'full');
+
+async function startWall(apart = false) {
   if (casting || wallOpening || quitting) return;
   wallOpening = true;
-  const w = open('wall.html', 'wall', 'popup');
+  if (apart) await arrange('apart');             // before the window opens, for the program to know what it is for
+  const w = open('wall.html', 'wall', 'popup,width=960,height=540');
   let canvas = null;
   try {
     for (const begin = now(); !canvas; await sleep(.03)) {
@@ -16,7 +29,7 @@ async function startWall() {
       if (w.document?.readyState === 'complete') canvas = w.document.getElementById('wall');
     }
     await lampOut();
-    const c = { screen: w, wall: new Renderer(canvas), askedAt: 0, pictures: 0 };
+    const c = { screen: w, apart, wall: new Renderer(canvas), askedAt: 0, pictures: 0 };
     renderer = c.wall; casting = c;
     listenToWall(c);
     document.body.classList.add('dark');
@@ -24,7 +37,7 @@ async function startWall() {
     console.warn(e); wallNote(e);
     w?.close();
     wallOpening = false;
-    return api('monitor', { do: 'whole' });      // at least the whole program goes there
+    return arrange(apart ? 'together' : 'whole');      // at least the whole program goes there
   }
   wallOpening = false;
   drawCast(); toShelf();
@@ -54,8 +67,8 @@ async function checkWall(c) {
     await sleep(.2);
     const seen = await api('wall', { wake: false }).catch(() => -1);
     wallNote('drawn', Math.round(drawn), 'seen', seen, 'pictures asked for there', pictures, w.document.visibilityState, 'size', w.innerWidth, w.innerHeight, c.copy ? 'copied' : 'direct', 'lost', c.wall.gl.isContextLost());
-    if (seen < 0 || (drawn > 40 && seen > drawn / 4)) return;
-    if (drawn <= 40 || state === 'out') continue;             // too dark to tell
+    if (seen < 0 ? !c.apart : drawn > 40 && seen > drawn / 4) return;
+    if (seen < 0 || drawn <= 40 || state === 'out') continue;             // too dark to tell, or another window is in front of it
     const way = ways.shift();
     if (!way) return;
     await way();
@@ -92,17 +105,33 @@ function listenToWall(c) {
   // The keyboard and the mouse do the same there, if someone clicks on it.
   w.addEventListener('keydown', e => {
     e.preventDefault();
+    if (c.apart && fullKey(e)) { if (!e.repeat) arrange('wallfull'); return; }
     const { key, code, repeat, altKey, ctrlKey, metaKey } = e;
     (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, code, repeat, altKey, ctrlKey, metaKey, bubbles: true, cancelable: true }));
   });
   w.addEventListener('mousedown', e => {
     e.preventDefault();
-    if (!projecting()) return;
+    if (!projecting() || (c.apart && now() - c.focusedAt < .3)) return;      // the click that brings the window to the front does nothing else
     if (e.button === 2 || (MAC && e.ctrlKey)) passSlide(1); else if (e.button === 0) passSlide(-1);
   });
   w.addEventListener('wheel', e => { if (on) turnFocus(MAC ? -notches(e) : e.deltaY < 0 ? 1 : -1); }, { passive: true });
   w.addEventListener('contextmenu', e => e.preventDefault());
+  c.focusedAt = 0;
+  w.addEventListener('focus', () => { c.focusedAt = now(); });
+  hideCursor(w, () => c.apart);
 }
+// In a window with a frame the mouse has to be seen, but not while it rests.
+function hideCursor(w, when) {
+  let timer = 0;
+  const { classList } = w.document.body;
+  classList.add('resting');
+  w.addEventListener('mousemove', () => {
+    clearTimeout(timer);
+    classList.toggle('resting', !when());
+    timer = setTimeout(() => classList.add('resting'), 2000);
+  });
+}
+hideCursor(window, framed);
 // Called after each picture of this screen.
 function tendWall() {
   const c = casting;
@@ -122,27 +151,36 @@ async function endWall() {
   c.screen.close();
   if (tvList.open) { tvList.open = false; $('tvs').hidden = true; }
   drawCast(); showShelf();
+  if (c.apart) arrange('together');
 }
 addEventListener('pagehide', () => casting?.screen?.close());
 
-/* ---------- its button, and the list that hangs from it while it projects ---------- */
-function drawWallButton() {
-  const b = $('monitor');
-  b.hidden = !casting?.screen && (screens < 2 || !!casting);
-  b.classList.toggle('live', !!casting?.screen);
-  b.title = casting?.screen ? T.wall.on : T.wall.button;
+/* ---------- the buttons, and the list that hangs from it while it projects ---------- */
+const covering = () => !!casting?.screen && !casting.apart;      // it fills another screen
+function drawWallButtons() {
+  const there = covering(), apart = !!casting?.apart;
+  $('monitor').hidden = !there && screens < 2;
+  $('split').hidden = $('full').hidden = !screens;
+  $('monitor').disabled = $('split').disabled = !!casting?.tv;
+  drawButton($('monitor'), 'display_add', there ? T.wall.on : T.wall.button, there);
+  drawButton($('split'), 'tv_displays', apart ? T.apart.on : T.apart.button, apart);
+  drawButton($('full'), full ? 'fullscreen_exit' : 'fullscreen', T.full[full ? 1 : 0]);
 }
 const wallButtons = () => [['swap', T.wall.swap], ...(screens > 2 ? [['next', T.wall.next]] : []), ['stop', T.wall.stop]];
 function wallChoice(id) {
-  if (id !== 'stop') return api('monitor', { do: id }).catch(e => console.warn(e));
+  if (id !== 'stop') return arrange(id);
   closeTVs();
   endWall();
 }
-$('monitor').onclick = () => { if (!casting) startWall(); else if (tvList.open) closeTVs(); else openTVs(); };
+// With the projection up already, each of the two buttons only takes it to its own place: the lamp stays lit.
+function moveWall(apart) { casting.apart = apart; arrange(apart ? 'apart' : 'other'); }
+$('split').onclick = () => { if (!casting) startWall(true); else if (casting.apart) endWall(); else moveWall(true); };
+$('full').onclick = toggleFull;
+$('monitor').onclick = () => { if (!casting) startWall(); else if (casting.apart) moveWall(false); else if (tvList.open) closeTVs(); else openTVs(); };
 // A projector can be plugged in, or out, at any time.
 async function countScreens() {
   const n = await api('screens').catch(() => screens);
   if (n === screens) return;
   screens = n;
-  if (screens < 2 && casting?.screen) endWall(); else drawCast();
+  if (screens < 2 && covering()) endWall(); else drawCast();
 }

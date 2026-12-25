@@ -1,7 +1,7 @@
 package main
 
-// The second window, with the projection on another screen. The page opens it as any page opens a window
-// (web/wall.js), and here it gets one that covers a screen, instead of the browser's own.
+// The second window, with the projection on another screen or in a window with a frame. The page opens it as any page
+// opens a window (web/wall.js), and here it gets one of ours, instead of the browser's own.
 
 import (
 	"log"
@@ -29,10 +29,16 @@ var (
 	getWindowRect    = user32.NewProc("GetWindowRect")
 	isWindowVisible  = user32.NewProc("IsWindowVisible")
 	getStockObject   = gdi32.NewProc("GetStockObject")
+	getClassLongPtr  = user32.NewProc("GetClassLongPtrW")
+	setWindowText    = user32.NewProc("SetWindowTextW")
+	getAncestor      = user32.NewProc("GetAncestor")
+	windowFromPoint  = user32.NewProc("WindowFromPoint")
+	dwmapi           = windows.NewLazySystemDLL("dwmapi.dll")
+	setAttribute     = dwmapi.NewProc("DwmSetWindowAttribute")
 )
 
 type wall struct {
-	hwnd       uintptr
+	frame
 	controller *comObject
 }
 
@@ -50,6 +56,7 @@ const (
 	envCreateController  = 3 // ICoreWebView2Environment
 	controllerPutVisible = 4 // ICoreWebView2Controller
 	controllerBounds     = 6 // ICoreWebView2Controller
+	controllerFocus      = 12
 	controllerMoved      = 23
 	controllerClose      = 24
 	controllerGetWebView = 25
@@ -60,8 +67,12 @@ const (
 	wmSize               = 0x05
 	wmMove               = 0x03
 	wmClose              = 0x10
+	wmSetFocus           = 0x07
 	wmMouseActivate      = 0x21
 	wmDisplayChange      = 0x7E
+	wmTitleButtonDown    = 0xA1 // WM_NCLBUTTONDOWN
+	wmExitSizeMove       = 0x232
+	wmDPIChanged         = 0x2E0
 	maNoActivate         = 3
 )
 
@@ -126,9 +137,21 @@ func (s *winShell) listen() {
 			time.AfterFunc(2*time.Second, s.Quit)
 			return 0
 		case wmDisplayChange:
-			s.w.Dispatch(s.fullscreen)
+			s.w.Dispatch(func() {
+				if !s.menu.windowed {
+					s.fullscreen()
+				}
+			})
+		case wmDPIChanged:
+			s.menu.scaled(lp)
+			return 0
+		case wmExitSizeMove: // while a window is dragged, what is dispatched has to wait for the next time
+			s.w.Dispatch(func() {})
 		}
 		r, _, _ := callWindowProc.Call(before, hwnd, msg, wp, lp)
+		if msg == wmTitleButtonDown { // the library takes the keyboard away from the page
+			inner.Focus()
+		}
 		return r
 	}))
 }
@@ -144,7 +167,7 @@ type windowClass struct {
 
 var wallClass *uint16
 
-func (s *winShell) newWallWindow(r rect) uintptr {
+func (s *winShell) newWallWindow(r rect) uintptr { // out of sight still
 	if wallClass == nil {
 		wallClass, _ = windows.UTF16PtrFromString("CarreteWall")
 		black, _, _ := getStockObject.Call(4)
@@ -157,21 +180,32 @@ func (s *winShell) newWallWindow(r rect) uintptr {
 					w.controller.call(controllerMoved)
 				case wmDisplayChange:
 					s.w.Dispatch(func() {
-						if ms := monitors(); s.wall == w && len(ms) > 1 {
+						if ms := monitors(); s.wall == w && !w.windowed && len(ms) > 0 {
 							cover(hwnd, ms[monitorOf(hwnd, ms)].r)
 						}
 					})
-				case wmClose:
-					s.w.Dispatch(func() { s.closeWall(w) })
+				case wmSetFocus:
+					w.controller.call(controllerFocus, 0)
+					return 0
+				case wmDPIChanged:
+					w.scaled(lp)
+					return 0
+				case wmExitSizeMove:
+					s.w.Dispatch(func() {})
+				case wmClose: // the page puts out the lamp first, unless it is stuck
+					s.w.Eval("endWall()")
+					time.AfterFunc(3*time.Second, func() { s.w.Dispatch(func() { s.closeWall(w) }) })
 					return 0
 				}
 			}
-			if msg == wmMouseActivate { // the keyboard stays with the menu
+			if msg == wmMouseActivate && !s.apart { // the keyboard stays with the menu
 				return maNoActivate
 			}
 			v, _, _ := defWindowProc.Call(hwnd, msg, wp, lp)
 			return v
 		})}
+		c.icon, _, _ = getClassLongPtr.Call(s.hwnd, ^uintptr(13))      // GCLP_HICON
+		c.iconSmall, _, _ = getClassLongPtr.Call(s.hwnd, ^uintptr(33)) // GCLP_HICONSM
 		c.size = uint32(unsafe.Sizeof(c))
 		registerClass.Call(uintptr(unsafe.Pointer(&c)))
 	}
@@ -179,7 +213,22 @@ func (s *winShell) newWallWindow(r rect) uintptr {
 	hwnd, _, _ := createWindow.Call(0x08000000, // WS_EX_NOACTIVATE
 		uintptr(unsafe.Pointer(wallClass)), uintptr(unsafe.Pointer(title)), 0x82000000, // WS_POPUP | WS_CLIPCHILDREN
 		uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0, 0, 0, 0)
+	dark := uint32(1)
+	setAttribute.Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4) // DWMWA_USE_IMMERSIVE_DARK_MODE
 	return hwnd
+}
+
+// show brings the window up without giving it the keyboard. With a frame it is listed like any other: in the taskbar,
+// and among the ones that can be shared or recorded.
+func (w *wall) show(framed bool, title string) {
+	if framed {
+		showWindow.Call(w.hwnd, 0)
+		kind := int32(-20)                                    // GWL_EXSTYLE
+		setWindowLong.Call(w.hwnd, uintptr(kind), 0x00040000) // WS_EX_APPWINDOW
+		t, _ := windows.UTF16PtrFromString(title)
+		setWindowText.Call(w.hwnd, uintptr(unsafe.Pointer(t)))
+	}
+	showWindow.Call(w.hwnd, 4)
 }
 
 func (w *wall) fill() {
@@ -234,7 +283,14 @@ func (w *wall) brightness() int {
 	sum, n := 0, 0
 	for i := int32(3); i <= 7; i++ {
 		for j := int32(3); j <= 7; j++ {
-			c, _, _ := getPixel.Call(dc, uintptr(r.L+(r.R-r.L)*i/10), uintptr(r.T+(r.B-r.T)*j/10))
+			x, y := r.L+(r.R-r.L)*i/10, r.T+(r.B-r.T)*j/10
+			if w.windowed {
+				there, _, _ := windowFromPoint.Call(uintptr(uint32(x)) | uintptr(uint32(y))<<32)
+				if root, _, _ := getAncestor.Call(there, 2); root != w.hwnd { // another window is in front of it
+					return -1
+				}
+			}
+			c, _, _ := getPixel.Call(dc, uintptr(x), uintptr(y))
 			if uint32(c) == 0xFFFFFFFF {
 				continue
 			}
@@ -254,16 +310,21 @@ func (w *wall) brightness() int {
 func (s *winShell) openWall(args *comObject) {
 	args.call(requestPutHandled, 1)
 	ms := monitors()
-	if len(ms) < 2 || s.wall != nil {
+	if len(ms) == 0 || (len(ms) < 2 && !s.apart) || s.wall != nil {
 		return
 	}
-	w := &wall{hwnd: s.newWallWindow(ms[(monitorOf(s.hwnd, ms)+1)%len(ms)].r)}
+	at := monitorOf(s.hwnd, ms)
+	w := &wall{frame: frame{hwnd: s.newWallWindow(ms[(at+1)%len(ms)].r), last: s.wallLast}}
 	if w.hwnd == 0 {
 		log.Println("no window for the other screen")
 		return
 	}
 	s.wall = w
-	showWindow.Call(w.hwnd, 4) // without taking the keyboard; a page made in a hidden window may never draw
+	if s.apart {
+		_, r := sideBySide(ms[at])
+		w.window(r)
+	}
+	w.show(s.apart, s.wallTitle) // a page made in a hidden window may never draw
 	var deferral *comObject
 	args.call(comAddRef)
 	args.call(requestGetDeferral, uintptr(unsafe.Pointer(&deferral)))
@@ -317,6 +378,11 @@ func (s *winShell) closeWall(w *wall) {
 		return
 	}
 	s.wall = nil
+	if w.windowed {
+		s.wallLast = w.placed()
+	} else {
+		s.wallLast = w.last
+	}
 	if w.controller != nil {
 		w.controller.call(controllerClose)
 		w.controller.call(comRelease)

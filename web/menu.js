@@ -331,7 +331,7 @@ function speak() {
   document.documentElement.lang = T.code;
   $('lang').innerHTML = drawFlag(T.code);
   $('lang').title = `${T.language}: ${T.name}`; $('lang').setAttribute('aria-label', $('lang').title);
-  for (const [id, text] of [['monitor', T.screen], ['quit', T.quit]]) $(id).textContent = text;
+  drawButton($('quit'), 'power_off', T.quit);
   drawPick(); drawUpdate(); drawCast();
   for (const [id, text] of [['manual', T.settings], ['shelf', T.boxes], ['boxes', T.trays], ['tray', T.slides]]) $(id).setAttribute('aria-label', text);
   for (const [name, text] of [['lamp', T.light], ['change', T.changer]]) {
@@ -362,7 +362,7 @@ let editing = null, column = null;                // `column`: where to go back 
 const LEFT = ['dust', 'scratches', 'edges', 'auto', 'reset'], RIGHT = ['warm', 'breathe', 'change', 'fan', 'clip'];
 const stop = id => document.querySelector(`[data-set="${id}"]`) || $(id);
 const stopId = el => el?.dataset?.set || el?.id;
-const topRow = () => [...document.querySelectorAll('header button:not([hidden])')];
+const topRow = () => [...document.querySelectorAll('header button:not([hidden], :disabled)')];
 const onStop = () => !!document.activeElement?.closest('header, #settings');
 function toShelf() { document.activeElement?.blur(); legend(); }
 function edit(id) {
@@ -384,7 +384,7 @@ function moveStop(dx, dy) {
     return;
   }
   const id = stopId(el), col = LEFT.includes(id) ? LEFT : RIGHT, n = col.indexOf(id);
-  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : $('cast').hidden ? $('lang') : $('cast')).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
+  if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : row.find(b => b.matches('#lang ~ *'))).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
   else stop((dx > 0 ? RIGHT : LEFT)[n]).focus();
 }
 function legend() {
@@ -399,7 +399,7 @@ function legend() {
   const [title, next, previous, focus] = T.lit, also = mouse => padNames || casting ? [] : [mouse];      // casting, a click is for the menu
   $('keys').innerHTML = (editing ? [k(sides, T.level), k([act, esc], T.done)]
     : on === $('quit') ? [lamp(go), k([act, esc], T.leave), k(arrows, T.move)]
-    : onStop() ? [lamp(go), k(arrows, T.move), k([act], on.dataset.set ? T.edit : T.press), back]
+    : onStop() ? [lamp(go), k(arrows, T.move), k([act], on.dataset.set ? T.edit : on.matches('nav .icon') ? on.title : T.press), back]
     : !cars.length ? [lamp(go, act), k(up, T.toSettings)]
     : opened ? [lamp(T.lightUp), k(sides, T.pickSlide), k([act], T.close), k(turns, T.turn), k(up, T.toSettings)]
     : [lamp(T.lightUp), k(sides, T.pickTray), k([act], T.open), k(turns, T.turn), k(up, T.toSettings)]).join('')
@@ -551,7 +551,7 @@ $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.si
   try { renderer = desk = new Renderer($('screen')); }
   catch (e) { $('home').textContent = T.noDrawing + e.message; $('pick').disabled = true; return; }
   const init = await api('init');
-  screens = init.monitors;
+  screens = init.monitors; setFull(init.full);
   if (init.settings?.v === 2) settings = { ...settings, ...init.settings };
   if (Object.keys(FACTORY).every(k => settings[k] === FACTORY[k])) settings.factory = 1;   // nothing of their own yet
   inUse = settings.factory ? FACTORY : settings;

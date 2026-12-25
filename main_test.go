@@ -41,3 +41,19 @@ func TestScan(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+// The windows that stand apart have to fit in any screen, without covering each other.
+func TestSpots(t *testing.T) {
+	for _, screen := range [][2]float64{{1366, 728}, {1920, 1040}, {3840, 2080}, {1080, 1880}, {3440, 1400}} {
+		w, h := screen[0], screen[1]
+		menu, wall := apartSpots(w, h)
+		for _, s := range []spot{menu, wall, middleSpot(w, h)} {
+			if s.x < 0 || s.y < 0 || s.x+s.w > w+.01 || s.y+s.h > h+.01 || s.w < 300 || s.h < 200 {
+				t.Errorf("%v does not fit in %v", s, screen)
+			}
+		}
+		if menu.x+menu.w > wall.x+.01 {
+			t.Errorf("in %v one covers the other", screen)
+		}
+	}
+}

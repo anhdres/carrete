@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unsafe"
@@ -28,6 +29,9 @@ var (
 	setWindowLong       = user32.NewProc("SetWindowLongW")
 	setWindowPos        = user32.NewProc("SetWindowPos")
 	setForeground       = user32.NewProc("SetForegroundWindow")
+	getMonitorInfo      = user32.NewProc("GetMonitorInfoW")
+	getWindowPlacement  = user32.NewProc("GetWindowPlacement")
+	setWindowPlacement  = user32.NewProc("SetWindowPlacement")
 	messageBox          = user32.NewProc("MessageBoxW")
 	coCreateInstance    = ole32.NewProc("CoCreateInstance")
 	coInitializeEx      = ole32.NewProc("CoInitializeEx")
@@ -64,14 +68,21 @@ type winShell struct {
 	w    webview2.WebView // nil when running in the browser
 	hwnd uintptr
 	env  *comObject // what makes pages for windows
-	wall *wall      // the projection on another screen, if there is one (wall_windows.go)
-	quit chan struct{}
-	once sync.Once
+	menu frame      // the main window
+	wall *wall      // the projection in a window of its own, if there is one (wall_windows.go)
+	full atomic.Bool
+
+	apart     bool      // the projection's window has a frame, and is not there to cover another screen
+	wasWindow bool      // whether the menu was in a window before that
+	wallTitle string    // of the window with a frame
+	wallLast  placement // where that window was the last time
+	quit      chan struct{}
+	once      sync.Once
 }
 
 func (s *winShell) Monitors() int {
 	if s.w == nil {
-		return 1
+		return 0
 	}
 	return len(monitors())
 }
@@ -90,34 +101,91 @@ func logTo() {
 	}
 }
 
-func (s *winShell) Arrange(how string) {
-	if s.w != nil {
-		s.w.Dispatch(func() { s.arrange(how) })
+func (s *winShell) Full() bool { return s.full.Load() }
+
+func (s *winShell) Arrange(how, title string) {
+	if s.w == nil {
+		return
+	}
+	done := make(chan struct{})
+	s.w.Dispatch(func() {
+		defer close(done)
+		s.wallTitle = title
+		s.arrange(how)
+		s.full.Store(!s.menu.windowed)
+	})
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
 	}
 }
 
 func (s *winShell) arrange(how string) {
 	ms := monitors()
-	if len(ms) < 2 {
+	if len(ms) == 0 {
 		return
 	}
 	at := monitorOf(s.hwnd, ms)
-	if s.wall == nil {
-		if how == "whole" {
-			cover(s.hwnd, ms[(at+1)%len(ms)].r)
-		}
-		return
-	}
-	wall := monitorOf(s.wall.hwnd, ms)
+	next := ms[(at+1)%len(ms)]
 	switch how {
-	case "swap":
-		cover(s.wall.hwnd, ms[at].r)
-		cover(s.hwnd, ms[wall].r)
-	case "next":
-		for wall = (wall + 1) % len(ms); wall == at; {
-			wall = (wall + 1) % len(ms)
+	case "window":
+		s.menu.window(middle(ms[at]))
+	case "full":
+		s.menu.cover(ms[at].r)
+	case "whole":
+		if s.wall == nil {
+			s.menu.cover(next.r)
 		}
-		cover(s.wall.hwnd, ms[wall].r)
+	case "apart":
+		s.apart, s.wasWindow = true, s.menu.windowed
+		if s.wall == nil {
+			menu, _ := sideBySide(ms[at])
+			s.menu.window(menu)
+			break
+		}
+		s.wall.show(true, s.wallTitle)
+		s.wall.window(middle(ms[monitorOf(s.wall.hwnd, ms)]))
+		s.menu.window(middle(ms[at]))
+	case "together":
+		s.apart = false
+		if !s.wasWindow {
+			s.menu.cover(ms[at].r)
+		}
+	}
+	if s.wall != nil && len(ms) > 1 {
+		wall := monitorOf(s.wall.hwnd, ms)
+		switch how {
+		case "other":
+			s.apart = false
+			to := ms[wall]
+			if wall == at {
+				to = next
+			}
+			s.wall.cover(to.r)
+			if !s.wasWindow {
+				s.menu.cover(ms[at].r)
+			}
+		case "swap":
+			s.wall.cover(ms[at].r)
+			if s.menu.windowed {
+				s.menu.move(middle(ms[wall]))
+			} else {
+				s.menu.cover(ms[wall].r)
+			}
+		case "next":
+			for wall = (wall + 1) % len(ms); wall == at; {
+				wall = (wall + 1) % len(ms)
+			}
+			s.wall.cover(ms[wall].r)
+		}
+	}
+	if s.wall != nil && how == "wallfull" {
+		if s.wall.windowed {
+			s.wall.cover(ms[monitorOf(s.wall.hwnd, ms)].r)
+		} else {
+			s.wall.window(middle(ms[monitorOf(s.wall.hwnd, ms)]))
+		}
+		return // the keyboard stays there
 	}
 	setForeground.Call(s.hwnd)
 }
@@ -140,11 +208,100 @@ func cover(hwnd uintptr, r rect) {
 	setWindowPos.Call(hwnd, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0x0020|0x0010|0x0004)
 }
 
-// fullscreen covers the monitor the window is on.
+// fullscreen covers the monitor the main window is on.
 func (s *winShell) fullscreen() {
 	if ms := monitors(); len(ms) > 0 {
-		cover(s.hwnd, ms[monitorOf(s.hwnd, ms)].r)
+		s.menu.cover(ms[monitorOf(s.hwnd, ms)].r)
 	}
+}
+
+// frame is a window that covers a monitor or, if windowed, has a title bar and a border.
+type frame struct {
+	hwnd     uintptr
+	windowed bool
+	last     placement // where it was when it last had a border
+}
+
+// placement is a WINDOWPLACEMENT.
+type placement struct {
+	size, flags, show      uint32
+	minX, minY, maxX, maxY int32
+	normal                 rect
+}
+
+func (f *frame) placed() placement {
+	p := placement{size: uint32(unsafe.Sizeof(placement{}))}
+	if ok, _, _ := getWindowPlacement.Call(f.hwnd, uintptr(unsafe.Pointer(&p))); ok == 0 {
+		return placement{}
+	}
+	if p.show == 2 { // minimized
+		p.show = 1
+	}
+	return p
+}
+
+func (f *frame) cover(r rect) {
+	if f.windowed {
+		f.last, f.windowed = f.placed(), false
+	}
+	cover(f.hwnd, r)
+}
+
+// window gives it a border, and takes it to where it was the last time or else to r.
+func (f *frame) window(r rect) {
+	if f.windowed {
+		return
+	}
+	f.windowed = true
+	style, look := int32(-16), uintptr(0x02CF0000) // WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN
+	if visible, _, _ := isWindowVisible.Call(f.hwnd); visible != 0 {
+		look |= 0x10000000
+	}
+	setWindowLong.Call(f.hwnd, uintptr(style), look)
+	flags := uintptr(0x0020 | 0x0010 | 0x0004) // SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOZORDER
+	if f.last.size != 0 {
+		setWindowPlacement.Call(f.hwnd, uintptr(unsafe.Pointer(&f.last)))
+		flags |= 0x0001 | 0x0002 // SWP_NOSIZE | SWP_NOMOVE
+	}
+	setWindowPos.Call(f.hwnd, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), flags)
+}
+
+// move takes a window with a border somewhere else.
+func (f *frame) move(r rect) {
+	f.windowed, f.last = false, placement{}
+	f.window(r)
+}
+
+// scaled answers WM_DPICHANGED: the window came to a monitor of another scale, and is told its new size.
+func (f *frame) scaled(lp uintptr) {
+	if f.windowed {
+		r := *(**rect)(unsafe.Pointer(&lp))
+		setWindowPos.Call(f.hwnd, 0, uintptr(r.L), uintptr(r.T), uintptr(r.R-r.L), uintptr(r.B-r.T), 0x0010|0x0004)
+	}
+}
+
+// workArea is what the taskbar leaves free.
+func (m monitor) workArea() rect {
+	info := struct {
+		size       uint32
+		full, work rect
+		flags      uint32
+	}{work: m.r}
+	info.size = uint32(unsafe.Sizeof(info))
+	getMonitorInfo.Call(m.h, uintptr(unsafe.Pointer(&info)))
+	return info.work
+}
+func (b spot) in(r rect) rect {
+	return rect{r.L + int32(b.x), r.T + int32(b.y), r.L + int32(b.x+b.w), r.T + int32(b.y+b.h)}
+}
+func middle(m monitor) rect {
+	r := m.workArea()
+	return middleSpot(float64(r.R-r.L), float64(r.B-r.T)).in(r)
+}
+func sideBySide(m monitor) (menu, wall rect) {
+	r := m.workArea()
+	a, b := apartSpots(float64(r.R-r.L), float64(r.B-r.T))
+	return a.in(r), b.in(r)
 }
 
 func (s *winShell) OpenPage(url string) error {
@@ -227,6 +384,7 @@ func main() {
 	logTo()
 	a := newApp(os.Args[1:])
 	s := &winShell{quit: make(chan struct{})}
+	s.full.Store(true)
 	a.shell = s
 	url, err := a.serve()
 	if err != nil {
@@ -247,6 +405,7 @@ func main() {
 	}
 	if s.w != nil {
 		s.hwnd = uintptr(s.w.Window())
+		s.menu.hwnd = s.hwnd
 		s.fullscreen()
 		setForeground.Call(s.hwnd)
 		s.listen()

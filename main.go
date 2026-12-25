@@ -46,10 +46,18 @@ type config struct {
 // Implemented per platform.
 type shell interface {
 	PickFolder(start, title string) (string, error)
-	Monitors() int
-	// Arrange moves the program among the screens: "whole" takes all of it to the next one, "swap" trades the places
-	// of the menu and the projection, and "next" takes the projection to one more screen.
-	Arrange(how string)
+	Monitors() int // 0 if the windows are those of a browser
+	// Arrange moves the program among the screens, and in and out of windows with a frame:
+	//   "whole" takes all of it to the next screen
+	//   "swap" trades the places of the menu and the projection, and "next" takes the projection to one more screen
+	//   "window" puts the menu in a window, and "full" makes it fill its screen
+	//   "apart" puts the menu and the projection in two windows; it can come before the projection opens its own
+	//   "other" takes the projection from its window to another screen, to fill it
+	//   "wallfull" makes the projection fill the screen it is on, or puts it back in its window
+	//   "together" ends "apart": the menu goes back to how it was
+	// title is what the projection's window is called.
+	Arrange(how, title string)
+	Full() bool // whether the menu fills its screen
 	// Wall looks at the other screen from outside: how bright it is, from 0 to 255, or -1 if that cannot be told.
 	// With wake it first makes the window there show itself again.
 	Wall(wake bool) int
@@ -283,7 +291,7 @@ func (a *app) handler() http.Handler {
 		a.lastSeen = time.Now()
 		s, auto := a.cfg.Settings, a.autostart
 		a.mu.Unlock()
-		reply(w, map[string]any{"settings": s, "autostart": auto, "monitors": a.shell.Monitors(), "library": a.library()})
+		reply(w, map[string]any{"settings": s, "autostart": auto, "monitors": a.shell.Monitors(), "full": a.shell.Full(), "library": a.library()})
 	})
 	m.HandleFunc("POST /api/pick", func(w http.ResponseWriter, r *http.Request) {
 		var ask struct{ Title string }
@@ -402,13 +410,13 @@ func (a *app) handler() http.Handler {
 	})
 	m.HandleFunc("GET /api/screens", func(w http.ResponseWriter, r *http.Request) { reply(w, a.shell.Monitors()) })
 	m.HandleFunc("POST /api/monitor", func(w http.ResponseWriter, r *http.Request) {
-		var ask struct{ Do string }
+		var ask struct{ Do, Title string }
 		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
-		a.shell.Arrange(ask.Do)
-		reply(w, true)
+		a.shell.Arrange(ask.Do, ask.Title)
+		reply(w, a.shell.Full())
 	})
 	m.HandleFunc("POST /api/wall", func(w http.ResponseWriter, r *http.Request) {
 		var ask struct{ Wake bool }
@@ -501,6 +509,27 @@ func (a *app) take(p string) bool {
 	a.autostart = true
 	a.mu.Unlock()
 	return true
+}
+
+// spot is a place for a window inside a screen that is w wide and h high.
+type spot struct{ x, y, w, h float64 }
+
+const titleBar = 32 // about what it takes
+
+// spotOf returns a box of the given width with the shape of the menu's sheet, halfway up.
+func spotOf(x, width, h float64) spot {
+	high := min(h, width*9/16+titleBar)
+	return spot{x, (h - high) / 2, width, high}
+}
+
+// middleSpot is for one window alone, and apartSpots for the menu and the projection side by side.
+func middleSpot(w, h float64) spot {
+	width := min(w, (h-titleBar)*16/9) * .85
+	return spotOf((w-width)/2, width, h)
+}
+func apartSpots(w, h float64) (menu, wall spot) {
+	menu = spotOf(0, w*.62, h)
+	return menu, spotOf(menu.w, w-menu.w, h)
 }
 
 var errUnsupported = errors.New("no disponible en este sistema")

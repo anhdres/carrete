@@ -288,8 +288,8 @@ class Renderer {
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }
   // Largest window of a given shape that fits on the wall, as half sizes.
-  fit(aspect) {
-    const W = this.canvas.width * .965, H = this.canvas.height * .955;
+  fit(aspect, { width, height } = this.canvas) {
+    const W = width * .965, H = height * .955;
     const h = Math.min(H, W / aspect);
     return [h * aspect / 2, h / 2];
   }
