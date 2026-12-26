@@ -29,8 +29,8 @@ import (
 	"golang.org/x/image/tiff"
 )
 
-// version is also in winres/winres.json and tools/macapp/main.go. A release is tagged with it: v1.4.0.
-var version = "1.4.0"
+// version is also in winres/winres.json and tools/macapp/main.go. A release is tagged with it: v1.5.0.
+var version = "1.5.0"
 
 //go:embed web
 var webFS embed.FS

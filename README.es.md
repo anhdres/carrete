@@ -134,7 +134,7 @@ Cada caja guarda dos carretes y cada carrete lleva 50 diapositivas. La etiqueta 
 
 Sus fotos se montan como diapositivas y sus videos se convierten en película Super 8. Cada pieza lleva **(1)** el nombre de su archivo y **(2)** su número en la carpeta.
 
-Las películas corren con parpadeo, grano y el traqueteo del motor. Dos videos seguidos pasan como un solo rollo, con un destello de película velada en el empalme.
+Las películas corren con parpadeo, grano y el traqueteo del motor. Dos videos seguidos pasan como un solo rollo, con un destello de película velada en el empalme. La cantidad de grano se elige en los ajustes.
 
 <p><img src="docs/slide.jpg" width="49%" alt="Una foto en la pared, con polvo, pelos y rayas"> <img src="docs/film.jpg" width="49%" alt="Un video en la pared, como película Super 8"></p>
 
@@ -143,6 +143,8 @@ Las películas corren con parpadeo, grano y el traqueteo del motor. Dos videos s
 <img src="docs/menu-es.png" width="100%" alt="El menú, con los ajustes alrededor del dibujo del proyector, la diapositiva sobre la mesa de luz y las cajas abajo">
 
 Cada línea del dibujo lleva a un ajuste. Presione <kbd>↑</kbd> para subir hasta ellos, <kbd>Enter</kbd> sobre el que desee cambiar, <kbd>←</kbd> <kbd>→</kbd> para menos o más, y <kbd>Enter</kbd> para terminar. El interruptor de abajo a la izquierda alterna entre sus propios ajustes y los de fábrica.
+
+Las cajas y las diapositivas también suenan apenas al recorrerlas en el menú. Ese sonido sigue el volumen de **Cambio de diapositiva**, y se apaga con él.
 
 Para cerrar el programa, presione <kbd>Esc</kbd> dos veces, o presione el enchufe, arriba a la derecha.
 

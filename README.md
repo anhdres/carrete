@@ -136,7 +136,7 @@ Each box holds two trays, and each tray holds 50 slides. The label on the lid sa
 
 Your photos are mounted as slides and your videos become Super 8 film. Each one carries **(1)** the name of its file and **(2)** its number in the folder.
 
-Films run with flicker, grain and the rattle of the motor. Two videos in a row run as one reel, with a flash of fogged film at the splice.
+Films run with flicker, grain and the rattle of the motor. Two videos in a row run as one reel, with a flash of fogged film at the splice. How much grain they have is a setting.
 
 <p><img src="docs/slide.jpg" width="49%" alt="A photo on the wall, with dust, hairs and scratches"> <img src="docs/film.jpg" width="49%" alt="A video on the wall, as Super 8 film"></p>
 
@@ -145,6 +145,8 @@ Films run with flicker, grain and the rattle of the motor. Two videos in a row r
 <img src="docs/menu-en.png" width="100%" alt="The menu, with the settings around the drawing of the projector, the slide on the light table and the boxes below">
 
 Each line of the drawing leads to a setting. Press <kbd>↑</kbd> to go up to them, <kbd>Enter</kbd> on the one you wish to change, <kbd>←</kbd> <kbd>→</kbd> for less or more, and <kbd>Enter</kbd> to finish. The switch at the lower left goes from your own settings to the default ones and back.
+
+Boxes and slides also make a faint sound as you go through them in the menu. It follows the volume of **Slide change**, and goes silent with it.
 
 To close the program, press <kbd>Esc</kbd> twice, or press the plug, at the top right.
 
