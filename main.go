@@ -275,7 +275,7 @@ func customSound(name string) string {
 	return ""
 }
 
-var builtin = []string{"out1", "out2", "out3", "in1", "in2", "in3", "switch", "fan", "film"}
+var builtin = []string{"out1", "out2", "out3", "in1", "in2", "in3", "switch", "fan", "film", "tap1", "tap2", "tap3", "tap4", "box1", "box2"}
 
 func reply(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")

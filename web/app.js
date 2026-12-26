@@ -227,10 +227,10 @@ function holdSound(late) {
 for (const kind of ['keydown', 'pointerdown']) addEventListener(kind, () => { if (ac?.state === 'suspended' || ac?.state === 'interrupted') ac.resume(); }, true);
 const fanLevel = () => level('fan') ** 1.7 * .43;  // faint by default, a little under the noise of the film
 // The noises of the mechanism: slides going in and out, and the switch.
-function play(name, gain = 1, from = 0) {
+function play(name, gain = 1, from = 0, rate = 1) {
   if (!buf[name]) return;
   const s = ac.createBufferSource(), g = ac.createGain();
-  s.buffer = buf[name]; g.gain.value = gain * level('change');
+  s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = gain * level('change');
   s.connect(g).connect(out); s.start(0, from);
   return s;
 }

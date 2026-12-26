@@ -61,6 +61,22 @@ function drawPick() {
   $('pick').title = home ? T.change : ''; $('pick').setAttribute('aria-label', home ? T.change : T.choose);
 }
 
+// What the hand does on the sheet is heard, very low: a box that opens, a piece laid on the light table, never twice alike.
+let openBox = -1, touched = null, touchedAt = -1;
+function touch(name, kinds, gain) {
+  const since = now() - touchedAt;
+  if (!ac || since < .07) return;                // with an arrow held down they do not pile up
+  touchedAt = now();
+  play(name + (1 + Math.floor(Math.random() * kinds)), gain * (since < .25 ? .6 : 1) * (.85 + .3 * Math.random()), 0, .94 + .12 * Math.random());
+}
+// Shows where the person went, with its sound. While it projects, the projector is what sounds.
+function moved() {
+  const box = openBox, piece = touched;
+  showShelf();
+  if (projecting()) return;
+  if (!opened && openBox !== box) touch('box', 2, .22);
+  else if (touched !== piece) touch('tap', 4, .16);
+}
 function showShelf() {
   $('boxes').hidden = opened; $('tray').hidden = !opened;
   if (opened) drawTray(); else {
@@ -73,9 +89,11 @@ function showShelf() {
       d.classList.toggle('ready', i === b && d.classList.contains('open'));      // between its two carretes the lid is already down
       d.classList.toggle('open', i === b);
     });
+    openBox = b;
     const shift = clamp(b * PITCH - 2 * PITCH, 0, Math.max(0, boxes.length * PITCH - 150));
     if ($('row')) $('row').style.transform = `translateX(${-shift}rem)`;
   }
+  const at = shown(); touched = cars[at.car]?.photos[at.slide];
   legend(); preview(); syncProjector();
   if (projecting()) follow();
 }
@@ -247,10 +265,23 @@ async function clipStill(p) {
   s.video.removeAttribute('src'); s.video.load(); s.video.remove();
   return s;
 }
+// Each piece is laid by hand: never quite where the one before it was, nor quite straight. A pixel or two on a
+// common screen. The mount and the live picture on top of it move as one, and nothing is drawn again for it.
+let lying = null, lie = { x: 0, y: 0, tilt: 0 };
+function layAskew(p) {
+  if (p === lying) return;                       // turned with R or L, it stays in its place
+  lying = p;
+  const some = (last, most) => { let v; do v = (Math.random() * 2 - 1) * most; while (Math.abs(v - last) < most * .5); return v; };
+  lie = { x: some(lie.x, .15), y: some(lie.y, .12), tilt: some(lie.tilt, .45) };
+  for (const id of ['piece', 'screen']) {
+    $(id).style.setProperty('--lie', `${lie.x.toFixed(3)}rem ${lie.y.toFixed(3)}rem`); $(id).style.setProperty('--tilt', lie.tilt.toFixed(3) + 'deg');
+  }
+}
 // Puts the slide mount or the film on the sheet, with the live picture in its window.
 function layPiece(p, c, s) {
   const n = p ? c.photos.indexOf(p) + c.from + 1 : '', film = p && isVideo(p), aspect = s ? s.bitmap.width / s.bitmap.height : 1.5;
-  const put = (x, y, w, h) => { for (const [k, v] of Object.entries({ x, y, w, h })) $('screen').style.setProperty('--' + k, v + 'rem'); return [x, y, w, h]; };
+  layAskew(p);
+  const put = (x, y, w, h) => { $('piece').style.transformOrigin = `${x + w / 2}rem ${y + h / 2}rem`; for (const [k, v] of Object.entries({ x, y, w, h })) $('screen').style.setProperty('--' + k, v + 'rem'); return [x, y, w, h]; };
   if (film) {
     const [fx, fw, fh] = FILM.frame.map(n => n * FILM.mm), w = Math.min(fw, fh * aspect), h = w / aspect;
     const [x, y] = put(fx + (fw - w) / 2, (FILM.height - h) / 2, w, h), next = FILM.pitch * FILM.mm;
@@ -422,13 +453,13 @@ function backToMenu(at) {
   showShelf();
   loadThumbs(cars[car]);
 }
-function moveCar(d) { const n = clamp(car + d, 0, cars.length - 1); if (n !== car) { car = n; slide = 0; showShelf(); } }
-function moveSlide(d) {
+function moveCar(d) { const n = clamp(car + d, 0, cars.length - 1); if (n !== car) { car = n; slide = 0; moved(); } }
+function moveSlide(d, show = moved) {
   let n = slide + d;
   if (n < 0 && car > 0) { car--; n = cars[car].photos.length - 1; }            // on to the neighbouring carrete
   else if (n >= cars[car].photos.length && car < cars.length - 1) { car++; n = 0; }
   slide = clamp(n, 0, cars[car].photos.length - 1);
-  showShelf();
+  show();
 }
 // The ivory button: a short press brings the next slide, holding it goes back one.
 const HOLD = .45;
@@ -449,7 +480,7 @@ async function pressChange(d) {
     if (!toFilm && state === 'off') slideIn(fromFilm);
   }
   changing = false;
-  if (state === 'off') { opened = true; moveSlide(d); }
+  if (state === 'off') { opened = true; moveSlide(d, showShelf); }      // the projector has sounded already
 }
 function pressed(e) {
   const b = e.button === 0 && e.target.closest('[data-button]'); if (!b || away()) return;
@@ -479,7 +510,7 @@ function menuKey(e) {
     else if (el === $('quit')) el.click();
     else if (!opened) $('quit').focus();                // Esc twice closes the program
     else if (onStop()) toShelf();
-    else { opened = false; showShelf(); }
+    else { opened = false; moved(); }
   }
   else if (editing) { if (dx) turn(editing, dx); else if (act) edit(null); }
   else if (k === 'Tab') { if (onStop()) toShelf(); else stop((column || LEFT).at(-1)).focus(); }
@@ -489,17 +520,17 @@ function menuKey(e) {
     else if (k !== 'Enter') return;
   }
   else if (dy < 0) stop((column || columnAbove()).at(-1)).focus();
-  else if (dy) { if (!e.repeat && cars.length) { opened = !opened; showShelf(); } }      // like Enter, to get around with one hand; the help keeps it quiet
+  else if (dy) { if (!e.repeat && cars.length) { opened = !opened; moved(); } }      // like Enter, to get around with one hand; the help keeps it quiet
   else if (!cars.length) { if (act) pick(); else return; }
-  else if (k === 'Enter') { if (act) { opened = !opened; showShelf(); } }
+  else if (k === 'Enter') { if (act) { opened = !opened; moved(); } }
   else {
     const go = opened ? moveSlide : moveCar;
     if (dx) go(dx);
     else if (k === 'PageUp') moveCar(opened ? -1 : -8);
     else if (k === 'PageDown') moveCar(opened ? 1 : 8);
-    else if (k === 'Home') { if (opened) { slide = 0; showShelf(); } else moveCar(-cars.length); }
-    else if (k === 'End') { if (opened) { slide = cars[car].photos.length - 1; showShelf(); } else moveCar(cars.length); }
-    else if (k === 'Backspace' && opened) { opened = false; showShelf(); }
+    else if (k === 'Home') { if (opened) { slide = 0; moved(); } else moveCar(-cars.length); }
+    else if (k === 'End') { if (opened) { slide = cars[car].photos.length - 1; moved(); } else moveCar(cars.length); }
+    else if (k === 'Backspace' && opened) { opened = false; moved(); }
     else return;
     column = null;
   }
@@ -536,13 +567,13 @@ $('boxes').onclick = e => {
   const g = [...e.target.closest('.box:not(.open)')?.querySelectorAll('.car') || []].pop() || e.target.closest('.car'); if (!g) return;      // a closed box: its first carrete
   toShelf();
   if (+g.dataset.car === car) opened = true; else { car = +g.dataset.car; slide = 0; }
-  showShelf();
+  moved();
 };
 $('tray').onclick = e => {
   const d = e.target.closest('.slide'); if (!d) return;
   toShelf();
   if (+d.dataset.slide === slide && e.detail > 1 && !projecting()) return light();
-  slide = +d.dataset.slide; showShelf();
+  slide = +d.dataset.slide; moved();
 };
 $('shelf').addEventListener('wheel', e => { const d = MAC ? notches(e) : Math.sign(e.deltaY || e.deltaX); if (!d) return; if (opened) moveSlide(d); else if (cars.length) moveCar(d); }, { passive: true });
 

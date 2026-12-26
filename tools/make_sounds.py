@@ -106,3 +106,22 @@ y[:4096] += y[N:]; y = y[:N]/np.abs(y).max()
 t = np.arange(N)/SR
 y += .05*np.sin(2*np.pi*90*t) + .05*np.sin(2*np.pi*180*t+1) + .012*shaped_n(N)*(1+.4*np.sin(2*np.pi*18*t))
 wavfile.write(os.path.join(DEST, "film.wav"), SR, (y/np.abs(y).max()*.8*32767).astype(np.int16))
+
+# In the menu, very low. A slide laid on the light table: one corner touches, then the whole mount.
+def finish(y, name, peak):
+    y = sosfilt(butter(1, 5200, fs=SR, output="sos"), fftconvolve(y, ir)[:len(y)]); save(y/np.abs(y).max()*peak, name)
+CARD = ([780, 1240, 1910, 2650, 3700], .006, [-72,-62,-52,-45,-44,-47,-54,-66])
+for v in range(1, 5):
+    y = np.zeros(int(.2*SR)); at = rng.uniform(.014, .034)
+    put(y, .001, strike(CARD, .12), rng.uniform(.3, .5)); put(y, .001 + at, strike(CARD, .12))
+    put(y, .001 + at, scrape(rng.uniform(.03, .05), 900, 4200), .0012)
+    finish(y, f"tap{v}.wav", .8)
+
+# A box: the clasp of its lid gives way, the lid falls open and touches the table, and the carrete slides out.
+CLASP = ([1150, 1840, 2900], .005, [-74,-66,-58,-50,-46,-47,-54,-66])
+LID = ([185, 310, 540, 870, 1350], .017, [-50,-43,-41,-44,-50,-57,-66,-76])
+for v in range(1, 3):
+    y = np.zeros(int(.62*SR)); land = .215 + rng.uniform(-.008, .008)
+    put(y, .001, strike(CLASP, .08), .8); put(y, land, strike(LID, .06)); put(y, land + rng.uniform(.035, .05), strike(LID, .08), .3)
+    put(y, .19, scrape(.22, 700, 3000), .0022); put(y, .41, strike(CARD, .1), .4)
+    finish(y, f"box{v}.wav", .8)
