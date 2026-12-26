@@ -177,6 +177,8 @@ Si tiene un proyector de verdad, puede grabarlo. Cree una carpeta llamada `sonid
 
 Carrete es obra de **anhdres**. Es software libre bajo la [Licencia Pública General de GNU, versión 3](LICENSE): usted puede usarlo, modificarlo y compartirlo. Si lo distribuye, con cambios o sin ellos, debe hacerlo bajo la misma licencia, con el código fuente disponible, y mantener el crédito a anhdres, como explica [NOTICE.md](NOTICE.md).
 
+Los sonidos de los cambios de diapositiva y del ventilador provienen de un video de un Rollei P350A real, de [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). Pertenecen a su autor y no están bajo la licencia de Carrete: consulte [NOTICE.md](NOTICE.md) (en inglés).
+
 Está inspirado en el Rollei P35A, un proyector de diapositivas compacto de los años 70. Es un proyecto independiente, sin relación con Rollei ni con los dueños de esa marca.
 
 [Cómo compilarlo y colaborar](CONTRIBUTING.md) · [Licencias de las bibliotecas y la tipografía](THIRD-PARTY-LICENSES.txt) · [Créditos de las fotos](docs/CREDITS.md) (en inglés)

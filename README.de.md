@@ -179,6 +179,8 @@ Wenn Sie einen echten Projektor besitzen, können Sie ihn aufnehmen. Legen Sie n
 
 Carrete ist von **anhdres**. Es ist freie Software unter der [GNU General Public License, Version 3](LICENSE): Sie dürfen es verwenden, verändern und weitergeben. Wenn Sie es weitergeben, verändert oder nicht, muss dies unter derselben Lizenz und mit verfügbarem Quellcode geschehen, und die Nennung von anhdres muss erhalten bleiben, wie [NOTICE.md](NOTICE.md) erklärt.
 
+Die Geräusche der Diawechsel und des Lüfters stammen aus einem Video eines echten Rollei P350A von [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). Sie gehören ihrem Urheber und stehen nicht unter der Lizenz von Carrete, siehe [NOTICE.md](NOTICE.md) (auf Englisch).
+
 Vorbild ist der Rollei P35A, ein kompakter Diaprojektor der 70er-Jahre. Carrete ist ein unabhängiges Projekt und steht in keiner Verbindung zu Rollei oder den Inhabern dieser Marke.
 
 Diese Übersetzung wurde noch von keinem Muttersprachler geprüft. [Korrekturen sind willkommen](CONTRIBUTING.md).

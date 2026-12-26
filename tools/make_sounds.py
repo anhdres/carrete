@@ -1,7 +1,7 @@
 """Synthesises the lamp switch, the film projector and the menu's sounds into web/. Run: python3 tools/make_sounds.py
 
-The slide changes (out*.wav, in*.wav) and the fan (fan.wav) in web/ are recordings of a real projector. This script can
-also make synthetic ones, in three versions; --all writes them over the first three recordings."""
+The slide changes (out*.wav, in*.wav) and the fan (fan.wav) in web/ are recordings of a real projector (see NOTICE.md). This script can
+also make synthetic ones; --all writes them over the recordings."""
 import numpy as np, os, sys
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -68,7 +68,7 @@ def save(y, name):
     k = int(.03*SR); y[-k:] *= np.linspace(1, 0, k)
     wavfile.write(os.path.join(DEST, name), SR, (y*32767).astype(np.int16))
 
-for v in range(1, 4):
+def change(v):
     y = np.zeros(int(1.75*SR))
     for at, part, db in OUT + IN:
         put(y, max(0, at + (rng.uniform(-.004, .004) if at else 0)), strike(part, .015), 10**((db + rng.uniform(-1, 1))/20))
@@ -78,6 +78,8 @@ for v in range(1, 4):
     y = np.tanh(1.5*y/np.abs(y).max()); y *= .92/np.abs(y).max()
     cut = int(IN_AT*SR)
     if not RECORDED: save(y[:cut].copy(), f"out{v}.wav"); save(y[cut:].copy(), f"in{v}.wav")
+
+for v in range(1, 4): change(v)
 
 # lamp switch
 y = np.zeros(int(.4*SR)); put(y, 0, strike(KNOCK, .03)); put(y, .03, strike(CLICK, .03), .7)
@@ -130,3 +132,6 @@ for v in range(1, 3):
     put(y, .001, strike(CLASP, .08), .8); put(y, land, strike(LID, .06)); put(y, land + rng.uniform(.035, .05), strike(LID, .08), .3)
     put(y, .19, scrape(.22, 700, 3000), .0022); put(y, .41, strike(CARD, .1), .4)
     finish(y, f"box{v}.wav", .8)
+
+if not RECORDED:
+    for v in (4, 5): change(v)                 # last, so that the other sounds come out as they are

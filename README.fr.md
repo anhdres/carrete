@@ -179,6 +179,8 @@ Si vous possédez un vrai projecteur, vous pouvez l’enregistrer. Créez un dos
 
 Carrete est l’œuvre d’**anhdres**. C’est un logiciel libre sous [licence publique générale GNU, version 3](LICENSE) : vous pouvez l’utiliser, le modifier et le partager. Si vous le distribuez, modifié ou non, vous devez le faire sous la même licence, avec le code source disponible, et conserver la mention d’anhdres, comme l’explique [NOTICE.md](NOTICE.md).
 
+Les sons des changements de vue et du ventilateur proviennent d’une vidéo d’un véritable Rollei P350A, par [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). Ils appartiennent à leur auteur et ne sont pas sous la licence de Carrete : voir [NOTICE.md](NOTICE.md) (en anglais).
+
 Il s’inspire du Rollei P35A, un projecteur de diapositives compact des années 70. C’est un projet indépendant, sans lien avec Rollei ni avec les propriétaires de cette marque.
 
 Cette traduction n’a pas encore été relue par une personne de langue maternelle française. [Les corrections sont bienvenues](CONTRIBUTING.md).

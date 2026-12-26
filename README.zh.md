@@ -179,6 +179,8 @@
 
 Carrete 的作者是 **anhdres**。它是采用 [GNU 通用公共许可证第 3 版](LICENSE)的自由软件：您可以使用、修改和分享它。如果您分发它，无论是否修改，都必须采用同一许可证，提供源代码，并保留对 anhdres 的署名，详见 [NOTICE.md](NOTICE.md)。
 
+换片和风扇的声音取自 [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A) 拍摄的一段真实 Rollei P350A 的视频。这些声音归其作者所有，不适用 Carrete 的许可证，详见 [NOTICE.md](NOTICE.md)（英文）。
+
 它以 1970 年代的小型幻灯机 Rollei P35A 为原型。这是一个独立项目，与 Rollei 及该品牌的所有者没有任何关系。
 
 本译文尚未经母语人士审阅。[欢迎指正](CONTRIBUTING.md)。

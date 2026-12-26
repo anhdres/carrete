@@ -179,6 +179,8 @@ If you have a real projector, you can record it. Make a folder called `sonidos` 
 
 Carrete is by **anhdres**. It is free software under the [GNU General Public License, version 3](LICENSE): you may use it, change it and share it. If you distribute it, changed or not, you must do so under the same license, with the source code available, and keep the credit to anhdres, as [NOTICE.md](NOTICE.md) explains.
 
+The sounds of the slide changes and of the fan come from a video of a real Rollei P350A by [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). They belong to their author and are not under Carrete's license: see [NOTICE.md](NOTICE.md).
+
 It is modelled on the Rollei P35A, a compact slide projector from the 1970s. It is an independent project, with no connection to Rollei or to the owners of that brand.
 
 [How to build it and help](CONTRIBUTING.md) · [Licenses of the libraries and the typeface](THIRD-PARTY-LICENSES.txt) · [Credits for the photos](docs/CREDITS.md)
