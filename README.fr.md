@@ -136,7 +136,7 @@ Chaque boîte contient deux paniers, et chaque panier 50 diapositives. L’étiq
 
 Vos photos sont montées en diapositives et vos vidéos deviennent du film Super 8. Chaque pièce porte **(1)** le nom de son fichier et **(2)** son numéro dans le dossier.
 
-Les films défilent avec leur scintillement, leur grain et le cliquetis du moteur. Deux vidéos à la suite passent comme une seule bobine, avec un éclair de film voilé à la collure.
+Les films défilent avec leur scintillement, leur grain et le cliquetis du moteur. Deux vidéos à la suite passent comme une seule bobine, avec un éclair de film voilé à la collure. La quantité de grain se règle dans les réglages.
 
 <p><img src="docs/slide.jpg" width="49%" alt="Une photo sur le mur, avec poussière, poils et rayures"> <img src="docs/film.jpg" width="49%" alt="Une vidéo sur le mur, en film Super 8"></p>
 
@@ -145,6 +145,8 @@ Les films défilent avec leur scintillement, leur grain et le cliquetis du moteu
 <img src="docs/menu-fr.png" width="100%" alt="Le menu, avec les réglages autour du dessin du projecteur, la diapositive sur la table lumineuse et les boîtes en dessous">
 
 Chaque ligne du dessin mène à un réglage. Appuyez sur <kbd>↑</kbd> pour y monter, sur <kbd>Entrée</kbd> pour choisir celui que vous souhaitez modifier, sur <kbd>←</kbd> <kbd>→</kbd> pour moins ou plus, puis sur <kbd>Entrée</kbd> pour terminer. L’interrupteur en bas à gauche passe de vos propres réglages à ceux par défaut, et inversement.
+
+Les boîtes et les diapositives font aussi un bruit très léger quand vous les parcourez dans le menu. Il suit le volume de **Changement de vue** et se tait avec lui.
 
 Pour fermer le programme, appuyez deux fois sur <kbd>Échap</kbd> ou cliquez sur la prise, en haut à droite.
 
@@ -176,6 +178,8 @@ Si vous possédez un vrai projecteur, vous pouvez l’enregistrer. Créez un dos
 ## 11. À propos de Carrete
 
 Carrete est l’œuvre d’**anhdres**. C’est un logiciel libre sous [licence publique générale GNU, version 3](LICENSE) : vous pouvez l’utiliser, le modifier et le partager. Si vous le distribuez, modifié ou non, vous devez le faire sous la même licence, avec le code source disponible, et conserver la mention d’anhdres, comme l’explique [NOTICE.md](NOTICE.md).
+
+Les sons des changements de vue et du ventilateur proviennent d’une vidéo d’un véritable Rollei P350A, par [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). Ils appartiennent à leur auteur et ne sont pas sous la licence de Carrete : voir [NOTICE.md](NOTICE.md) (en anglais).
 
 Il s’inspire du Rollei P35A, un projecteur de diapositives compact des années 70. C’est un projet indépendant, sans lien avec Rollei ni avec les propriétaires de cette marque.
 

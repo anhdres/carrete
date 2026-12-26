@@ -21,7 +21,7 @@ To run the tests, use `go test ./...`. On Linux, `go run . /path/to/photos` prin
 ## Release a version
 
 1. Change the number in `main.go`, `winres/winres.json` and `tools/macapp/main.go`. A test checks that the three agree.
-2. Build both programs and publish a release with `Carrete-win.zip` and `Carrete-mac.zip`. Its tag has to be the same number with a `v`, such as `v1.4.0`: the program compares it with its own to announce a new version. Drafts and pre-releases are not announced.
+2. Build both programs and publish a release with `Carrete-win.zip` and `Carrete-mac.zip`. Its tag has to be the same number with a `v`, such as `v1.5.0`: the program compares it with its own to announce a new version. Drafts and pre-releases are not announced.
 
 To see the notice, build a program that believes it is older: `go run -ldflags "-X main.version=0.9.0" . /path/to/photos`.
 
@@ -42,7 +42,7 @@ To see the notice, build a program that believes it is older: `go run -ldflags "
 | `web/menu.js`, `web/drawing.js`, `web/changer.js` | The menu and its drawings |
 | `web/gamepad.js` | Gamepad controls |
 | `web/i18n.js` | The texts, in six languages |
-| `tools/make_sounds.py` | Makes the sounds (needs Python with numpy and scipy) |
+| `tools/make_sounds.py` | Makes the sounds, those of the menu too (needs Python with numpy and scipy) |
 | `tools/macapp` | Puts the Mac app together |
 
 On Windows, the pages are shown with Microsoft Edge WebView2, which most computers already have. Without it, Carrete opens in Edge or in your default browser. On a Mac, they are shown with WebKit.

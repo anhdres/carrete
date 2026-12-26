@@ -123,7 +123,7 @@ function drawProjector() {
     block(-9.6, 7.5, arm - .3, arm + .5, 9.4, 10.1, INK, INK, INK, .1) + block(-10.6, -9.4, arm - .6, arm + .8, 8.6, 10.8, WHITE, WHITE, WHITE, .2) + '</g></g>';
   return {
     svg: s + drawBeam(v),
-    at: { changer: p(-8.5, 21.2, 6), top: p(12, 19, 11.6), lens: p(6.9, -3.6, 10.2), body: p(15, 0, 10.6), base: p(15, 0, 5), arm: p(15, 0, 1.2) },
+    at: { gate: p(0, 20.2, 9.6), changer: p(-8.5, 21.2, 6), top: p(12, 19, 11.6), lens: p(6.9, -3.6, 10.2), body: p(15, 0, 10.6), base: p(15, 0, 5), arm: p(15, 0, 1.2) },
   };
 }
 

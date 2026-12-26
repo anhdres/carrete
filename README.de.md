@@ -136,7 +136,7 @@ Jeder Kasten enthält zwei Magazine, und jedes Magazin fasst 50 Dias. Das Etiket
 
 Ihre Fotos werden als Dias gerahmt, Ihre Videos werden zu Super-8-Film. Jedes Stück trägt **(1)** den Namen seiner Datei und **(2)** seine Nummer im Ordner.
 
-Filme laufen mit Flackern, Korn und dem Rattern des Motors. Zwei Videos hintereinander laufen als eine Rolle, mit einem Aufblitzen von belichtetem Film an der Klebestelle.
+Filme laufen mit Flackern, Korn und dem Rattern des Motors. Zwei Videos hintereinander laufen als eine Rolle, mit einem Aufblitzen von belichtetem Film an der Klebestelle. Wie stark das Korn ist, bestimmen Sie in den Einstellungen.
 
 <p><img src="docs/slide.jpg" width="49%" alt="Ein Foto an der Wand, mit Staub, Haaren und Kratzern"> <img src="docs/film.jpg" width="49%" alt="Ein Video an der Wand, als Super-8-Film"></p>
 
@@ -145,6 +145,8 @@ Filme laufen mit Flackern, Korn und dem Rattern des Motors. Zwei Videos hinterei
 <img src="docs/menu-de.png" width="100%" alt="Das Menü mit den Einstellungen um die Zeichnung des Projektors, dem Dia auf dem Leuchttisch und den Kästen darunter">
 
 Jede Linie der Zeichnung führt zu einer Einstellung. Drücken Sie <kbd>↑</kbd>, um zu ihnen zu gelangen, <kbd>Enter</kbd> auf der gewünschten Einstellung, <kbd>←</kbd> <kbd>→</kbd> für weniger oder mehr, und <kbd>Enter</kbd> zum Abschließen. Der Schalter unten links wechselt zwischen Ihren eigenen Einstellungen und dem Standard.
+
+Auch Kästen und Dias sind im Menü ganz leise zu hören, wenn Sie sie durchgehen. Dieses Geräusch folgt der Lautstärke von **Diawechsel** und verstummt mit ihr.
 
 Um das Programm zu beenden, drücken Sie zweimal <kbd>Esc</kbd> oder klicken Sie oben rechts auf den Stecker.
 
@@ -176,6 +178,8 @@ Wenn Sie einen echten Projektor besitzen, können Sie ihn aufnehmen. Legen Sie n
 ## 11. Über Carrete
 
 Carrete ist von **anhdres**. Es ist freie Software unter der [GNU General Public License, Version 3](LICENSE): Sie dürfen es verwenden, verändern und weitergeben. Wenn Sie es weitergeben, verändert oder nicht, muss dies unter derselben Lizenz und mit verfügbarem Quellcode geschehen, und die Nennung von anhdres muss erhalten bleiben, wie [NOTICE.md](NOTICE.md) erklärt.
+
+Die Geräusche der Diawechsel und des Lüfters stammen aus einem Video eines echten Rollei P350A von [BeyondWind](https://www.youtube.com/watch?v=6yRI1__1d8A). Sie gehören ihrem Urheber und stehen nicht unter der Lizenz von Carrete, siehe [NOTICE.md](NOTICE.md) (auf Englisch).
 
 Vorbild ist der Rollei P35A, ein kompakter Diaprojektor der 70er-Jahre. Carrete ist ein unabhängiges Projekt und steht in keiner Verbindung zu Rollei oder den Inhabern dieser Marke.
 

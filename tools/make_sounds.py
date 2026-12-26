@@ -1,5 +1,8 @@
-"""Synthesises the projector sounds into web/. Run: python3 tools/make_sounds.py"""
-import numpy as np, os
+"""Synthesises the lamp switch, the film projector and the menu's sounds into web/. Run: python3 tools/make_sounds.py
+
+The slide changes (out*.wav, in*.wav) and the fan (fan.wav) in web/ are recordings of a real projector (see NOTICE.md). This script can
+also make synthetic ones; --all writes them over the recordings."""
+import numpy as np, os, sys
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 SR = 44100
@@ -59,11 +62,13 @@ def scrape(dur, lo=1300, hi=6500):
 n = int(.25*SR); t = np.arange(n)/SR
 ir = sosfilt(butter(1, 3500, fs=SR, output="sos"), rng.standard_normal(n)*np.exp(-t/.04)*.025); ir[0] = 1
 
+RECORDED = "--all" not in sys.argv             # leave the recordings in web/ alone
+
 def save(y, name):
     k = int(.03*SR); y[-k:] *= np.linspace(1, 0, k)
     wavfile.write(os.path.join(DEST, name), SR, (y*32767).astype(np.int16))
 
-for v in range(1, 4):
+def change(v):
     y = np.zeros(int(1.75*SR))
     for at, part, db in OUT + IN:
         put(y, max(0, at + (rng.uniform(-.004, .004) if at else 0)), strike(part, .015), 10**((db + rng.uniform(-1, 1))/20))
@@ -72,7 +77,9 @@ for v in range(1, 4):
     y = fftconvolve(y, ir)[:len(y)]
     y = np.tanh(1.5*y/np.abs(y).max()); y *= .92/np.abs(y).max()
     cut = int(IN_AT*SR)
-    save(y[:cut].copy(), f"out{v}.wav"); save(y[cut:].copy(), f"in{v}.wav")
+    if not RECORDED: save(y[:cut].copy(), f"out{v}.wav"); save(y[cut:].copy(), f"in{v}.wav")
+
+for v in range(1, 4): change(v)
 
 # lamp switch
 y = np.zeros(int(.4*SR)); put(y, 0, strike(KNOCK, .03)); put(y, .03, strike(CLICK, .03), .7)
@@ -90,7 +97,7 @@ hum = sum(a*np.sin(2*np.pi*h*t+p) for h, a, p in [(50,.35,0),(100,1,.4),(150,.2,
 blade = np.sin(2*np.pi*564*t + .8*np.sin(2*np.pi*.5*t))*(1+.2*slow) + .4*np.sin(2*np.pi*1128*t)
 tick = .5+.5*np.sin(2*np.pi*47*t)          # slightly dry bearing
 y = air*(1+.05*slow) + .42*hum + .13*blade + .16*shaped(lambda f: np.exp(-((f-3200)/900)**2))*tick**4
-wavfile.write(os.path.join(DEST, "fan.wav"), SR, (y/np.abs(y).max()*.7*32767).astype(np.int16))
+if not RECORDED: wavfile.write(os.path.join(DEST, "fan.wav"), SR, (y/np.abs(y).max()*.7*32767).astype(np.int16))
 
 def shaped_n(n):
     f = np.fft.rfftfreq(n, 1/SR); a = np.exp(-((f-1400)/1300)**2)*np.exp(2j*np.pi*rng.random(len(f))); a[0] = 0
@@ -106,3 +113,25 @@ y[:4096] += y[N:]; y = y[:N]/np.abs(y).max()
 t = np.arange(N)/SR
 y += .05*np.sin(2*np.pi*90*t) + .05*np.sin(2*np.pi*180*t+1) + .012*shaped_n(N)*(1+.4*np.sin(2*np.pi*18*t))
 wavfile.write(os.path.join(DEST, "film.wav"), SR, (y/np.abs(y).max()*.8*32767).astype(np.int16))
+
+# In the menu, very low. A slide laid on the light table: one corner touches, then the whole mount.
+def finish(y, name, peak):
+    y = sosfilt(butter(1, 5200, fs=SR, output="sos"), fftconvolve(y, ir)[:len(y)]); save(y/np.abs(y).max()*peak, name)
+CARD = ([780, 1240, 1910, 2650, 3700], .006, [-72,-62,-52,-45,-44,-47,-54,-66])
+for v in range(1, 5):
+    y = np.zeros(int(.2*SR)); at = rng.uniform(.014, .034)
+    put(y, .001, strike(CARD, .12), rng.uniform(.3, .5)); put(y, .001 + at, strike(CARD, .12))
+    put(y, .001 + at, scrape(rng.uniform(.03, .05), 900, 4200), .0012)
+    finish(y, f"tap{v}.wav", .8)
+
+# A box: the clasp of its lid gives way, the lid falls open and touches the table, and the carrete slides out.
+CLASP = ([1150, 1840, 2900], .005, [-74,-66,-58,-50,-46,-47,-54,-66])
+LID = ([185, 310, 540, 870, 1350], .017, [-50,-43,-41,-44,-50,-57,-66,-76])
+for v in range(1, 3):
+    y = np.zeros(int(.62*SR)); land = .215 + rng.uniform(-.008, .008)
+    put(y, .001, strike(CLASP, .08), .8); put(y, land, strike(LID, .06)); put(y, land + rng.uniform(.035, .05), strike(LID, .08), .3)
+    put(y, .19, scrape(.22, 700, 3000), .0022); put(y, .41, strike(CARD, .1), .4)
+    finish(y, f"box{v}.wav", .8)
+
+if not RECORDED:
+    for v in (4, 5): change(v)                 # last, so that the other sounds come out as they are

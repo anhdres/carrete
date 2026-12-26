@@ -29,8 +29,8 @@ import (
 	"golang.org/x/image/tiff"
 )
 
-// version is also in winres/winres.json and tools/macapp/main.go. A release is tagged with it: v1.4.0.
-var version = "1.4.0"
+// version is also in winres/winres.json and tools/macapp/main.go. A release is tagged with it: v1.5.0.
+var version = "1.5.0"
 
 //go:embed web
 var webFS embed.FS
@@ -275,7 +275,7 @@ func customSound(name string) string {
 	return ""
 }
 
-var builtin = []string{"out1", "out2", "out3", "in1", "in2", "in3", "switch", "fan", "film"}
+var builtin = []string{"out1", "out2", "out3", "out4", "out5", "in1", "in2", "in3", "in4", "in5", "switch", "fan", "film", "tap1", "tap2", "tap3", "tap4", "box1", "box2"}
 
 func reply(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")

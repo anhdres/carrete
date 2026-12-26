@@ -20,7 +20,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `Caja ${n} de ${of}, ${a} a ${b}`, place: (n, of) => `${n} de ${of}`,
     off: 'Apagado', sets: ['De fábrica', 'Personalizado', 'Pasar a personalizado', 'Volver a los de fábrica'],
     set: {
-      dust: ['Polvo y pelusas', 'Motas y pelos sobre la diapositiva'], scratches: ['Rayas', 'Marcas finas de entrar y salir'],
+      dust: ['Polvo y pelusas', 'Motas y pelos sobre la diapositiva'], grain: ['Grano del Super 8', 'Textura de la película en los videos'], scratches: ['Rayas', 'Marcas finas de entrar y salir'],
       edges: ['Bordes gastados', 'Marco blando y con pelusa'], auto: ['Cambio automático', n => `Pasa solo, cada ${n} segundos`, 'Pasa solo, cada…  (apagado)'],
       warm: ['Luz cálida', 'Tono amarillento de la lámpara'], breathe: ['Foco que respira', 'El calor desenfoca un instante'],
       change: ['Cambio de diapositiva', 'Ruido al pasar las fotos'], fan: ['Ventilador y motor', 'Zumbido de fondo'], clip: ['Voz de los videos', 'Sonido propio de cada película'],
@@ -48,7 +48,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `Box ${n} of ${of}, ${a} to ${b}`, place: (n, of) => `${n} of ${of}`,
     off: 'Off', sets: ['Default', 'Custom', 'Switch to custom', 'Switch to default'],
     set: {
-      dust: ['Dust and lint', 'Specks and hairs on the slide'], scratches: ['Scratches', 'Fine marks from sliding in and out'],
+      dust: ['Dust and lint', 'Specks and hairs on the slide'], grain: ['Super 8 grain', 'Texture of the film in your videos'], scratches: ['Scratches', 'Fine marks from sliding in and out'],
       edges: ['Worn edges', 'Soft frame with some lint'], auto: ['Automatic change', n => `Moves on every ${n} seconds`, 'Moves on by itself  (off)'],
       warm: ['Warm light', 'Yellowish tint of the lamp'], breathe: ['Breathing focus', 'Heat blurs it for a moment'],
       change: ['Slide change', 'Noise as the slides go by'], fan: ['Fan and motor', 'Background hum'], clip: ['Video sound', 'The sound of each film'],
@@ -76,7 +76,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `Kasten ${n} von ${of}, ${a} bis ${b}`, place: (n, of) => `${n} von ${of}`,
     off: 'Aus', sets: ['Standard', 'Angepasst', 'Zu Angepasst wechseln', 'Zu Standard wechseln'],
     set: {
-      dust: ['Staub und Fusseln', 'Flecken und Haare auf dem Dia'], scratches: ['Kratzer', 'Feine Spuren vom Wechseln'],
+      dust: ['Staub und Fusseln', 'Flecken und Haare auf dem Dia'], grain: ['Super-8-Korn', 'Filmstruktur in den Videos'], scratches: ['Kratzer', 'Feine Spuren vom Wechseln'],
       edges: ['Raue Ränder', 'Weicher Rahmen mit Fusseln'], auto: ['Automatik', n => `Wechselt alle ${n} Sekunden`, 'Wechselt von selbst  (aus)'],
       warm: ['Warmes Licht', 'Gelblicher Ton der Lampe'], breathe: ['Atmende Schärfe', 'Wärme macht kurz unscharf'],
       change: ['Diawechsel', 'Geräusch beim Wechseln'], fan: ['Lüfter und Motor', 'Brummen im Hintergrund'], clip: ['Ton der Videos', 'Eigener Ton jedes Films'],
@@ -104,7 +104,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `Boîte ${n} sur ${of}, ${a} à ${b}`, place: (n, of) => `${n} sur ${of}`,
     off: 'Arrêt', sets: ['Par défaut', 'Personnalisé', 'Passer à vos réglages', 'Revenir aux réglages par défaut'],
     set: {
-      dust: ['Poussière et fibres', 'Taches et poils sur la diapositive'], scratches: ['Rayures', 'Fines marques du passage'],
+      dust: ['Poussière et fibres', 'Taches et poils sur la diapositive'], grain: ['Grain du Super 8', 'Texture du film dans les vidéos'], scratches: ['Rayures', 'Fines marques du passage'],
       edges: ['Bords usés', 'Cadre doux et pelucheux'], auto: ['Passage auto', n => `Avance toutes les ${n} secondes`, 'Avance toute seule  (arrêt)'],
       warm: ['Lumière chaude', 'Teinte jaunâtre de la lampe'], breathe: ['Netteté qui respire', 'La chaleur floute un instant'],
       change: ['Changement de vue', 'Bruit au passage des photos'], fan: ['Ventilateur et moteur', 'Ronronnement de fond'], clip: ['Son des vidéos', 'Le son propre à chaque film'],
@@ -132,7 +132,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `第 ${n} 盒，共 ${of} 盒，${a} 至 ${b}`, place: (n, of) => `第 ${n} 张，共 ${of} 张`,
     off: '关', sets: ['默认', '自定义', '切换到自定义', '切换到默认'],
     set: {
-      dust: ['灰尘与毛絮', '幻灯片上的斑点和毛发'], scratches: ['划痕', '进出时留下的细痕'],
+      dust: ['灰尘与毛絮', '幻灯片上的斑点和毛发'], grain: ['超 8 颗粒', '视频中的胶片质感'], scratches: ['划痕', '进出时留下的细痕'],
       edges: ['磨损的边缘', '柔和、带毛絮的边框'], auto: ['自动换片', n => `每 ${n} 秒自动换片`, '自动换片（关）'],
       warm: ['暖色灯光', '灯泡的微黄色调'], breathe: ['呼吸般的焦点', '受热时短暂失焦'],
       change: ['换片声', '切换照片时的声响'], fan: ['风扇与马达', '背景嗡嗡声'], clip: ['视频声音', '每段影片的原声'],
@@ -160,7 +160,7 @@ const LANGUAGES = [
     box: (n, of, a, b) => `箱 ${n} / ${of}、${a}～${b}`, place: (n, of) => `${n} / ${of}`,
     off: 'オフ', sets: ['標準', 'カスタム', 'カスタムに切り替え', '標準に切り替え'],
     set: {
-      dust: ['ほこりと糸くず', 'スライドに付いた点や毛'], scratches: ['すり傷', '出し入れでつく細い傷'],
+      dust: ['ほこりと糸くず', 'スライドに付いた点や毛'], grain: ['スーパー 8 の粒子', 'ビデオに出るフィルムの質感'], scratches: ['すり傷', '出し入れでつく細い傷'],
       edges: ['すり切れた縁', 'やわらかく毛羽立った枠'], auto: ['自動送り', n => `${n} 秒ごとに送ります`, '自動で送ります（オフ）'],
       warm: ['暖かい光', 'ランプの黄色みがかった色'], breathe: ['ゆらぐピント', '熱で一瞬ぼけます'],
       change: ['スライド交換の音', '写真を送るときの音'], fan: ['ファンとモーター', '背景の低いうなり'], clip: ['ビデオの音声', 'フィルムそれぞれの音'],

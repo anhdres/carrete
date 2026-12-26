@@ -79,7 +79,7 @@ header button:focus, #settings button:focus { background: var(--ink); color: var
 #settings .sets { margin-top: .3rem; }
 #settings .off b, #settings .off span { opacity: .62; }
 /* What is on the light table: a slide in its mount, or a length of Super 8. The live picture lies on top. */
-#piece { position: absolute; left: 118.8rem; top: 6.1rem; width: 41rem; height: 34rem; font-size: 1.42rem; }
+#piece { position: absolute; left: 118.8rem; top: 6.1rem; width: 41rem; height: 34rem; font-size: 1.42rem; translate: var(--lie, 0); rotate: var(--tilt, 0deg); }
 #piece p { position: absolute; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .empty #piece, .empty:not(.showing) #screen { visibility: hidden; }
 .mount { position: absolute; left: 0; top: 0; width: 34rem; height: 34rem; background: var(--white); border: .2rem solid var(--ink); border-radius: 1.3rem; }
@@ -91,10 +91,11 @@ header button:focus, #settings button:focus { background: var(--ink); color: var
 .film svg:not(.scratch) { position: absolute; left: 0; top: 0; width: 34.7rem; height: 34rem; }
 .film canvas { position: absolute; border-radius: .8rem; }
 .edge { font-family: Heros, Arial, sans-serif; font-weight: 700; letter-spacing: 0; fill: #f7a550; stroke: #dc6a1e; stroke-width: .07; filter: blur(.035px) drop-shadow(0 0 .3px #e2641bb0); }
-body:not(.showing) #screen { left: calc(50vw + 38.8rem + var(--x, 3.8rem)); top: calc(50vh - 29.9rem + var(--y, 8.2rem)); width: var(--w, 26.4rem); height: var(--h, 17.6rem); right: auto; bottom: auto; border-radius: .8rem; }
+body:not(.showing) #screen { left: calc(50vw + 38.8rem + var(--x, 3.8rem)); top: calc(50vh - 29.9rem + var(--y, 8.2rem)); width: var(--w, 26.4rem); height: var(--h, 17.6rem); right: auto; bottom: auto; border-radius: .8rem; translate: var(--lie, 0); rotate: var(--tilt, 0deg); }
 
 /* While a slide or a clip is being turned with R or L. The writing comes back when it is laid again. */
 .turning .mount, .turning .film canvas, .turning #screen { rotate: var(--turn); scale: var(--fit); transition: rotate .4s ease-in-out, scale .4s ease-in-out; }
+body.turning:not(.showing) #screen { rotate: calc(var(--tilt, 0deg) + var(--turn)); }
 .turning .mount p, .turning .pen { opacity: 0; transition: opacity .1s; }
 .turned .mount p, .turned .pen { animation: appear .25s; }
 @keyframes appear { from { opacity: 0; } }
