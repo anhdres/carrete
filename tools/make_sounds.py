@@ -1,5 +1,8 @@
-"""Synthesises the projector sounds into web/. Run: python3 tools/make_sounds.py"""
-import numpy as np, os
+"""Synthesises the lamp switch, the film projector and the menu's sounds into web/. Run: python3 tools/make_sounds.py
+
+The slide changes (out*.wav, in*.wav) and the fan (fan.wav) in web/ are recordings of a real projector. This script can
+also make synthetic ones, in three versions; --all writes them over the first three recordings."""
+import numpy as np, os, sys
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 SR = 44100
@@ -59,6 +62,8 @@ def scrape(dur, lo=1300, hi=6500):
 n = int(.25*SR); t = np.arange(n)/SR
 ir = sosfilt(butter(1, 3500, fs=SR, output="sos"), rng.standard_normal(n)*np.exp(-t/.04)*.025); ir[0] = 1
 
+RECORDED = "--all" not in sys.argv             # leave the recordings in web/ alone
+
 def save(y, name):
     k = int(.03*SR); y[-k:] *= np.linspace(1, 0, k)
     wavfile.write(os.path.join(DEST, name), SR, (y*32767).astype(np.int16))
@@ -72,7 +77,7 @@ for v in range(1, 4):
     y = fftconvolve(y, ir)[:len(y)]
     y = np.tanh(1.5*y/np.abs(y).max()); y *= .92/np.abs(y).max()
     cut = int(IN_AT*SR)
-    save(y[:cut].copy(), f"out{v}.wav"); save(y[cut:].copy(), f"in{v}.wav")
+    if not RECORDED: save(y[:cut].copy(), f"out{v}.wav"); save(y[cut:].copy(), f"in{v}.wav")
 
 # lamp switch
 y = np.zeros(int(.4*SR)); put(y, 0, strike(KNOCK, .03)); put(y, .03, strike(CLICK, .03), .7)
@@ -90,7 +95,7 @@ hum = sum(a*np.sin(2*np.pi*h*t+p) for h, a, p in [(50,.35,0),(100,1,.4),(150,.2,
 blade = np.sin(2*np.pi*564*t + .8*np.sin(2*np.pi*.5*t))*(1+.2*slow) + .4*np.sin(2*np.pi*1128*t)
 tick = .5+.5*np.sin(2*np.pi*47*t)          # slightly dry bearing
 y = air*(1+.05*slow) + .42*hum + .13*blade + .16*shaped(lambda f: np.exp(-((f-3200)/900)**2))*tick**4
-wavfile.write(os.path.join(DEST, "fan.wav"), SR, (y/np.abs(y).max()*.7*32767).astype(np.int16))
+if not RECORDED: wavfile.write(os.path.join(DEST, "fan.wav"), SR, (y/np.abs(y).max()*.7*32767).astype(np.int16))
 
 def shaped_n(n):
     f = np.fft.rfftfreq(n, 1/SR); a = np.exp(-((f-1400)/1300)**2)*np.exp(2j*np.pi*rng.random(len(f))); a[0] = 0

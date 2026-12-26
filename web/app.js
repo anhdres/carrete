@@ -234,12 +234,17 @@ function play(name, gain = 1, from = 0, rate = 1) {
   s.connect(g).connect(out); s.start(0, from);
   return s;
 }
-const variant = n => n + (1 + Math.floor(Math.random() * 3));
-// One slide change in two halves. `buf.change` is a real recording of both.
-const slideOut = () => ac ? play(buf.change ? 'change' : variant('out')) : null;
+// Five changes recorded from a real projector, each in two halves; both halves come from the same one.
+// Each time it is one of the three that have waited longest, so none is heard again soon.
+const takes = [1, 2, 3, 4, 5].sort(() => Math.random() - .5);
+let take = 1;
+const newTake = () => { [take] = takes.splice(Math.floor(Math.random() * 3), 1); takes.push(take); };
+// `buf.change` is the user's own recording, of both halves in one.
+const slideOut = () => { newTake(); return ac ? play(buf.change ? 'change' : 'out' + take) : null; };
 function slideIn(alone) {                        // alone: no slide went out before it
   if (!ac) return;
-  if (!buf.change) play(variant('in')); else if (alone) play('change', 1, TIMES.inStart);
+  if (alone) newTake();
+  if (!buf.change) play('in' + take); else if (alone) play('change', 1, TIMES.inStart);
 }
 function fanOn() {
   if (!buf.fan || fan) return;
