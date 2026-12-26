@@ -323,7 +323,7 @@ function advanceFilm(t) {
 }
 
 /* ---------- the projector ---------- */
-const look = () => ({ warm: level('warm'), dirt: level('dust'), scratches: level('scratches'), edges: level('edges') });
+const look = () => ({ warm: level('warm'), dirt: level('dust'), scratches: level('scratches'), edges: level('edges'), grain: level('grain') });
 const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 function enter(name) { state = name; stateAt = now(); }
 

@@ -4,6 +4,7 @@
 const five = (...v) => v;
 const SETTINGS = [
   { id: 'dust', on: 1, at: 3, levels: five(.35, .65, 1, 1.4, 1.9) },
+  { id: 'grain', to: 'gate', on: 1, at: 3, levels: five(.35, .65, 1, 1.4, 1.9) },
   { id: 'scratches', on: 1, at: 3, levels: five(.35, .65, 1, 1.4, 1.9) },
   { id: 'edges', on: 1, at: 3, levels: five(.35, .65, 1, 1.4, 1.9) },
   { id: 'auto', to: 'changer', on: 0, at: 2, levels: five(5, 8, 12, 20, 30) },
@@ -304,10 +305,11 @@ function drawPreview() {
 }
 
 /* ---------- drawing the sheet ---------- */
-const place = i => i < 4 ? { x: 5, y: 3.4 + i * 9.6 } : { x: 80.5, y: 3.4 + (i - 4) * 7.4 };
+const onLeft = i => i < 5;                        // the picture and the automatic change; the last one stands apart, over the sets
+const place = i => onLeft(i) ? { x: 5, y: i < 4 ? 3.4 + i * 6.4 : 32.2 } : { x: 80.5, y: 3.4 + (i - 5) * 7.4 };
 // From the text of a setting to its point in the drawing.
 function leaderPath(i, tx, ty) {
-  const { x, y } = place(i), ly = y + 1.05, from = i === 2 ? x + 21.2 : i < 4 ? x + 25.5 : x - 1.2, bend = i < 4 ? Math.min(from + 3, tx) : Math.max(from - 3, tx);
+  const { x, y } = place(i), ly = y + 1.05, from = i === 3 ? x + 21.2 : onLeft(i) ? x + 25.5 : x - 1.2, bend = onLeft(i) ? Math.min(from + 3, tx) : Math.max(from - 3, tx);
   return `${from},${ly} ${bend.toFixed(2)},${ly} ${tx.toFixed(2)},${ty.toFixed(2)}`;
 }
 function drawSheet() {
@@ -322,7 +324,7 @@ function drawSheet() {
   $('drawing').innerHTML = svg + `<g pointer-events="none">${leaders}</g>`;
   $('settings').innerHTML = SETTINGS.map((s, i) => {
     const { x, y } = place(i);
-    return `<button role="switch" data-set="${s.id}" style="left:${x}rem;top:${y}rem;width:${i < 4 ? 26 : 30}rem"></button>` + (i === 3 ? `<button id="reset" style="left:${x}rem;top:39.5rem;width:26rem"></button>` : '');
+    return `<button role="switch" data-set="${s.id}" style="left:${x}rem;top:${y}rem;width:${onLeft(i) ? 26 : 30}rem"></button>` + (i === 4 ? `<button id="reset" style="left:${x}rem;top:39.5rem;width:26rem"></button>` : '');
   }).join('');
   drawSettings();
 }
@@ -390,7 +392,7 @@ function drawUpdate() {
 // folder is above the left column and the rest above the right one. Enter acts on what they are on; a setting
 // it opens for editing, and then ← and → change it.
 let editing = null, column = null;                // `column`: where to go back to from the shelf or the top
-const LEFT = ['dust', 'scratches', 'edges', 'auto', 'reset'], RIGHT = ['warm', 'breathe', 'change', 'fan', 'clip'];
+const LEFT = ['dust', 'grain', 'scratches', 'edges', 'auto', 'reset'], RIGHT = ['warm', 'breathe', 'change', 'fan', 'clip'];
 const stop = id => document.querySelector(`[data-set="${id}"]`) || $(id);
 const stopId = el => el?.dataset?.set || el?.id;
 const topRow = () => [...document.querySelectorAll('header button:not([hidden], :disabled)')];
@@ -416,7 +418,7 @@ function moveStop(dx, dy) {
   }
   const id = stopId(el), col = LEFT.includes(id) ? LEFT : RIGHT, n = col.indexOf(id);
   if (dy) { if (n + dy < 0) (col === LEFT ? row[0] : row.find(b => b.matches('#lang ~ *'))).focus(); else if (n + dy >= col.length) toShelf(); else stop(col[n + dy]).focus(); }
-  else stop((dx > 0 ? RIGHT : LEFT)[n]).focus();
+  else { const to = dx > 0 ? RIGHT : LEFT; stop(to[Math.min(n, to.length - 1)]).focus(); }
 }
 function legend() {
   const { act, esc, lamp: lampKey, turn } = padNames || { act: 'enter', esc: 'Esc', lamp: T.space, turn: 'L R' };

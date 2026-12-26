@@ -3,6 +3,7 @@
 
 const FRAG = `#version 300 es
 precision highp float;
+precision highp int;
 uniform vec2 res;        // canvas, px
 uniform vec2 halfSize;   // half of the slide window, px
 uniform vec2 gateHalf;   // half of the projector gate, px
@@ -12,6 +13,7 @@ uniform vec2 jolt;       // whole-projector shake, px
 uniform float tilt, blur, open, lamp, warm, dirt, scratches, edges, seed, hasSlide;
 uniform float veil, leak;        // light that got into the reel, 0..1, and where it came in
 uniform float film, frameSeed;   // film: 8mm clip instead of a slide; the seed changes every film frame
+uniform float grit;              // how much grain the film has
 uniform vec2 weave;              // film frame wandering in the gate, px
 uniform vec3 lines;              // running scratches, 0..1 across the frame (negative: none)
 uniform sampler2D photo, slideDirt, gateDirt;
@@ -20,6 +22,11 @@ out vec4 color;
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+// Film grain: k gives every frame a pattern of its own. Sliding one pattern about shows as a texture that moves.
+uvec3 scramble(uvec3 v){ v = v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v ^= v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
+vec3 speckle(ivec2 i, uint k){ return vec3(scramble(uvec3(uvec2(i), k)) >> 8u)/16777215.; }
+vec3 clumps(vec2 p, uint k){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(speckle(i,k),speckle(i+ivec2(1,0),k),f.x), mix(speckle(i+ivec2(0,1),k),speckle(i+ivec2(1,1),k),f.x), f.y)-.5; }
 float fbm(vec2 p){ return .5*noise(p)+.27*noise(p*2.1+7.)+.15*noise(p*4.3+3.)+.08*noise(p*9.1+1.); }
 float box(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
 
@@ -61,9 +68,14 @@ void main(){
       light = mix(vec3(y), light, .82);
       light = mix(light, light*light*(3.-2.*light), .35);
       light = vec3(.055,.038,.030) + light*vec3(1.08,1.03,.94);
-      vec2 gp = (q+weave)*1080./H + 97.*vec2(hash(vec2(frameSeed,1.)), hash(vec2(frameSeed,2.)));
-      vec3 g3 = vec3(noise(gp*.42), noise(gp*.42+31.), noise(gp*.42+63.)) + noise(gp*.19) - 1.;
-      light += (g3*.6 + .4*g3.g)*.11*(1.-.55*y);
+      if (grit > 0.) {
+        // Fine grain and its clumps, each laid at another angle on every frame, so that no grid is seen either.
+        uint k = floatBitsToUint(frameSeed);
+        vec3 any = speckle(ivec2(7, 9), k)*6.2832;
+        vec2 gp = (q+weave)*1080./H, fine = gp*mat2(cos(any.x),-sin(any.x),sin(any.x),cos(any.x)), wide = gp*mat2(cos(any.y),-sin(any.y),sin(any.y),cos(any.y));
+        vec3 g3 = clumps(fine*.45 + any.yz, k) + .8*clumps(wide*.24 + any.zx, k+1u).g;
+        light += (g3*.6 + .4*g3.g)*.10*grit*(1.-.55*y);
+      }
       // Scratches run the length of the film, so they stand still while the picture moves.
       float x = q.x/(2.*halfSize.x)+.5, v = q.y/H;
       for (int i=0; i<3; i++) {
@@ -328,6 +340,7 @@ class Renderer {
     gl.uniform1f(u.dirt, s.dirt);
     gl.uniform1f(u.scratches, s.scratches);
     gl.uniform1f(u.edges, s.edges);
+    gl.uniform1f(u.grit, s.grain);
     gl.uniform1f(u.hasSlide, slide ? 1 : 0);
     gl.uniform1f(u.film, film);
     gl.uniform1f(u.veil, film ? s.veil || 0 : 0);
